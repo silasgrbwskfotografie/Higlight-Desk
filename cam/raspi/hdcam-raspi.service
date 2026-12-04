@@ -1,0 +1,15 @@
+[Unit]
+Description=Highlight-Desk Cam Empfänger (Monitor)
+After=network-online.target
+Wants=network-online.target
+# tty1 gehört dem Bild, dort keine Anmeldung anzeigen
+Conflicts=getty@tty1.service
+
+[Service]
+EnvironmentFile=-/etc/hdcam-raspi.conf
+ExecStart=/opt/hdcam-raspi/hdcam-raspi
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

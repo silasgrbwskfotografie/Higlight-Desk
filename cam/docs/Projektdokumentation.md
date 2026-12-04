@@ -1,6 +1,6 @@
 # Highlight-Desk Cam: Projektdokumentation
 
-Stand: 04.12.2026, Version 1.0.8
+Stand: 04.12.2026, Version 1.1.0
 
 Diese Datei fasst zusammen, was im Chat entwickelt, entschieden, getestet und behoben wurde.
 
@@ -10,6 +10,7 @@ Ein zweiteiliges Windows-Programm für den Highlight Desk:
 
 - **Sender** (Highlight-Desk-PC mit OBS): greift die OBS Virtual Camera ab und schickt das Bild über das lokale Netzwerk.
 - **Empfänger** (Kommentator-Notebook, Windows 11): zeigt das Bild an.
+- **Raspberry Pi Empfänger** (ab 1.1.0, Pi 4 oder Pi 5 am Monitor des Kameramanns): zeigt das Bild im Vollbild, nur Strom und Netzwerkkabel nötig. Code in `src/cmd/raspi`, Skripte und Anleitung in `raspi/`.
 - Auf beiden Geräten steht das Bild zusätzlich als Kamera **"Highlight-Desk Cam"** für andere Programme bereit (OBS, Browser, Zoom, Teams, Discord).
 - Einfache Oberfläche, wählbar 720p oder 1080p und die Bildrate, Verzögerung unter 1 Sekunde, Ton optional.
 - Lieferung als Setup (exe) für beide Teile plus kurze Anleitung.
@@ -89,6 +90,7 @@ Die vollständige Liste steht in `Update_Log.md`.
 - **1.0.6** Kein Fehler mehr beim Überschreiben der Kamera-DLL während eines Updates.
 - **1.0.7** Kamera als Aufnahmegerät erkennbar (IKsPropertySet).
 - **1.0.8** Neue virtuelle Kamera auf Basis der OBS Virtual Camera, alte Kamera wird entfernt.
+- **1.1.0** Raspberry Pi als Monitor-Empfänger (mpv auf DRM/KMS, systemd-Dienst, Installationsskript).
 
 ## 4. Probleme und Lösungen
 
@@ -119,6 +121,8 @@ Die vollständige Liste steht in `Update_Log.md`.
 - AkVirtualCamera 1.0.7: Testbild kam in ffmpeg mit richtigen Farben an (später durch 1.0.8 ersetzt).
 - Version 1.0.8 funktioniert, mit ca. 1 Sekunde Verzögerung.
 
+**Raspberry Pi Empfänger (1.1.0), nur simuliert:** automatische Tests auf Windows gegen den echten Sender-Code (Suche, Relay, Weitergabe, Neuverbindung), mpv durch ein Testprogramm ersetzt. Nicht auf einem echten Pi geprüft: mpv-Ausgabe, Hardware-Dekodierung, install.sh, Start nach dem Einschalten, Verzögerung.
+
 **Nicht an einem echten Windows-PC geprüft:**
 
 - Neue Kamera in Zoom, Teams, Discord und allen Browsern.
@@ -132,6 +136,7 @@ Die vollständige Liste steht in `Update_Log.md`.
 2. Virtuelle Kamera im Setup optional machen (beim Empfänger standardmäßig aus).
 3. Ton des Kommentators: Empfehlung ist ein Mikrofon (Kabel oder Funk) direkt am Sender-PC.
 4. Optional Code-Signatur, damit Smart App Control und SmartScreen nicht warnen.
+5. Raspberry Pi Empfänger auf echter Hardware prüfen (Pi 4 und Pi 5): Bild, Dekodierung, Verzögerung im Vergleich zum Windows-Empfänger.
 
 ## 7. Inhalt dieses Pakets
 

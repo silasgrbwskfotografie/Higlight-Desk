@@ -1,0 +1,212 @@
+// Highlight-Desk Cam Empfänger für den Raspberry Pi (Pi 4 und Pi 5).
+//
+// Läuft ohne Desktop als systemd-Dienst: sucht den Sender im Netz, zeigt das
+// Bild mit mpv direkt auf dem Bildschirm (DRM/KMS) im Vollbild und zeigt
+// "Kein Signal", solange keine Verbindung besteht. Bricht die Verbindung ab,
+// wird von allein neu verbunden.
+//
+// Einstellungen über Umgebungsvariablen (siehe hdcam-raspi.conf):
+//
+//	HDCAM_SENDER  feste IP des Senders, leer = automatisch suchen
+//	HDCAM_HWDEC   mpv-Dekodierung, Standard v4l2m2m-copy (Pi 4 Hardware,
+//	              der Pi 5 fällt dabei von selbst auf die CPU zurück)
+//	HDCAM_PLAYER  Pfad zu mpv (nur für Tests ändern)
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"log"
+	"net"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"sync/atomic"
+	"time"
+
+	"hdcam/core"
+)
+
+// Kommt so lange nichts vom Sender oder nimmt mpv nichts mehr an, wird neu verbunden.
+const stallTimeout = 5 * time.Second
+
+type app struct {
+	player   string
+	hwdec    string
+	manual   string
+	noSignal string
+	disc     *core.Discovery
+	idle     *exec.Cmd // mpv mit dem Bild "Kein Signal"
+	idleDone chan struct{}
+}
+
+func main() {
+	log.SetFlags(0) // journald setzt die Zeit selbst
+	log.Printf("%s Raspberry Pi Empfänger %s", core.AppName, core.Version)
+	exe, _ := os.Executable()
+	a := &app{
+		player:   envOr("HDCAM_PLAYER", "mpv"),
+		hwdec:    envOr("HDCAM_HWDEC", "v4l2m2m-copy"),
+		manual:   strings.TrimSpace(os.Getenv("HDCAM_SENDER")),
+		noSignal: filepath.Join(filepath.Dir(exe), "kein-signal.png"),
+	}
+	d, err := core.StartDiscovery()
+	if err != nil {
+		log.Printf("Suche im Netz nicht möglich (UDP %d): %v", core.DiscoveryPort, err)
+	} else {
+		a.disc = d
+	}
+	searching := false
+	for {
+		addr := a.target()
+		if addr == "" {
+			if !searching {
+				log.Print("Suche Sender im Netzwerk ...")
+				searching = true
+			}
+			a.showNoSignal()
+			time.Sleep(500 * time.Millisecond)
+			continue
+		}
+		searching = false
+		if err := a.play(addr); err != nil {
+			log.Printf("%v, neuer Versuch ...", err)
+		}
+		a.showNoSignal()
+		time.Sleep(time.Second)
+	}
+}
+
+func envOr(k, def string) string {
+	if v := strings.TrimSpace(os.Getenv(k)); v != "" {
+		return v
+	}
+	return def
+}
+
+// target liefert die Adresse des Senders oder "", wenn noch keiner gefunden ist.
+func (a *app) target() string {
+	addr := a.manual
+	if addr == "" && a.disc != nil {
+		if l := a.disc.List(); len(l) > 0 {
+			addr = fmt.Sprintf("%s:%d", l[0].IP, l[0].Port)
+		}
+	}
+	if addr != "" && !strings.Contains(addr, ":") {
+		addr = fmt.Sprintf("%s:%d", addr, core.StreamPort)
+	}
+	return addr
+}
+
+// mpvBase sind die Einstellungen für beide mpv-Aufrufe: Vollbild direkt auf
+// dem Bildschirm, ohne Bedienelemente und ohne Tastatur.
+func mpvBase() []string {
+	return []string{"--vo=gpu", "--gpu-context=drm", "--fs", "--no-osc", "--osd-level=0",
+		"--no-input-default-bindings", "--input-terminal=no", "--no-terminal", "--no-audio"}
+}
+
+func (a *app) showNoSignal() {
+	if a.idle != nil {
+		return
+	}
+	args := append(mpvBase(), "--image-display-duration=inf", "--loop-file=inf", a.noSignal)
+	cmd := exec.Command(a.player, args...)
+	if err := cmd.Start(); err != nil {
+		log.Printf("mpv startet nicht (%s): %v", a.player, err)
+		return
+	}
+	done := make(chan struct{})
+	a.idle, a.idleDone = cmd, done
+	go func() { cmd.Wait(); close(done) }()
+}
+
+func (a *app) hideNoSignal() {
+	if a.idle == nil {
+		return
+	}
+	a.idle.Process.Kill()
+	// Bildschirm (DRM) ist erst frei, wenn mpv wirklich beendet ist.
+	select {
+	case <-a.idleDone:
+	case <-time.After(2 * time.Second):
+	}
+	a.idle = nil
+}
+
+// play verbindet mit dem Sender und gibt den MPEG-TS-Strom an mpv weiter,
+// bis die Verbindung oder mpv endet.
+func (a *app) play(addr string) error {
+	conn, err := net.DialTimeout("tcp", addr, 3*time.Second)
+	if err != nil {
+		return fmt.Errorf("Sender %s nicht erreichbar", addr)
+	}
+	defer conn.Close()
+	if tc, ok := conn.(*net.TCPConn); ok {
+		tc.SetNoDelay(true)
+		tc.SetReadBuffer(256 * 1024)
+	}
+	conn.SetReadDeadline(time.Now().Add(stallTimeout))
+	br := bufio.NewReaderSize(conn, 64*1024)
+	info, err := core.ReadHeader(br)
+	if err != nil {
+		return err
+	}
+	log.Printf("Verbunden mit %s (%s), %s, Dekodierung %s", info.Name, addr, info, a.hwdec)
+
+	args := append(mpvBase(), "--profile=low-latency", "--untimed", "--no-cache",
+		"--hwdec="+a.hwdec, "--demuxer-lavf-format=mpegts", "-")
+	cmd := exec.Command(a.player, args...)
+	stdin, err := cmd.StdinPipe()
+	if err != nil {
+		return err
+	}
+	a.hideNoSignal()
+	if err := cmd.Start(); err != nil {
+		return fmt.Errorf("mpv startet nicht (%s): %v", a.player, err)
+	}
+	exited := make(chan struct{})
+	go func() { cmd.Wait(); close(exited) }()
+	defer func() {
+		stdin.Close()
+		cmd.Process.Kill()
+		<-exited
+	}()
+
+	var lastWrite atomic.Int64
+	lastWrite.Store(time.Now().UnixNano())
+	copyErr := make(chan error, 1)
+	go func() {
+		buf := make([]byte, 32*1024)
+		for {
+			conn.SetReadDeadline(time.Now().Add(stallTimeout))
+			n, err := br.Read(buf)
+			if n > 0 {
+				if _, werr := stdin.Write(buf[:n]); werr != nil {
+					copyErr <- fmt.Errorf("mpv nimmt kein Bild mehr an")
+					return
+				}
+				lastWrite.Store(time.Now().UnixNano())
+			}
+			if err != nil {
+				copyErr <- fmt.Errorf("Verbindung zu %s getrennt (%v)", addr, err)
+				return
+			}
+		}
+	}()
+
+	tick := time.NewTicker(time.Second)
+	defer tick.Stop()
+	for {
+		select {
+		case err := <-copyErr:
+			return err
+		case <-exited:
+			return fmt.Errorf("mpv wurde beendet")
+		case <-tick.C:
+			if time.Since(time.Unix(0, lastWrite.Load())) > stallTimeout {
+				return fmt.Errorf("seit %d Sekunden kein Bild", int(stallTimeout.Seconds()))
+			}
+		}
+	}
+}

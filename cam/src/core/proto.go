@@ -12,7 +12,7 @@ import (
 
 const (
 	AppName       = "Highlight-Desk Cam"
-	Version       = "1.0.8"
+	Version       = "1.1.0"
 	StreamPort    = 9710 // TCP: Videostrom vom Sender zum Empfänger
 	DiscoveryPort = 9711 // UDP: Sender kündigt sich im Netz an
 	CamDeviceID   = "HighlightDeskCam"

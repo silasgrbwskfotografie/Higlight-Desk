@@ -1,5 +1,12 @@
 # Highlight-Desk Cam: Update Log
 
+## Version 1.1.0 (04.12.2026)
+- Neu: Raspberry Pi als Monitor-Empfänger (Pi 4 und Pi 5, Raspberry Pi OS Lite 64 Bit, Netzwerkkabel). Der Pi hängt am Monitor des Kameramanns, sucht den Sender selbst, zeigt das Bild im Vollbild und "Kein Signal", solange keine Verbindung besteht. Bricht die Verbindung ab, verbindet er sich von allein neu (spätestens nach 5 Sekunden ohne Daten).
+- Anzeige mit mpv direkt auf dem Bildschirm (DRM/KMS, ohne Desktop) mit minimaler Pufferung. Pi 4 dekodiert mit dem Hardware-Decoder, Pi 5 auf der CPU.
+- Einrichtung mit einem Installationsskript (install.sh) und systemd-Dienst, Anleitung im Paket. Paket: Highlight-Desk-Cam-Raspi-1.1.0.zip.
+- Sender und Empfänger für Windows sind unverändert (nur neue Versionsnummer).
+- Geprüft: automatische Tests auf Windows gegen den echten Sender-Code (Suche per Rundruf, Relay, Kopfzeile, Weitergabe des Stroms, Neuverbindung bei Hänger und Abbruch), mpv dabei durch ein Testprogramm ersetzt. Für linux/arm64 gebaut. NICHT auf einem echten Raspberry Pi getestet: mpv-Ausgabe, Hardware-Dekodierung, Installationsskript, Startverhalten und die tatsächliche Verzögerung sind ungeprüft.
+
 ## Version 1.0.8 (26.10.2026)
 - Virtuelle Kamera komplett ersetzt. Die bisherige AkVirtualCamera hat auf manchen PCs OBS beim Öffnen der Kameraliste abstürzen lassen und in Chrome, Edge, Opera und Discord alle Kameras ausgeblendet ("wird von einer anderen Anwendung genutzt"). Neu ist eine eigene Kamera "Highlight-Desk Cam" auf Basis der OBS Virtual Camera, die in OBS, Browsern, Zoom und Teams bewährt ist. Sie läuft ohne Hintergrunddienst und ohne Netzwerkverbindung, das Bild kommt über einen gemeinsamen Speicherbereich.
 - Setup: entfernt die alte AkVirtualCamera vollständig (abmelden, Dateien löschen, ggf. nach Neustart).
