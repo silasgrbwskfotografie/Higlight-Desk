@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e0c">
+<title>Sponsoren | Highlight Desk</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0e0c;--surface:#131a16;--surface2:#1a231e;--line:#26322b;--line2:#33423a;--text:#eef4f0;--muted:#8c9d94;--goal:#19b45a;--red:#e5384a;--warn:#f2b705;--font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.4}
+body{padding:8px 14px 40px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line2);background:var(--surface2);border-radius:10px;padding:9px 14px;font-weight:700}
+button:hover{border-color:var(--muted)}
+button.go{background:var(--goal);border-color:var(--goal);color:#04140a}
+button.red{color:#ff8e98;border-color:#7a2a33}
+button.sm{padding:6px 11px;font-size:.84rem}
+input[type=text],input[type=number],select,textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line2);background:var(--bg)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--goal);outline-offset:1px}
+.live{display:none}
+#authbar:not([hidden]){display:flex;align-items:center}
+#authbar a{text-decoration:none}
+h1{font-size:1.15rem;margin:4px 0 10px}
+h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 0 6px}
+.card{background:var(--surface);border:1px solid var(--line2);border-radius:14px;padding:12px}
+.msg{color:var(--muted);font-size:.85rem}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;border:1px solid var(--line2);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9000}
+.toast.on{opacity:1}
+#authbar{position:relative;z-index:60}
+#authbar .navw{position:relative}
+#navbtn{font:inherit;font-weight:700;color:var(--text,#eef4f0);background:var(--surface2,#1a231e);border:1px solid var(--line2,#33423a);border-radius:10px;padding:6px 12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+#navbtn:hover{border-color:var(--muted,#8c9d94)}
+#navmenu{position:absolute;right:0;top:calc(100% + 6px);min-width:210px;background:var(--surface,#131a16);border:1px solid var(--line2,#33423a);border-radius:12px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.55);display:flex;flex-direction:column}
+#navmenu[hidden]{display:none}
+#navmenu a{display:block;padding:10px 12px;border-radius:8px;color:var(--text,#eef4f0)!important;text-decoration:none!important;font-size:.92rem;font-weight:600;white-space:nowrap}
+#navmenu a:hover{background:var(--surface2,#1a231e)}
+#navmenu a.cur{background:var(--surface2,#1a231e);color:var(--goal,#19b45a)!important;font-weight:800}
+#navmenu a[hidden]{display:none}
+#navmenu hr{border:0;border-top:1px solid var(--line2,#33423a);margin:4px 2px}
+#navmenu .mg{display:block;padding:8px 12px 3px;font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted,#8c9d94)}
+#navmenu .mgrp+.mgrp{border-top:1px solid var(--line2,#33423a);margin-top:4px;padding-top:2px}
+.wrap{max-width:1280px;margin:0 auto}
+h1{margin:6px 0 2px;font-size:1.5rem}
+.sub{color:var(--muted);margin:0 0 14px;font-size:.92rem}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.chip{padding:4px 11px;border-radius:99px;border:1px solid var(--line2);font-size:.8rem;font-weight:700;color:var(--muted)}
+.chip.ok{color:#7be0a3;border-color:#1c6b3c}.chip.bad{color:#ffb3bb;border-color:var(--red)}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{margin:0 0 10px;font-size:1rem}
+.sl{display:flex;flex-direction:column;gap:10px}
+.sp{display:grid;grid-template-columns:84px 1fr auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.sp.off{opacity:.55}
+.sp.sel{border-color:var(--goal)}
+.th{width:84px;height:56px;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.th.dark{background:#0b0f0d}.th.none{background:repeating-conic-gradient(#222 0 25%,#2c2c2c 0 50%) 50%/14px 14px}
+.th img{max-width:100%;max-height:100%;object-fit:contain}
+.th b{color:#111;font-size:.75rem;text-align:center;padding:2px}
+.sp .nm{font-weight:800}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px}
+.tag{font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--surface2);border:1px solid var(--line2);color:var(--muted)}
+.tag.fx{color:#ffd978;border-color:#6d5a1c}
+.st{font-size:.76rem;color:var(--muted);margin-top:3px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label.fl{display:block;font-size:.8rem;color:var(--muted);font-weight:700;margin:0 0 10px}
+label.fl>input,label.fl>select{margin-top:4px;color:var(--text)}
+label.ck{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 10px}
+label.ck input{width:18px;height:18px;accent-color:var(--goal)}
+.pv{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line2);background:#000}
+.pv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tl{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;align-items:stretch}
+.stp{flex:none;width:170px;background:var(--surface2);border:1px solid var(--line2);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;cursor:grab}
+.stp.drag{opacity:.4}.stp.over{border-color:var(--goal)}
+.stp .no{font-weight:900;color:var(--goal);font-size:.8rem}
+.stp .th{width:100%;height:46px}
+.stp select,.stp input{padding:5px 7px;font-size:.84rem}
+.stp .r{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.stp .r small{display:block;color:var(--muted);font-size:.68rem;font-weight:700}
+.stp .bt{display:flex;gap:4px}.stp .bt button{flex:1;padding:4px 0;font-size:.8rem}
+.bar2{display:flex;height:22px;border-radius:8px;overflow:hidden;border:1px solid var(--line2);margin:4px 0 6px;background:var(--bg)}
+.bar2 i{display:block;height:100%;font-style:normal;font-size:.68rem;font-weight:800;color:#04140a;background:var(--goal);overflow:hidden;white-space:nowrap;padding:3px 5px;border-right:1px solid #04140a}
+.bar2 i.g{background:transparent;color:var(--muted);border-right:0}
+.scn{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--line2);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.scn.run{border-color:var(--goal)}
+.scn .nm{font-weight:800;flex:1}.scn .st{margin:0}
+.hint{color:var(--muted);font-size:.84rem}
+.logoRow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.logoRow .th{width:120px;height:70px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;border:1px solid var(--line2);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:99}
+#toast.on{opacity:1}
+.set{display:grid;grid-template-columns:1fr 130px;gap:8px 12px;align-items:center;margin-bottom:6px}
+.set .sx{display:flex;align-items:center;gap:8px;font-weight:700}
+.set .sx input{width:18px;height:18px;accent-color:var(--goal)}
+.set input[type=number],.set select{padding:7px 9px}
+.set small{display:block;color:var(--muted);font-weight:500;font-size:.76rem}
+@media (max-width:900px){.cols{grid-template-columns:1fr}.sp{grid-template-columns:70px 1fr}.sp .acts{grid-column:1/-1;justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div id="authbar" hidden style="justify-content:flex-end;gap:8px;padding:2px 2px 8px;font-size:.8rem;color:var(--muted)"><span style="display:flex;align-items:center;gap:8px;margin-right:auto;font-weight:800;color:var(--text);letter-spacing:-.01em"><svg  width="22" height="22" viewBox="0 0 512 512" aria-hidden="true"><g>
+<rect width="512" height="512" rx="112" fill="#0d1310" stroke="#33423a" stroke-width="6"/>
+<rect x="118" y="112" width="86" height="288" rx="22" fill="#c8202f"/>
+<rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/>
+<rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/>
+<path d="M228 238 L228 274 L270 256 Z" fill="#fff"/>
+</g></svg>Highlight Desk</span><span class="live" id="live"><i></i>AUF SENDUNG</span><span id="authname"></span><div class="navw"><button type="button" id="navbtn" aria-haspopup="true" aria-expanded="false">Menü <span aria-hidden="true">&#9662;</span></button><div id="navmenu" hidden><div class="mgrp"><span class="mg">Live</span><a href="/">Tagger</a><a href="/handy">Handy-Tagger</a><a href="/kommentator">Kommentator</a><a href="/sponsoren" class="cur">Sponsoren</a></div><div class="mgrp"><span class="mg">Clips</span><a href="/replays">Replay-Editor</a><a href="/highlights">Highlight-Editor</a></div><div class="mgrp"><span class="mg">Stream und Social</span><a href="/stream">Stream</a></div><div class="mgrp"><span class="mg">Spiel und Team</span><a href="/trainer">Analyse</a><a href="/vereine">Mannschaften</a></div><div class="mgrp"><span class="mg">System</span><a href="/technik">Technik</a><a href="/sicherung">Sicherung</a><a href="/anleitung">Anleitung</a></div><div class="mgrp acc"><a href="/settings" id="authset">Einstellungen</a><a id="authusers" href="/users" hidden>Benutzer</a><a href="#" id="authout">Abmelden</a><a href="#" id="authquit" data-quit>Programm beenden</a></div></div></div></div>
+<div class="wrap">
+<h1>Sponsoren</h1>
+<p class="sub">Hier legst du Sponsoren an. Sie werden im Stream eingeblendet, zum Beispiel zwischen den Spielzügen oder in der Halbzeit. Feste Sponsoren laufen als kleiner Streifen mit.</p>
+<div class="bar">
+  <span class="chip" id="obsChip">OBS ...</span>
+  <button class="go" id="bObs">OBS vorbereiten</button>
+  <button id="bNext">Nächsten Sponsor zeigen</button>
+  <button class="red" id="bStop">Einblendung stoppen</button>
+  <label class="ck" style="margin:0 0 0 auto"><input type="checkbox" id="sAuto"> Automatik an</label>
+</div>
+<div class="cols">
+  <div>
+    <div class="sl" id="list"></div>
+    <div style="margin-top:12px"><button class="go" id="bNew">+ Sponsor anlegen</button></div>
+    <p class="hint" id="emptyHint" hidden>Noch kein Sponsor angelegt. Mit „Sponsor anlegen“ geht es los.</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="card" id="edCard" hidden>
+      <h2 id="edTitle">Sponsor</h2>
+      <label class="fl">Name<input type="text" id="eName" maxlength="60"></label>
+      <label class="fl">Spruch oder Text (optional)<input type="text" id="eSlogan" maxlength="90" placeholder="zum Beispiel: Ihr Partner vor Ort"></label>
+      <label class="fl">Einleitungstext über dem Namen<select id="eLabelSel"><option value="">Standard (je nach Art)</option><option>Unterstützt von</option><option>Partner</option><option>Hauptsponsor</option><option>Premiumpartner</option><option>Präsentiert von</option><option>In Zusammenarbeit mit</option><option>Danke an unseren Partner</option><option>Mit freundlicher Unterstützung von</option><option value="__c">Eigener Text …</option></select><input type="text" id="eLabel" maxlength="40" placeholder="Eigener Text" hidden></label>
+      <div class="logoRow"><div class="th" id="eTh"></div><div><button class="sm" id="eUp">Logo wählen</button> <button class="sm red" id="eDel" hidden>Logo entfernen</button><input type="file" id="eFile" accept="image/png,image/jpeg,image/webp" hidden><div class="hint" style="margin-top:4px">PNG, JPG oder WebP</div></div></div>
+      <div class="row2">
+        <label class="fl">Art der Einblendung<select id="eKind"><option value="lower">Streifen unten links (Lower Third)</option><option value="corner">Eckbanner oben rechts</option><option value="full">Vollbild</option></select></label>
+        <label class="fl">Einsatz<select id="eUse"><option value="any">Überall (automatisch)</option><option value="play">Nur zwischen Spielzügen</option><option value="half">Nur in der Halbzeit</option><option value="manual">Nur von Hand</option></select></label>
+      </div>
+      <div class="row2">
+        <label class="fl">Dauer in Sekunden<input type="number" id="eDur" min="3" max="60" value="8"></label>
+        <label class="fl">Logo Hintergrund<select id="eBg"><option value="white">Weiß</option><option value="dark">Dunkel</option><option value="none">Ohne</option></select></label>
+      </div>
+      <div class="row2">
+        <label class="fl">Akzentfarbe<input type="color" id="eCol" value="#19b45a" style="height:40px;padding:2px;width:100%"></label>
+        <label class="fl" id="ePosW" hidden>Ecke des Eckbanners<select id="ePos"><option value="tr">Oben rechts</option><option value="tl">Oben links</option><option value="br">Unten rechts</option><option value="bl">Unten links</option></select></label>
+      </div>
+      <label class="ck"><input type="checkbox" id="eFixed"> Fester Sponsor (läuft als Streifen mit „Unterstützt von“ dauerhaft mit)</label>
+      <label class="ck"><input type="checkbox" id="eActive"> Aktiv</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="go" id="eSave">Speichern</button><button id="ePrev">Vorschau</button><button id="eShow">Jetzt im Stream zeigen</button><button class="red" id="eRemove" hidden>Löschen</button><button id="eClose">Schließen</button></div>
+    </div>
+    <div class="card" id="scCard">
+      <h2>Szenen (Reihenfolge mehrerer Sponsoren)</h2>
+      <div id="scList"></div>
+      <div id="scEd" hidden>
+        <label class="fl">Name der Szene<input type="text" id="scName" maxlength="60"></label>
+        <label class="ck"><input type="checkbox" id="scSeam"> Ohne Lücke zwischen den Sponsoren (nahtloser Übergang)</label>
+        <label class="ck"><input type="checkbox" id="scLoop"> Endlos wiederholen (in der Halbzeit bis zum Ende der Pause, sonst bis „Einblendung stoppen“)</label>
+        <div class="bar2" id="scBar"></div>
+        <div class="hint" id="scTot" style="margin-bottom:4px"></div>
+        <div class="tl" id="scTl"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="sm" id="scAdd">+ Schritt</button><button class="go sm" id="scSave">Szene speichern</button><button class="sm" id="scPlay">Abspielen</button><button class="sm red" id="scDelete">Löschen</button><button class="sm" id="scClose">Schließen</button></div>
+        <p class="hint" style="margin:8px 0 0">Schritte per Ziehen oder mit den Pfeilen sortieren. „Dauer“ leer lassen = Dauer des Sponsors. „Pause“ ist die Lücke bis zum nächsten Schritt.</p>
+      </div>
+      <button class="go sm" id="scNew" style="margin-top:4px">+ Szene anlegen</button>
+    </div>
+    <div class="card"><h2>Vorschau</h2><div class="pv"><iframe id="pvf" src="/sponsor?preview=1" title="Vorschau"></iframe></div><p class="hint" style="margin:8px 0 0">Die Vorschau zeigt, wie die Einblendung im Stream aussieht. Sie geht nicht auf Sendung.</p></div>
+    <div class="card">
+      <h2>Automatik</h2>
+      <div class="set"><label class="sx"><input type="checkbox" id="sPlay"> American Football: nach jedem Spielzug<small>Wenn ein Spielzug im Tagger beendet wird</small></label><div></div>
+        <div>Mindestabstand (Sekunden)</div><input type="number" id="sPlayGap" min="10" max="900"></div>
+      <div class="set"><label class="sx"><input type="checkbox" id="sHalf"> Halbzeit<small>Sobald im Tagger die Halbzeit beginnt</small></label><div></div>
+        <div>Wechsel alle (Sekunden)</div><input type="number" id="sHalfRep" min="30" max="900"></div>
+      <div class="set"><label class="sx"><input type="checkbox" id="sInt"> Zusätzlich in festen Abständen<small>Nur während das Spiel läuft</small></label><div></div>
+        <div>Alle (Minuten)</div><input type="number" id="sIntMin" min="1" max="90"></div>
+      <div class="set"><label class="sx"><input type="checkbox" id="sFix"> Feste Sponsoren als Streifen zeigen</label><div></div>
+        <div>Sekunden je Logo</div><input type="number" id="sFixShow" min="3" max="60">
+        <div>Ecke</div><select id="sFixPos"><option value="br">Unten rechts</option><option value="bl">Unten links</option><option value="tr">Oben rechts</option><option value="tl">Oben links</option></select></div>
+      <div class="set"><div>Szene nach Spielzug<small style="color:var(--muted)">Leer = nächster Sponsor automatisch</small></div><select id="scPlayS"></select>
+        <div>Szene in der Halbzeit</div><select id="scHalfS"></select>
+        <div>Szene in festen Abständen</div><select id="scIntS"></select></div>
+      <button class="go" id="sSave">Einstellungen speichern</button>
+    </div>
+  </div>
+</div>
+</div>
+<div id="toast"></div>
+<script>
+(function(){
+  var $ = function(i){ return document.getElementById(i); };
+  var D = {sponsors:[], stats:{}, settings:{}, obs:{}}, cur = null, curLogo = null;
+  var KIND = {lower:'Streifen unten', corner:'Eckbanner', full:'Vollbild'}, USE = {any:'Überall', play:'Zwischen Spielzügen', half:'Halbzeit', manual:'Nur von Hand'};
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function toast(t){ var e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ e.classList.remove('on'); }, 2600); }
+  function post(u, b){ return fetch(u, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(b || {})}).then(function(r){
+    if(r.status === 401){ location.replace('/login?next=/sponsoren'); throw 0; } return r.json(); }); }
+  function thumb(s){
+    var url = s.logo ? '/sponsor-logo/' + s.id + '?v=' + (s.logoV || 0) : '';
+    return '<div class="th ' + esc(s.bg || 'white') + '">' + (url ? '<img alt="" src="' + url + '">' : '<b>' + esc(s.name) + '</b>') + '</div>';
+  }
+  function load(){
+    return fetch('/api/sponsoren', {cache:'no-store'}).then(function(r){
+      if(r.status === 401){ location.replace('/login?next=/sponsoren'); throw 0; } return r.json(); }).then(function(d){ D = d; paint(); }).catch(function(){});
+  }
+  function paint(){
+    var st = D.settings || {};
+    $('sAuto').checked = !!st.auto; $('sPlay').checked = !!st.playEnd; $('sPlayGap').value = st.playGap; $('sHalf').checked = !!st.halftime; $('sHalfRep').value = st.halfRepeat;
+    $('sInt').checked = !!st.interval; $('sIntMin').value = st.intervalMin; $('sFix').checked = !!st.fixedOn; $('sFixShow').value = st.fixedShow; $('sFixPos').value = st.fixedPos || 'br';
+    var o = D.obs || {};
+    $('obsChip').textContent = !o.connected ? 'OBS nicht verbunden' : (o.ready ? 'OBS bereit: Quelle „' + o.source + '“' : 'OBS verbunden, Quelle fehlt');
+    $('obsChip').className = 'chip ' + (o.ready ? 'ok' : 'bad');
+    var h = '';
+    D.sponsors.forEach(function(s){
+      var stt = (D.stats || {})[s.id] || {n:0, sec:0};
+      h += '<div class="sp' + (s.active === false ? ' off' : '') + (cur && cur.id === s.id ? ' sel' : '') + '" data-id="' + s.id + '">' + thumb(s) +
+        '<div><div class="nm">' + esc(s.name) + '</div><div class="tags"><span class="tag">' + KIND[s.kind] + '</span><span class="tag">' + USE[s.use] + '</span><span class="tag">' + s.dur + ' s</span>' + (s.fixed ? '<span class="tag fx">Fester Sponsor</span>' : '') + (s.active === false ? '<span class="tag">Pausiert</span>' : '') + '</div>' +
+        '<div class="st">Gezeigt: ' + stt.n + '× (' + Math.round(stt.sec) + ' s)</div></div>' +
+        '<div class="acts"><button class="sm go" data-a="show">Zeigen</button><button class="sm" data-a="edit">Bearbeiten</button></div></div>';
+    });
+    scPaintList();
+    $('list').innerHTML = h; $('emptyHint').hidden = !!D.sponsors.length;
+  }
+  // Szenen
+  var sc = null, dragI = -1;
+  function sname(id){ var s = D.sponsors.filter(function(x){ return x.id === id; })[0]; return s ? s.name : '?'; }
+  function sdur(id){ var s = D.sponsors.filter(function(x){ return x.id === id; })[0]; return s ? s.dur : 8; }
+  function scTotal(c){ var t = 0; c.steps.forEach(function(p, i){ t += (p.dur || sdur(p.sid)) + (i < c.steps.length - 1 && !c.seamless ? p.gap : 0); }); return t; }
+  function scPaintList(){
+    var h = '', run = D.running;
+    (D.scenes || []).forEach(function(c){
+      var on = run && run.id === c.id;
+      h += '<div class="scn' + (on ? ' run' : '') + '" data-id="' + c.id + '"><div class="nm">' + esc(c.name) + '<div class="hint">' + c.steps.length + ' Schritte, ' + scTotal(c) + ' s' + (on ? ' (läuft: Schritt ' + run.step + '/' + run.total + ')' : '') + '</div></div><button class="sm go" data-a="play">Abspielen</button><button class="sm" data-a="edit">Bearbeiten</button></div>';
+    });
+    $('scList').innerHTML = h || '<p class="hint">Noch keine Szene. Eine Szene spielt mehrere Sponsoren nacheinander ab.</p>';
+    ['scPlayS', 'scHalfS', 'scIntS'].forEach(function(id){
+      var el = $(id), keep = el.value, o = '<option value="">Automatisch</option>';
+      (D.scenes || []).forEach(function(c){ o += '<option value="' + c.id + '">' + esc(c.name) + '</option>'; });
+      if(el.dataset.sig !== o){ el.innerHTML = o; el.dataset.sig = o; el.value = keep; }
+    });
+    var st = D.settings || {};
+    if(document.activeElement !== $('scPlayS')) $('scPlayS').value = st.scPlay || '';
+    if(document.activeElement !== $('scHalfS')) $('scHalfS').value = st.scHalf || '';
+    if(document.activeElement !== $('scIntS')) $('scIntS').value = st.scInt || '';
+  }
+  function scPaintEd(){
+    if(!sc) return;
+    var opts = D.sponsors.map(function(s){ return '<option value="' + s.id + '">' + esc(s.name) + '</option>'; }).join('');
+    var h = '';
+    sc.steps.forEach(function(p, i){
+      var s = D.sponsors.filter(function(x){ return x.id === p.sid; })[0] || {name:'?', bg:'white'};
+      h += '<div class="stp" draggable="true" data-i="' + i + '"><div class="no">Schritt ' + (i + 1) + '</div>' + thumb(s) +
+        '<select data-f="sid">' + opts + '</select><div class="r"><label><small>Dauer s</small><input type="number" data-f="dur" min="0" max="60" placeholder="' + sdur(p.sid) + '" value="' + (p.dur || '') + '"></label><label><small>Pause s</small><input type="number" data-f="gap" min="0" max="300" value="' + (sc.seamless ? 0 : p.gap) + '"' + (sc.seamless ? ' disabled' : '') + '></label></div>' +
+        '<div class="bt"><button data-a="l">←</button><button data-a="r">→</button><button class="red" data-a="x">✕</button></div></div>';
+    });
+    $('scTl').innerHTML = h || '<p class="hint">Noch keine Schritte. Mit „+ Schritt“ starten.</p>';
+    var els = $('scTl').querySelectorAll('.stp'); sc.steps.forEach(function(p, i){ els[i].querySelector('[data-f=sid]').value = p.sid; });
+    var tot = scTotal(sc) || 1, b = '';
+    sc.steps.forEach(function(p, i){ var d = p.dur || sdur(p.sid); b += '<i style="width:' + (d / tot * 100) + '%" title="' + esc(sname(p.sid)) + '">' + esc(sname(p.sid)) + '</i>'; if(i < sc.steps.length - 1 && p.gap && !sc.seamless) b += '<i class="g" style="width:' + (p.gap / tot * 100) + '%"></i>'; });
+    $('scBar').innerHTML = b; $('scTot').textContent = sc.steps.length ? 'Gesamtlänge: ' + scTotal(sc) + ' Sekunden' : '';
+  }
+  function scOpen(c){ sc = JSON.parse(JSON.stringify(c)); $('scEd').hidden = false; $('scName').value = sc.name || ''; $('scSeam').checked = !!sc.seamless; $('scLoop').checked = !!sc.loop; $('scDelete').hidden = !sc.id; scPaintEd(); }
+  $('scNew').addEventListener('click', function(){
+    if(!D.sponsors.length){ toast('Bitte zuerst Sponsoren anlegen'); return; }
+    scOpen({id:'', name:'Neue Szene', steps:[{sid:D.sponsors[0].id, dur:0, gap:3}]});
+  });
+  $('scSeam').addEventListener('change', function(){ if(sc){ sc.seamless = this.checked; scPaintEd(); } });
+  $('scLoop').addEventListener('change', function(){ if(sc) sc.loop = this.checked; });
+  $('scAdd').addEventListener('click', function(){ if(!sc) return; sc.steps.push({sid:(D.sponsors[0] || {}).id, dur:0, gap:3}); scPaintEd(); });
+  $('scClose').addEventListener('click', function(){ sc = null; $('scEd').hidden = true; });
+  $('scList').addEventListener('click', function(ev){
+    var b = ev.target.closest('button'), row = ev.target.closest('.scn'); if(!b || !row) return;
+    var c = D.scenes.filter(function(x){ return x.id === row.dataset.id; })[0]; if(!c) return;
+    if(b.dataset.a === 'play') post('/api/sponsoren/scene/play', {id:c.id}).then(function(j){ toast(j.ok ? 'Szene „' + c.name + '“ läuft' : j.msg); load(); });
+    else scOpen(c);
+  });
+  $('scTl').addEventListener('input', function(ev){
+    var st = ev.target.closest('.stp'); if(!st || !sc) return; var p = sc.steps[+st.dataset.i], f = ev.target.dataset.f;
+    if(f === 'sid') p.sid = ev.target.value; else p[f] = +ev.target.value || 0;
+    if(f === 'sid'){ scPaintEd(); } else { var tot = scTotal(sc) || 1; $('scTot').textContent = 'Gesamtlänge: ' + tot + ' Sekunden'; }
+  });
+  $('scTl').addEventListener('click', function(ev){
+    var b = ev.target.closest('button'), st = ev.target.closest('.stp'); if(!b || !st || !sc) return; var i = +st.dataset.i, a = b.dataset.a;
+    if(a === 'x') sc.steps.splice(i, 1);
+    else { var j = a === 'l' ? i - 1 : i + 1; if(j < 0 || j >= sc.steps.length) return; var t = sc.steps[i]; sc.steps[i] = sc.steps[j]; sc.steps[j] = t; }
+    scPaintEd();
+  });
+  $('scTl').addEventListener('dragstart', function(ev){ var st = ev.target.closest('.stp'); if(!st) return; dragI = +st.dataset.i; st.classList.add('drag'); try{ ev.dataTransfer.setData('text/plain', String(dragI)); }catch(e){} });
+  $('scTl').addEventListener('dragover', function(ev){ var st = ev.target.closest('.stp'); if(st && dragI >= 0){ ev.preventDefault(); [].forEach.call($('scTl').children, function(c){ c.classList.remove('over'); }); st.classList.add('over'); } });
+  $('scTl').addEventListener('drop', function(ev){
+    var st = ev.target.closest('.stp'); if(!st || dragI < 0 || !sc) return; ev.preventDefault();
+    var to = +st.dataset.i, it = sc.steps.splice(dragI, 1)[0]; sc.steps.splice(to, 0, it); dragI = -1; scPaintEd();
+  });
+  $('scTl').addEventListener('dragend', function(){ dragI = -1; scPaintEd(); });
+  $('scSave').addEventListener('click', function(){
+    if(!sc) return; sc.name = $('scName').value.trim() || 'Szene';
+    post('/api/sponsoren/scene/save', sc).then(function(j){ sc = j.scene; $('scDelete').hidden = false; toast('Szene gespeichert'); load(); });
+  });
+  $('scPlay').addEventListener('click', function(){
+    if(!sc || !sc.id){ toast('Bitte zuerst speichern'); return; }
+    post('/api/sponsoren/scene/play', {id:sc.id}).then(function(j){ toast(j.ok ? 'Szene läuft' : j.msg); load(); });
+  });
+  $('scDelete').addEventListener('click', function(){
+    if(!sc || !sc.id || !confirm('Szene „' + sc.name + '“ löschen?')) return;
+    post('/api/sponsoren/scene/delete', {id:sc.id}).then(function(){ sc = null; $('scEd').hidden = true; toast('Gelöscht'); load(); });
+  });
+  // Editor
+  function openEd(s){
+    cur = s; curLogo = undefined;
+    $('edCard').hidden = false; $('edTitle').textContent = s.id ? 'Sponsor bearbeiten' : 'Neuer Sponsor';
+    $('eName').value = s.name || ''; $('eSlogan').value = s.slogan || ''; setLabel(s.label || ''); $('ePos').value = s.pos || 'tr'; $('eKind').value = s.kind || 'lower'; $('eUse').value = s.use || 'any'; kindUi();
+    $('eDur').value = s.dur || 8; $('eBg').value = s.bg || 'white'; $('eCol').value = s.color || '#19b45a'; $('eFixed').checked = !!s.fixed; $('eActive').checked = s.active !== false;
+    $('eRemove').hidden = !s.id; paintEdLogo(); paint(); $('edCard').scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+  function setLabel(v){
+    var sel = $('eLabelSel'), has = [].some.call(sel.options, function(o){ return o.value === v || (!o.value && !v) || (o.value === '' ? false : o.text === v); });
+    if(!v) sel.value = ''; else if(has && [].some.call(sel.options, function(o){ return o.text === v && o.value !== '__c'; })) sel.value = v; else sel.value = '__c';
+    $('eLabel').value = (sel.value === '__c') ? v : ''; $('eLabel').hidden = sel.value !== '__c';
+  }
+  function getLabel(){ var v = $('eLabelSel').value; return v === '__c' ? $('eLabel').value.trim() : v; }
+  function kindUi(){ $('ePosW').hidden = $('eKind').value !== 'corner'; }
+  $('eLabelSel').addEventListener('change', function(){ $('eLabel').hidden = this.value !== '__c'; if(this.value === '__c') $('eLabel').focus(); });
+  $('eKind').addEventListener('change', kindUi);
+  function paintEdLogo(){
+    var url = curLogo === undefined ? (cur && cur.logo ? '/sponsor-logo/' + cur.id + '?v=' + (cur.logoV || 0) : '') : curLogo;
+    $('eTh').className = 'th ' + ($('eBg').value || 'white');
+    $('eTh').innerHTML = url ? '<img alt="" src="' + esc(url) + '">' : '<b>' + esc($('eName').value || 'Kein Logo') + '</b>';
+    $('eDel').hidden = !url;
+  }
+  function form(){
+    return {id:cur && cur.id || '', name:$('eName').value.trim(), slogan:$('eSlogan').value.trim(), label:getLabel(), pos:$('ePos').value, kind:$('eKind').value, use:$('eUse').value, dur:+$('eDur').value || 8,
+      bg:$('eBg').value, color:$('eCol').value, fixed:$('eFixed').checked, active:$('eActive').checked};
+  }
+  function demoItem(){
+    var f = form();
+    var url = curLogo === undefined ? (cur && cur.logo ? '/sponsor-logo/' + cur.id + '?v=' + (cur.logoV || 0) : '') : curLogo;
+    return {id:'demo', name:f.name || 'Sponsor', slogan:f.slogan, label:f.label, pos:f.pos, color:f.color, kind:f.kind, bg:f.bg, dur:f.dur, logo:url};
+  }
+  function prev(item){ try{ $('pvf').contentWindow.postMessage({type:'demo', item:item}, '*'); }catch(e){} }
+  function shrink(file){
+    return new Promise(function(res, rej){
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function(){
+        var s = Math.min(1, 700 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(im.width * s)); cv.height = Math.max(1, Math.round(im.height * s));
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u); var w = cv.toDataURL('image/webp', 0.92); res(w.indexOf('image/webp') > 0 ? w : cv.toDataURL('image/png'));
+      };
+      im.onerror = function(){ rej(new Error('Bild nicht lesbar')); }; im.src = u;
+    });
+  }
+  $('bNew').addEventListener('click', function(){ openEd({kind:'lower', use:'any', dur:8, bg:'white', color:'#19b45a', active:true}); });
+  $('list').addEventListener('click', function(ev){
+    var b = ev.target.closest('button'), row = ev.target.closest('.sp'); if(!row) return;
+    var s = D.sponsors.filter(function(x){ return x.id === row.dataset.id; })[0]; if(!s) return;
+    if(b && b.dataset.a === 'show'){ post('/api/sponsoren/show', {id:s.id, force:true}).then(function(j){ toast(j.ok ? s.name + ' wird eingeblendet' : j.msg); load(); }); return; }
+    openEd(s);
+  });
+  $('eClose').addEventListener('click', function(){ cur = null; $('edCard').hidden = true; paint(); });
+  $('eUp').addEventListener('click', function(){ $('eFile').click(); });
+  $('eFile').addEventListener('change', function(){
+    var f = this.files[0]; this.value = ''; if(!f) return;
+    shrink(f).then(function(data){ curLogo = data; paintEdLogo(); prev(demoItem()); }).catch(function(e){ toast(e.message); });
+  });
+  $('eDel').addEventListener('click', function(){ curLogo = ''; paintEdLogo(); });
+  ['eName', 'eBg'].forEach(function(i){ $(i).addEventListener('input', paintEdLogo); });
+  $('ePrev').addEventListener('click', function(){ prev(demoItem()); });
+  $('eSave').addEventListener('click', function(){
+    var f = form(); if(!f.name){ toast('Bitte einen Namen eingeben'); return; }
+    post('/api/sponsoren/save', f).then(function(j){
+      var sp = j.sponsor; cur = sp;
+      if(curLogo === undefined) return sp;
+      return post('/api/sponsoren/logo', {id:sp.id, data:curLogo}).then(function(r){ if(!r.ok) toast(r.error || 'Logo fehlgeschlagen'); return sp; });
+    }).then(function(sp){ curLogo = undefined; toast('Gespeichert'); return load().then(function(){ var s = D.sponsors.filter(function(x){ return x.id === sp.id; })[0]; if(s) openEd(s); }); });
+  });
+  $('eShow').addEventListener('click', function(){
+    if(!cur || !cur.id){ toast('Bitte zuerst speichern'); return; }
+    post('/api/sponsoren/show', {id:cur.id, force:true}).then(function(j){ toast(j.ok ? 'Wird im Stream eingeblendet' : j.msg); });
+  });
+  $('eRemove').addEventListener('click', function(){
+    if(!cur || !cur.id || !confirm('Sponsor „' + cur.name + '“ löschen?')) return;
+    post('/api/sponsoren/delete', {id:cur.id}).then(function(){ cur = null; $('edCard').hidden = true; toast('Gelöscht'); load(); });
+  });
+  $('bNext').addEventListener('click', function(){ post('/api/sponsoren/show', {force:true}).then(function(j){ toast(j.ok ? j.msg + ' wird eingeblendet' : j.msg); load(); }); });
+  $('bStop').addEventListener('click', function(){ post('/api/sponsoren/stop').then(function(){ toast('Einblendung gestoppt'); }); });
+  $('bObs').addEventListener('click', function(){ post('/api/sponsoren/obs').then(function(j){ toast(j.msg); load(); }); });
+  function saveSet(){
+    return post('/api/sponsoren/settings', {auto:$('sAuto').checked, playEnd:$('sPlay').checked, playGap:+$('sPlayGap').value, halftime:$('sHalf').checked, halfRepeat:+$('sHalfRep').value,
+      interval:$('sInt').checked, scPlay:$('scPlayS').value, scHalf:$('scHalfS').value, scInt:$('scIntS').value, intervalMin:+$('sIntMin').value, fixedOn:$('sFix').checked, fixedShow:+$('sFixShow').value, fixedPos:$('sFixPos').value}).then(function(j){ D.settings = j.settings; });
+  }
+  $('sSave').addEventListener('click', function(){ saveSet().then(function(){ toast('Einstellungen gespeichert'); }); });
+  $('sAuto').addEventListener('change', function(){ saveSet().then(function(){ toast(D.settings.auto ? 'Automatik an' : 'Automatik aus'); }); });
+  fetch('/api/auth', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(a){
+    $('authbar').hidden = false; $('authname').textContent = a.user || ''; if(a.role === 'admin' && $('authusers')) $('authusers').hidden = false;
+  }).catch(function(){ $('authbar').hidden = false; });
+  var lo = $('authout'); if(lo) lo.addEventListener('click', function(ev){ ev.preventDefault(); fetch('/api/logout', {method:'POST'}).then(function(){ location.replace('/login'); }); });
+  load(); setInterval(function(){ if(document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; fetch('/api/sponsoren', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ D.stats = d.stats; D.obs = d.obs; D.running = d.running; D.scenes = d.scenes; if(!sc) paint(); else scPaintList(); }).catch(function(){}); }, 8000);
+})();
+</script>
+<script>(function(){var b=document.getElementById('navbtn'),m=document.getElementById('navmenu');if(!b||!m)return;
+function c(){m.hidden=true;b.setAttribute('aria-expanded','false')}
+b.addEventListener('click',function(e){e.stopPropagation();m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))});
+document.addEventListener('click',function(e){if(!m.contains(e.target))c()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')c()});
+fetch('/api/modules',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var ms=j.modules||{},map={replays:'/replays',highlights:'/highlights',export:'/export',trainer:'/trainer',statistik:'/statistik',handy:'/handy',kommentar:'/kommentator',vereine:'/vereine'};
+Object.keys(map).forEach(function(k){if(ms[k]===false){var a=m.querySelector('a[href="'+map[k]+'"]');if(a)a.remove();}});
+m.querySelectorAll('.mgrp').forEach(function(g){if(!g.querySelector('a'))g.remove();});
+if(ms.replaybuffer===false)document.documentElement.classList.add('no-rpl');}).catch(function(){});})();</script>
+</body>
+</html>

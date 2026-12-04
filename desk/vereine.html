@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e0c">
+<title>Vereinsprofile | Highlight Desk</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0e0c;--surface:#131a16;--surface2:#1a231e;--line:#26322b;--line2:#33423a;--text:#eef4f0;--muted:#8c9d94;--goal:#19b45a;--red:#e5384a;--warn:#f2b705;--font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.4}
+body{padding:8px 14px 24px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line2);background:var(--surface2);border-radius:10px;padding:8px 12px;font-weight:700}
+button:hover{border-color:var(--muted)}
+button.go{background:var(--goal);border-color:var(--goal);color:#04140a}
+button.bad{border-color:var(--red);color:#ffb3bb}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:7px 9px;min-width:0}
+.live{display:none}
+#authbar:not([hidden]){display:flex;align-items:center}
+#authbar a{text-decoration:none}
+h1{font-size:1.15rem;margin:4px 0 10px}
+h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 0 6px}
+.card{background:var(--surface);border:1px solid var(--line2);border-radius:14px;padding:12px}
+.msg{color:var(--muted);font-size:.85rem}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;border:1px solid var(--line2);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9000}
+.toast.on{opacity:1}
+#authbar{position:relative;z-index:60}
+#authbar .navw{position:relative}
+#navbtn{font:inherit;font-weight:700;color:var(--text,#eef4f0);background:var(--surface2,#1a231e);border:1px solid var(--line2,#33423a);border-radius:10px;padding:6px 12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+#navbtn:hover{border-color:var(--muted,#8c9d94)}
+#navmenu{position:absolute;right:0;top:calc(100% + 6px);min-width:210px;background:var(--surface,#131a16);border:1px solid var(--line2,#33423a);border-radius:12px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.55);display:flex;flex-direction:column}
+#navmenu[hidden]{display:none}
+#navmenu a{display:block;padding:10px 12px;border-radius:8px;color:var(--text,#eef4f0)!important;text-decoration:none!important;font-size:.92rem;font-weight:600;white-space:nowrap}
+#navmenu a:hover{background:var(--surface2,#1a231e)}
+#navmenu a.cur{background:var(--surface2,#1a231e);color:var(--goal,#19b45a)!important;font-weight:800}
+#navmenu a[hidden]{display:none}
+#navmenu hr{border:0;border-top:1px solid var(--line2,#33423a);margin:4px 2px}
+#navmenu .mg{display:block;padding:8px 12px 3px;font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted,#8c9d94)}
+#navmenu .mgrp+.mgrp{border-top:1px solid var(--line2,#33423a);margin-top:4px;padding-top:2px}
+#navmenu .mgrp a{padding:8px 12px 8px 18px}
+#navmenu .acc a{padding:8px 12px;font-size:.86rem;font-weight:600;color:var(--muted,#8c9d94)!important}
+#navmenu .acc a:hover{color:var(--text,#eef4f0)!important}
+#navmenu{min-width:230px}
+
+.wrap{max-width:1180px;margin:0 auto}
+.setup{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-bottom:12px}
+.setup .g{display:flex;flex-direction:column;gap:6px}.setup .g b{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em}
+.setup .g div{display:flex;gap:6px}.setup select{flex:1}
+.main{display:grid;grid-template-columns:290px 1fr;gap:12px;align-items:start}
+.list{display:flex;flex-direction:column;gap:6px}
+.club{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line2);border-radius:12px;background:var(--surface);cursor:pointer}
+.club.sel{border-color:var(--goal);background:var(--surface2)}
+.club img,.club .ph{width:38px;height:38px;border-radius:8px;object-fit:contain;background:#0c1210;flex:none}
+.club .ph{display:grid;place-items:center;font-weight:900;color:#fff}
+.club .nm{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.club .nm small{display:block;color:var(--muted);font-weight:600;font-size:.72rem}
+.bd{font-size:.68rem;font-weight:900;padding:2px 6px;border-radius:6px;color:#fff}
+.bd.h{background:var(--red)}.bd.a{background:#1470b8}
+.f{display:grid;grid-template-columns:1fr 110px 90px;gap:10px;align-items:end}
+.f label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--muted);font-weight:700}
+.f input[type=color]{padding:2px;height:36px;width:100%}
+.logo{display:flex;align-items:center;gap:12px;margin:10px 0}
+.logo .box{width:86px;height:86px;border-radius:12px;background:#0c1210;border:1px dashed var(--line2);display:grid;place-items:center;overflow:hidden}
+.logo .box img{max-width:100%;max-height:100%}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.tabs button{padding:6px 12px;border-radius:99px}
+.tabs button.sel{background:var(--goal);border-color:var(--goal);color:#04140a}
+.tf{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0}
+.tf label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--muted);font-weight:700}
+.row2{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+table.k{width:100%;border-collapse:collapse}
+table.k th{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:4px}
+table.k td{padding:3px}
+table.k input{width:100%}
+table.k td:first-child{width:64px}table.k td:nth-child(3){width:130px}table.k td:last-child{width:40px}
+table.k button{padding:5px 9px}
+textarea.bulk{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace}
+.saved{font-size:.8rem;color:var(--muted)}
+.saved.dirty{color:var(--warn)}
+@media(max-width:860px){.main{grid-template-columns:1fr}.setup{grid-template-columns:1fr}}
+.wz{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.75);display:none;place-items:center;padding:14px}
+.wz.on{display:grid}
+.wz .box{background:var(--surface,#161c18);border:1px solid var(--line2,#2a352e);border-radius:16px;padding:18px;max-width:560px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.6);color:var(--text,#eee)}
+.wz h2{margin:0 0 4px}.wz .sub{color:var(--muted,#9aa);margin:0 0 12px;font-size:.9rem}
+.wz .sp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}
+.wz .sp button{padding:18px 6px;font-size:1rem;border-radius:12px}
+.wz .fl{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--muted,#9aa);font-weight:700;margin:8px 0}
+.wz .fl input,.wz .fl textarea{width:100%}
+.wz .ft{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.wz .res{background:var(--bg,#0d110f);border:1px dashed var(--line2,#2a352e);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:.9rem;line-height:1.5}
+@media(max-width:560px){.wz .sp{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="authbar" hidden style="justify-content:flex-end;gap:8px;padding:2px 2px 8px;font-size:.8rem;color:var(--muted)"><span style="display:flex;align-items:center;gap:8px;margin-right:auto;font-weight:800;color:var(--text);letter-spacing:-.01em"><svg  width="22" height="22" viewBox="0 0 512 512" aria-hidden="true"><g>
+<rect width="512" height="512" rx="112" fill="#0d1310" stroke="#33423a" stroke-width="6"/>
+<rect x="118" y="112" width="86" height="288" rx="22" fill="#c8202f"/>
+<rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/>
+<rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/>
+<path d="M228 238 L228 274 L270 256 Z" fill="#fff"/>
+</g></svg>Highlight Desk</span><span class="live" id="live"><i></i>AUF SENDUNG</span><span id="authname"></span><div class="navw"><button type="button" id="navbtn" aria-haspopup="true" aria-expanded="false">Menü <span aria-hidden="true">&#9662;</span></button><div id="navmenu" hidden><div class="mgrp"><span class="mg">Live</span><a href="/">Tagger</a><a href="/handy">Handy-Tagger</a><a href="/kommentator">Kommentator</a><a href="/sponsoren">Sponsoren</a></div><div class="mgrp"><span class="mg">Clips</span><a href="/replays">Replay-Editor</a><a href="/highlights">Highlight-Editor</a></div><div class="mgrp"><span class="mg">Stream und Social</span><a href="/stream">Stream</a></div><div class="mgrp"><span class="mg">Spiel und Team</span><a href="/trainer">Analyse</a><a href="/vereine" class="cur">Mannschaften</a></div><div class="mgrp"><span class="mg">System</span><a href="/technik">Technik</a><a href="/sicherung">Sicherung</a><a href="/anleitung">Anleitung</a></div><div class="mgrp acc"><a href="/settings" id="authset">Einstellungen</a><a id="authusers" href="/users" hidden>Benutzer</a><a href="#" id="authout">Abmelden</a><a href="#" id="authquit" data-quit>Programm beenden</a></div></div></div></div>
+
+<datalist id="poslist"><option value="QB"><option value="RB"><option value="FB"><option value="WR"><option value="TE"><option value="OL"><option value="DL"><option value="LB"><option value="CB"><option value="S"><option value="K"><option value="P"><option value="TW"><option value="ABW"><option value="MF"><option value="ST"></datalist>
+<div class="wrap">
+<h1>Mannschaftsprofile</h1>
+<div class="card setup">
+  <div class="g"><b style="color:#ff8e98">Heim</b><div><select id="sh"></select><select id="sht" hidden></select></div></div>
+  <div class="g"><b style="color:#7fb8ee">Gast</b><div><select id="sa"></select><select id="sat" hidden></select></div></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><button id="aH">Heim übernehmen</button><button id="aA">Gast übernehmen</button><button class="go" id="aB">Beide übernehmen</button></div>
+</div>
+<div class="main">
+  <div>
+    <div class="list" id="list"></div>
+    <div class="row2"><button class="go" id="newClub">+ Neue Mannschaft</button><button id="fromGame" title="Heim und Gast aus dem laufenden Tagger als Mannschaften anlegen">Aus aktuellem Spiel</button></div>
+    <p class="msg" id="hint">Ein Klick auf Übernehmen setzt Name, Farbe, Logo und Kader im Tagger, Scoreboard und Stream.</p>
+  </div>
+  <div class="card" id="ed"></div>
+</div>
+<p class="saved" id="saved">Alles gespeichert</p>
+</div>
+<div class="wz" id="wz"><div class="box" id="wzb"></div></div>
+
+<div class="toast" id="toast"></div>
+<script>
+
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var D = {clubs:[], active:{}}, reapply = {}, selC = null, selT = null, timer = null, saving = null, logoV = {};
+  var SPORTS = {'':'Sportart wie eingestellt', fussball:'Fußball', handball:'Handball', football:'American Football'};
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function toast(t){ var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ el.classList.remove('on'); }, 2600); }
+  function rid(){ return Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, 'x'); }
+  function club(id){ return D.clubs.filter(function(c){ return c.id === id; })[0]; }
+  function team(c, id){ return c ? c.teams.filter(function(t){ return t.id === id; })[0] : null; }
+  function mark(){ $('saved').textContent = 'Wird gespeichert …'; $('saved').className = 'saved dirty'; clearTimeout(timer); timer = setTimeout(persist, 700); }
+  function persist(){
+    clearTimeout(timer);
+    var body = JSON.stringify({clubs:D.clubs, active:D.active});
+    saving = fetch('/api/clubs', {method:'POST', headers:{'Content-Type':'application/json'}, body:body}).then(function(r){ return r.json(); }).then(function(j){
+      if(j && j.ok){ ['h', 'a'].forEach(function(sd){ var a = D.active[sd]; if(reapply[sd] && a && club(a.club)){ fetch('/api/clubs/apply', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({side:sd, club:a.club, team:a.team})}); } reapply[sd] = false; }); D.clubs.forEach(function(c){ var s = (j.data.clubs || []).filter(function(x){ return x.id === c.id; })[0]; if(s) c.hasLogo = s.hasLogo; }); $('saved').textContent = 'Alles gespeichert'; $('saved').className = 'saved'; }
+    }).catch(function(){ $('saved').textContent = 'Speichern fehlgeschlagen'; $('saved').className = 'saved dirty'; });
+    return saving;
+  }
+  function logoUrl(c){ return '/club-logo/' + c.id + '.png?v=' + (logoV[c.id] || 0); }
+
+  function paintSetup(){
+    ['h', 'a'].forEach(function(sd){
+      var s1 = $('s' + sd), s2 = $('s' + sd + 't'), act = D.active[sd] || {};
+      var cur = s1.value || act.club || (D.clubs[0] && D.clubs[0].id) || '';
+      s1.innerHTML = D.clubs.slice().sort(function(x, y){ return x.name.localeCompare(y.name, 'de'); }).map(function(c){ return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') || '<option value="">(keine Mannschaft)</option>';
+      if(cur && club(cur)) s1.value = cur;
+      fillTeams(sd, act.team);
+    });
+  }
+  function fillTeams(sd, want){
+    var c = club($('s' + sd).value), s2 = $('s' + sd + 't');
+    s2.innerHTML = c && c.teams.length ? c.teams.map(function(t){ return '<option value="' + t.id + '">' + esc(t.name) + '</option>'; }).join('') : '<option value="">(ohne Mannschaft)</option>';
+    if(want && team(c, want)) s2.value = want;
+  }
+  function paintList(){
+    function card(c){
+      var b = '';
+      ['h', 'a'].forEach(function(sd){ if((D.active[sd] || {}).club === c.id) b += '<span class="bd ' + sd + '">' + (sd === 'h' ? 'HEIM' : 'GAST') + '</span>'; });
+      var im = c.hasLogo ? '<img src="' + logoUrl(c) + '" alt="">' : '<div class="ph" style="background:' + esc(c.color) + '">' + esc((c.short || c.name).slice(0, 2).toUpperCase()) + '</div>';
+      return '<div class="club' + (c.id === selC ? ' sel' : '') + '" data-id="' + c.id + '">' + im + '<div class="nm">' + esc(c.name) + '<small>' + esc((c.teams[0] && c.teams[0].liga) || '') + (c.teams[0] ? (c.teams[0].liga ? ' · ' : '') + c.teams[0].players.length + ' Spieler' : '') + '</small></div>' + b + '</div>';
+    }
+    var order = ['fussball', 'handball', 'football', ''], html = '';
+    order.forEach(function(k){
+      var cs = D.clubs.filter(function(c){ return k ? c.teams.some(function(t){ return t.sport === k; }) : (!c.teams.length || c.teams.some(function(t){ return !t.sport; })); })
+        .sort(function(x, y){ return x.name.localeCompare(y.name, 'de'); });
+      if(cs.length) html += '<h2 style="margin:10px 0 2px">' + (k ? SPORTS[k] : 'Ohne Sportart') + '</h2>' + cs.map(card).join('');
+    });
+    $('list').innerHTML = html || '<div class="msg">Noch keine Mannschaft. Lege mit \u201eNeue Mannschaft\u201c los.</div>';
+  }
+  function paintEd(){
+    var c = club(selC), ed = $('ed');
+    if(!c){ ed.innerHTML = '<div class="msg" style="padding:30px;text-align:center">Wähle links eine Mannschaft oder lege eine neue an.</div>'; return; }
+    if(!team(c, selT)) selT = c.teams[0] ? c.teams[0].id : null;
+    var t = team(c, selT);
+    var h = '<div class="f"><label>Name der Mannschaft<input id="cn" value="' + esc(c.name) + '"></label><label>Kürzel<input id="cs" value="' + esc(c.short) + '"></label><label>Farbe<input type="color" id="cc" value="' + esc(c.color) + '"></label></div>';
+    h += '<div class="logo"><div class="box">' + (c.hasLogo ? '<img src="' + logoUrl(c) + '" alt="">' : '<span class="msg">kein Logo</span>') + '</div><div class="row2" style="margin:0"><button id="lUp">Logo wählen</button><button id="lDel" class="bad"' + (c.hasLogo ? '' : ' disabled') + '>Logo entfernen</button><input type="file" id="lFile" accept="image/*" hidden></div></div>';
+    if(c.teams.length > 1) h += '<h2>Teilkader</h2><div class="tabs">' + c.teams.map(function(x){ return '<button data-t="' + x.id + '" class="' + (x.id === selT ? 'sel' : '') + '">' + esc(x.name) + '</button>'; }).join('') + '<button id="tNew">+ Mannschaft</button></div>';
+    if(t){
+      h += '<div class="tf"><label>Wettbewerb (Liga)<input id="tl" value="' + esc(t.liga || '') + '" placeholder="z. B. Ostfrieslandklasse C St. 2"></label><label>Sportart<select id="ts">' + Object.keys(SPORTS).map(function(k){ return '<option value="' + k + '"' + (t.sport === k ? ' selected' : '') + '>' + SPORTS[k] + '</option>'; }).join('') + '</select></label></div>';
+      h += '<div class="row2"><button class="go" id="asH">Als Heim übernehmen</button><button class="go" id="asA">Als Gast übernehmen</button><button class="bad" id="tDel">Teilkader entfernen</button></div>';
+      h += '<h2>Kader (' + t.players.length + ' Spieler)</h2><table class="k"><thead><tr><th>Nr.</th><th>Name</th>' + (t.sport === 'football' ? '<th>Position</th>' : '') + '<th></th></tr></thead><tbody>' +
+        t.players.map(function(p, i){ return '<tr><td><input data-i="' + i + '" data-f="n" value="' + esc(p.n) + '" maxlength="3" inputmode="numeric"></td><td><input data-i="' + i + '" data-f="name" value="' + esc(p.name) + '"></td>' + (t.sport === 'football' ? '<td><input list="poslist" data-i="' + i + '" data-f="pos" value="' + esc(p.pos) + '"></td>' : '') + '<td><button data-del="' + i + '">×</button></td></tr>'; }).join('') + '</tbody></table>';
+      h += '<div class="row2"><button id="pAdd">+ Spieler</button><button id="pSort">Nach Nummer sortieren</button></div>';
+      h += '<h2>Kader einfügen</h2><textarea class="bulk" id="bulk" placeholder="Eine Zeile pro Spieler, zum Beispiel:\n1 Max Mustermann\n7 Jonas Beispiel\n10 Lukas Test"></textarea><div class="row2"><button id="bAdd">Hinzufügen</button><button id="bRep">Kader ersetzen</button></div>';
+    } else h += '<p class="msg">Lege eine Mannschaft an, um den Kader zu pflegen.</p>';
+    h += '<div class="row2" style="margin-top:16px"><button class="bad" id="cDel">Mannschaft löschen</button></div>';
+    ed.innerHTML = h;
+  }
+  function paintAll(){ paintList(); paintEd(); paintSetup(); }
+
+  function load(){
+    return fetch('/api/clubs', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+      D = d; D.active = D.active || {}; if(!selC && D.clubs[0]) selC = D.clubs[0].id; paintAll();
+    });
+  }
+  $('list').addEventListener('click', function(ev){ var e = ev.target.closest('.club'); if(!e) return; selC = e.dataset.id; selT = null; paintList(); paintEd(); });
+  $('newClub').addEventListener('click', function(){ wzSport(); });
+  /* ---------- Assistent: neuer Verein ---------- */
+  var WZ = {sport:'fussball', name:'', short:'', team:'Herren', liga:'', color:'#c8202f', imp:null};
+  function wz(html){ $('wzb').innerHTML = html; $('wz').classList.add('on'); }
+  function wzClose(){ $('wz').classList.remove('on'); }
+  function wzSport(){
+    wz('<h2>Neue Mannschaft</h2><p class="sub">Welche Sportart spielt die Mannschaft?</p><div class="sp">' +
+      ['fussball', 'handball', 'football'].map(function(k){ return '<button data-s="' + k + '">' + SPORTS[k] + '</button>'; }).join('') +
+      '</div><div class="ft"><button id="wzX">Abbrechen</button></div>');
+    $('wzb').onclick = function(ev){ var b = ev.target.closest('button'); if(!b) return; if(b.id === 'wzX'){ wzClose(); return; } if(b.dataset.s){ WZ = {sport:b.dataset.s, name:'', short:'', team:b.dataset.s === 'football' ? 'Team' : 'Herren', liga:'', color:'#c8202f', imp:null}; wzForm(); } };
+  }
+  function wzWay(){
+    wz('<h2>Fußball</h2><p class="sub">Wie soll die Mannschaft angelegt werden?</p>' +
+      '<div class="sp" style="grid-template-columns:1fr 1fr"><button id="wImp">Von Fussball.de importieren</button><button id="wMan">Von Hand anlegen</button></div>' +
+      '<p class="sub">Beim Import werden Name, Logo, Liga und Kader gelesen, soweit Fussball.de sie zeigt.</p><div class="ft"><button id="wBack">Zurück</button><button id="wzX">Abbrechen</button></div>');
+    $('wzb').onclick = function(ev){ var b = ev.target.closest('button'); if(!b) return; if(b.id === 'wzX') wzClose(); else if(b.id === 'wBack') wzSport(); else if(b.id === 'wMan') wzForm(); else if(b.id === 'wImp') wzImport(); };
+  }
+  function wzImport(msg){
+    wz('<h2>Von Fussball.de importieren</h2><p class="sub">Link zur Mannschaftsseite von fussball.de einfügen. Bei einer Vereinsseite kannst du danach Mannschaften auswählen.</p>' +
+      '<label class="fl">Link<input id="wUrl" placeholder="https://www.fussball.de/mannschaft/..."></label>' +
+      '<details><summary class="msg" style="cursor:pointer">Klappt der Link nicht? Quelltext der Seite einfügen</summary><p class="msg">Seite auf fussball.de öffnen, Strg+U, alles markieren (Strg+A), kopieren (Strg+C) und hier einfügen.</p><textarea id="wHtml" rows="3" style="width:100%"></textarea></details>' +
+      '<div class="res" id="wRes" ' + (msg ? '' : 'hidden') + '>' + (msg || '') + '</div>' +
+      '<div class="ft"><button id="wBack">Zurück</button><button class="go" id="wGo">Importieren</button></div>');
+    $('wzb').onclick = function(ev){ var b = ev.target.closest('button'); if(!b) return; if(b.id === 'wBack') wzWay(); else if(b.id === 'wGo') doImport(); };
+  }
+  function doImport(){
+    var body = {url:$('wUrl').value.trim(), html:$('wHtml').value};
+    if(!body.url && body.html.length < 200){ $('wRes').hidden = false; $('wRes').textContent = 'Bitte einen Link einfügen.'; return; }
+    $('wRes').hidden = false; $('wRes').textContent = 'Lade von Fussball.de … das kann bis zu einer Minute dauern.'; $('wGo').disabled = true;
+    fetch('/api/fussballde/club', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}).then(function(r){ return r.json(); }).then(function(j){
+      $('wGo').disabled = false;
+      if(!j.ok){ $('wRes').innerHTML = '<span style="color:var(--warn)">' + esc(j.error || 'Nicht gelesen') + '</span>'; return; }
+      WZ.imp = j.data; WZ.name = j.data.name; WZ.short = ''; WZ.liga = j.data.liga || ''; wzPreview();
+    }).catch(function(){ $('wGo').disabled = false; $('wRes').textContent = 'Keine Verbindung zum Programm.'; });
+  }
+  function dominantColor(dataUrl){
+    return new Promise(function(res){
+      if(!dataUrl) return res('');
+      var im = new Image(); im.onload = function(){
+        var cv = document.createElement('canvas'); cv.width = cv.height = 24; var cx = cv.getContext('2d'); cx.drawImage(im, 0, 0, 24, 24);
+        var px = cx.getImageData(0, 0, 24, 24).data, cnt = {}, best = '', bn = 0;
+        for(var i = 0; i < px.length; i += 4){
+          var r = px[i], g = px[i + 1], b = px[i + 2], a = px[i + 3], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          if(a < 200 || mx - mn < 50 || mx < 60 || mn > 215) continue;
+          var k = (r >> 5) + ',' + (g >> 5) + ',' + (b >> 5); cnt[k] = cnt[k] || {n:0, r:0, g:0, b:0}; cnt[k].n++; cnt[k].r += r; cnt[k].g += g; cnt[k].b += b;
+          if(cnt[k].n > bn){ bn = cnt[k].n; best = k; }
+        }
+        if(!best) return res('');
+        var c = cnt[best], h = function(v){ return ('0' + Math.round(v / c.n).toString(16)).slice(-2); };
+        res('#' + h(c.r) + h(c.g) + h(c.b));
+      }; im.onerror = function(){ res(''); }; im.src = dataUrl;
+    });
+  }
+  function wzPreview(){
+    var d = WZ.imp;
+    wz('<h2>Das wurde gefunden</h2><div class="res">Logo: ' + (d.logoData ? 'ja' : 'nicht gefunden') + '</div>' +
+      '<p class="sub">Welche Mannschaften sollen angelegt werden?</p><div class="res">' +
+      (d.teams.length ? d.teams.map(function(t, i){ return '<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" class="wt" data-i="' + i + '"' + (d.teams.length === 1 ? ' checked' : '') + '> <span><b>' + esc(t.name) + '</b><br><small>' + t.players.length + ' Spieler' + (t.liga ? ' · ' + esc(t.liga) : '') + '</small></span></label>'; }).join('') : 'keine Mannschaft gefunden') + '</div>' +
+      ''+ (d.hint ? '<div class="res" style="color:var(--warn,#f0b429)">' + esc(d.hint) + '</div>' : '') +'<p class="sub">Fehlendes kannst du danach in der Mannschaft ergänzen. Kader lassen sich auch von Hand einfügen.</p>' +
+      '<div class="ft"><button id="wBack">Zurück</button><button class="go" id="wMake">Anlegen</button></div>');
+    $('wzb').onclick = function(ev){ var b = ev.target.closest('button'); if(!b) return; if(b.id === 'wBack') wzImport(); else if(b.id === 'wMake'){
+      var picks = [].slice.call(document.querySelectorAll('.wt:checked')).map(function(x){ return d.teams[+x.dataset.i]; });
+      if(!picks.length){ toast('Bitte mindestens eine Mannschaft wählen'); return; }
+      makeFromImport(picks); } };
+  }
+  function addClub(c){ D.clubs.push(c); selC = c.id; selT = c.teams[0] ? c.teams[0].id : null; paintAll(); }
+  function uploadLogo(c, data){
+    return new Promise(function(res){
+      var im = new Image(); im.onload = function(){
+        var s = Math.min(1, 320 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(im.width * s)); cv.height = Math.max(1, Math.round(im.height * s));
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        fetch('/api/clubs/logo?id=' + c.id, {method:'POST', body:JSON.stringify({data:cv.toDataURL('image/png')})}).then(function(r){ return r.json(); }).then(function(j){ if(j.ok){ c.hasLogo = true; logoV[c.id] = Date.now(); } res(); }).catch(res);
+      }; im.onerror = function(){ res(); }; im.src = data;
+    });
+  }
+
+  function useLogo(c, data){
+    return uploadLogo(c, data).then(function(){ return persist(); }).then(function(){ paintAll(); ['h', 'a'].forEach(function(sd){ var a = D.active[sd]; if(a && a.club === c.id) apply(sd, a.club, a.team); }); });
+  }
+  function makeFromImport(picks){
+    var d = WZ.imp, made = [];
+    dominantColor(d.logoData).then(function(col){
+      picks.forEach(function(t){
+        var c = {id:rid(), name:t.name || d.name, short:'', color:col || '#c8202f', hasLogo:false, teams:[{id:rid(), name:t.name || d.name, sport:'fussball', liga:t.liga || d.liga || '', players:t.players}]};
+        made.push(c); D.clubs.push(c);
+      });
+      selC = made[0].id; selT = null; paintAll(); wzClose();
+      return persist();
+    }).then(function(){
+      if(!d.logoData) return;
+      return made.reduce(function(p, c){ return p.then(function(){ return uploadLogo(c, d.logoData); }); }, Promise.resolve());
+    }).then(function(){ return persist(); }).then(function(){ paintAll(); toast(made.length + (made.length === 1 ? ' Mannschaft importiert' : ' Mannschaften importiert')); });
+  }
+  function wzForm(){
+    var sp = WZ.sport;
+    wz('<h2>' + SPORTS[sp] + ': neue Mannschaft</h2><p class="sub">Die wichtigsten Angaben. Den Kader ergänzt du danach.</p>' +
+      '<label class="fl">Name der Mannschaft<input id="wName" placeholder="z. B. FT Groß-Midlum II"></label>' +
+      '<label class="fl">Kürzel fürs Scoreboard<input id="wShort" placeholder="z. B. GMI"></label>' +
+      '' +
+      '<label class="fl">Liga oder Wettbewerb (optional)<input id="wLiga" placeholder="z. B. 3. Kreisklasse"></label>' +
+      '<label class="fl">Farbe<input type="color" id="wCol" value="#c8202f" style="height:40px;padding:2px"></label>' +
+      '<label class="fl">Logo<select id="wLogo"><option value="file">Datei vom Gerät wählen</option><option value="none" selected>Kein Logo</option></select></label><input type="file" id="wFile" accept="image/*" hidden style="width:100%">' +
+      '<div class="ft"><button id="wBack">Zurück</button><button class="go" id="wMake">Mannschaft anlegen</button></div>');
+    $('wLogo').addEventListener('change', function(){ $('wFile').hidden = this.value !== 'file'; });
+    setTimeout(function(){ var i = $('wName'); if(i) i.focus(); }, 30);
+    $('wzb').onclick = function(ev){ var b = ev.target.closest('button'); if(!b) return;
+      if(b.id === 'wBack'){ wzSport(); return; }
+      if(b.id === 'wMake'){
+        var nm = $('wName').value.trim(); if(!nm){ toast('Bitte einen Namen eingeben'); return; }
+        var nc = {id:rid(), name:nm, short:$('wShort').value.trim(), color:$('wCol').value, hasLogo:false, teams:[{id:rid(), name:nm, sport:sp, liga:$('wLiga').value.trim(), players:[]}]};
+        var lg = $('wLogo').value, lf = $('wFile').files[0];
+        addClub(nc); wzClose(); toast('Mannschaft angelegt');
+        persist().then(function(){
+          if(lg === 'file' && lf) return new Promise(function(res){ var fr = new FileReader(); fr.onload = function(){ useLogo(nc, fr.result).then(res); }; fr.onerror = res; fr.readAsDataURL(lf); });
+        });
+      } };
+  }
+  $('wz').addEventListener('click', function(ev){ if(ev.target === $('wz')) wzClose(); });
+
+  var ed = $('ed');
+  ed.addEventListener('input', function(ev){
+    var c = club(selC), t = team(c, selT), e = ev.target; if(!c) return;
+    if(e.id === 'cn' || e.id === 'cs' || e.id === 'cc'){ if(e.id === 'cn'){ c.name = e.value; if(c.teams.length === 1) c.teams[0].name = e.value; } else if(e.id === 'cs') c.short = e.value; else c.color = e.value; ['h', 'a'].forEach(function(sd){ if((D.active[sd] || {}).club === c.id) reapply[sd] = true; }); }
+    else if(e.id === 'tn' && t){ t.name = e.value; } else if(e.id === 'tl' && t){ t.liga = e.value; } else if(e.dataset.f && t){ t.players[+e.dataset.i][e.dataset.f] = e.value; }
+    else return;
+    mark();
+  });
+  ed.addEventListener('change', function(ev){
+    var c = club(selC), t = team(c, selT), e = ev.target;
+    if(e.id === 'ts' && t){ t.sport = e.value; mark(); paintEd(); }
+    if(e.id === 'cn' || e.id === 'cs' || e.id === 'cc' || e.id === 'tn'){ paintList(); paintSetup(); if(e.id === 'tn') paintEd(); }
+    if(e.id === 'lFile' && e.files[0]) setLogo(c, e.files[0]);
+  });
+  ed.addEventListener('click', function(ev){
+    var c = club(selC), t = team(c, selT), e = ev.target.closest('button'); if(!e || !c) return;
+    if(e.dataset.t){ selT = e.dataset.t; paintEd(); return; }
+    if(e.id === 'tNew'){ var nt = {id:rid(), name:'Mannschaft ' + (c.teams.length + 1), sport:'', players:[]}; c.teams.push(nt); selT = nt.id; paintAll(); mark(); return; }
+    if(e.id === 'tDel' && t){ if(confirm('Mannschaft „' + t.name + '“ mit Kader löschen?')){ c.teams = c.teams.filter(function(x){ return x !== t; }); selT = null; paintAll(); mark(); } return; }
+    if(e.id === 'cDel'){ if(confirm('Mannschaft „' + c.name + '“ mit Kader löschen?')){ D.clubs = D.clubs.filter(function(x){ return x !== c; }); selC = D.clubs[0] ? D.clubs[0].id : null; selT = null; paintAll(); mark(); } return; }
+    if(e.id === 'lUp'){ $('lFile').click(); return; }
+    if(e.id === 'lDel'){ c.hasLogo = false; persist().then(function(){ return fetch('/api/clubs/logo?id=' + c.id, {method:'POST', body:JSON.stringify({data:''})}); }).then(function(){ logoV[c.id] = Date.now(); paintAll(); }); return; }
+    if(!t) return;
+    if(e.id === 'asH'){ apply('h', c.id, t.id); return; }
+    if(e.id === 'asA'){ apply('a', c.id, t.id); return; }
+    if(e.id === 'pAdd'){ t.players.push({n:'', name:'', pos:''}); paintEd(); mark(); var ins = ed.querySelectorAll('input[data-f="name"]'); if(ins.length) ins[ins.length - 1].focus(); return; }
+    if(e.id === 'pSort'){ t.players.sort(function(a, b){ return (parseInt(a.n, 10) || 999) - (parseInt(b.n, 10) || 999); }); paintEd(); mark(); return; }
+    if(e.dataset.del != null){ t.players.splice(+e.dataset.del, 1); paintEd(); mark(); return; }
+    if(e.id === 'bAdd' || e.id === 'bRep'){
+      var lines = $('bulk').value.split(/\r?\n/).map(function(l){ return l.trim(); }).filter(Boolean);
+      var ps = lines.map(function(l){
+        var parts = l.split(/\t|;/).map(function(x){ return x.trim(); }), n = '', nm = '', pos = '';
+        if(parts.length > 1 && /^\d{1,3}$/.test(parts[0])){ n = parts[0]; nm = parts[1]; pos = parts[2] || ''; }
+        else { var m = /^(\d{1,3})\s*[.,:|)\-]*\s*(.*)$/.exec(parts[0]); n = m ? m[1] : ''; nm = m ? m[2] : parts[0]; pos = parts[1] || ''; }
+        return {n:n, name:nm, pos:pos};
+      }).filter(function(p){ return p.name || p.n; });
+      if(!ps.length){ toast('Nichts zum Einfügen'); return; }
+      t.players = e.id === 'bRep' ? ps : t.players.concat(ps);
+      paintEd(); mark(); toast(ps.length + ' Spieler ' + (e.id === 'bRep' ? 'als neuer Kader' : 'hinzugefügt')); return;
+    }
+  });
+  function setLogo(c, file){
+    var im = new Image(), u = URL.createObjectURL(file);
+    im.onload = function(){
+      var s = Math.min(1, 320 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(im.width * s)); cv.height = Math.max(1, Math.round(im.height * s));
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u);
+      var data = cv.toDataURL('image/png');
+      persist().then(function(){ return fetch('/api/clubs/logo?id=' + c.id, {method:'POST', body:JSON.stringify({data:data})}); }).then(function(r){ return r.json(); }).then(function(j){
+        if(j.ok){ c.hasLogo = true; logoV[c.id] = Date.now(); paintAll(); ['h', 'a'].forEach(function(sd){ var a = D.active[sd]; if(a && a.club === c.id) apply(sd, a.club, a.team); }); toast('Logo gespeichert'); } else toast(j.error || 'Logo fehlgeschlagen');
+      });
+    };
+    im.onerror = function(){ toast('Bild nicht lesbar'); };
+    im.src = u;
+  }
+  function apply(side, cid, tid){
+    return persist().then(function(){ return fetch('/api/clubs/apply', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({side:side, club:cid, team:tid})}); })
+      .then(function(r){ return r.json(); }).then(function(j){
+        if(!j.ok){ toast(j.error || 'Fehler'); return false; }
+        D.active[side] = {club:cid, team:tid}; paintList(); paintSetup();
+        var c = club(cid); toast((side === 'h' ? 'Heim' : 'Gast') + ': ' + (c ? c.name : '') + ' übernommen'); return true;
+      });
+  }
+  ['h', 'a'].forEach(function(sd){
+    $('s' + sd).addEventListener('change', function(){ fillTeams(sd); });
+    $('a' + sd.toUpperCase()).addEventListener('click', function(){ apply(sd, $('s' + sd).value, $('s' + sd + 't').value); });
+  });
+  $('aB').addEventListener('click', function(){ apply('h', $('sh').value, $('sht').value).then(function(){ return apply('a', $('sa').value, $('sat').value); }); });
+
+  $('fromGame').addEventListener('click', function(){
+    fetch('/state', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(st){
+      var jobs = [];
+      ['h', 'a'].forEach(function(sd){
+        var tm = (st.teams || {})[sd] || {}, nm = (tm.name || '').trim(); if(!nm) return;
+        var ex = D.clubs.filter(function(c){ return c.name.toLowerCase() === nm.toLowerCase(); })[0];
+        var players = String((st.roster || {})[sd] || '').split(/\r?\n/).map(function(l){ return l.trim(); }).filter(Boolean).map(function(l){ var m = /^(\d{1,3})\s*[.,:|)\-]*\s*(.*)$/.exec(l); return m ? {n:m[1], name:m[2], pos:''} : {n:'', name:l, pos:''}; });
+        if(ex){ if(ex.teams[0] && !ex.teams[0].players.length) ex.teams[0].players = players; return; }
+        var c = {id:rid(), name:nm, short:tm.short || '', color:/^#[0-9a-f]{6}$/i.test(tm.color || '') ? tm.color : '#c8202f', hasLogo:false, teams:[{id:rid(), name:'Herren', sport:'', players:players}]};
+        D.clubs.push(c);
+        if(tm.logo) jobs.push({c:c, sd:sd});
+      });
+      selC = D.clubs.length ? D.clubs[D.clubs.length - 1].id : selC; selT = null; paintAll();
+      persist().then(function(){
+        return Promise.all(jobs.map(function(j){
+          return fetch('/logo/' + j.sd).then(function(r){ return r.ok ? r.blob() : null; }).then(function(b){
+            if(!b) return; return new Promise(function(res){ var fr = new FileReader(); fr.onload = function(){ res(fr.result); }; fr.readAsDataURL(b); });
+          }).then(function(data){ if(!data) return; return fetch('/api/clubs/logo?id=' + j.c.id, {method:'POST', body:JSON.stringify({data:data})}).then(function(){ j.c.hasLogo = true; logoV[j.c.id] = Date.now(); }); });
+        }));
+      }).then(function(){ paintAll(); toast('Mannschaften aus dem Spiel angelegt'); });
+    });
+  });
+
+  fetch('/api/auth', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(a){
+    $('authbar').hidden = false; $('authname').textContent = a.user || ''; if(a.role === 'admin') $('authusers').hidden = false;
+  }).catch(function(){ $('authbar').hidden = false; });
+  $('authout').addEventListener('click', function(ev){ ev.preventDefault(); fetch('/api/logout', {method:'POST'}).then(function(){ location.replace('/login'); }); });
+  window.addEventListener('beforeunload', function(){ if($('saved').classList.contains('dirty')) persist(); });
+  load();
+})();
+
+</script>
+<script>(function(){var b=document.getElementById('navbtn'),m=document.getElementById('navmenu');if(!b||!m)return;
+function c(){m.hidden=true;b.setAttribute('aria-expanded','false')}
+b.addEventListener('click',function(e){e.stopPropagation();m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))});
+document.addEventListener('click',function(e){if(!m.contains(e.target))c()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')c()});
+fetch('/api/modules',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var ms=j.modules||{},map={replays:'/replays',highlights:'/highlights',export:'/export',trainer:'/trainer',statistik:'/statistik',handy:'/handy',kommentar:'/kommentator',sponsoren:'/sponsoren',technik:'/technik',vereine:'/vereine'};
+Object.keys(map).forEach(function(k){if(ms[k]===false){var a=m.querySelector('a[href="'+map[k]+'"]');if(a)a.remove();}});
+m.querySelectorAll('.mgrp').forEach(function(g){if(!g.querySelector('a'))g.remove();});
+if(ms.replaybuffer===false)document.documentElement.classList.add('no-rpl');}).catch(function(){});})();</script>
+</body>
+</html>

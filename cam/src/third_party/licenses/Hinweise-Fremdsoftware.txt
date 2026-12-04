@@ -1,0 +1,19 @@
+Highlight-Desk Cam nutzt folgende freie Software:
+
+FFmpeg 9.0.2 und 7.1.1 (gyan.dev essentials_build, Windows 64 Bit)
+  Lizenz: GNU GPL Version 3 (siehe FFmpeg-Lizenz-GPLv3.txt)
+  Quelle: https://ffmpeg.org  /  Builds: https://www.gyan.dev/ffmpeg/builds/
+  Download: https://github.com/GyanD/codexffmpeg/releases
+
+Virtuelle Kamera "Highlight-Desk Cam" (hdcam-vcam.dll, hdcam-vcam-feed.exe)
+  Abgeleitet vom Kamera-Modul der OBS Virtual Camera (OBS Studio, Stand 23.10.2026)
+  und libdshowcapture. Geaendert: eigener Name und eigene CLSID, eigener
+  Speicherbereich, feste Standardformate, Uebergabeprogramm hdcam-vcam-feed.
+  Lizenz OBS Studio: GNU GPL Version 2 oder spaeter (siehe OBS-Studio-Lizenz-GPLv2.txt)
+  Lizenz libdshowcapture: GNU LGPL Version 2.1 (siehe libdshowcapture-Lizenz-LGPLv2.1.txt)
+  Quelle: https://github.com/obsproject/obs-studio (plugins/win-dshow/virtualcam-module)
+          https://github.com/obsproject/libdshowcapture
+  Der geaenderte Quelltext liegt dem Quellcode-Paket bei (Ordner hdvcam).
+
+lxn/walk und lxn/win (Windows-Oberflaeche), BSD-Lizenz
+  Quelle: https://github.com/lxn/walk

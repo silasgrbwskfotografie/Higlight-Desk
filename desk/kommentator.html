@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e0c">
+<title>Kommentator | Highlight Desk</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0e0c;--surface:#131a16;--surface2:#1a231e;--line:#26332b;--line2:#33423a;--text:#eef4f0;--muted:#8c9d94;--goal:#19b45a;--red:#e5384a;--warn:#f2b705;--hc:#c8202f;--ac:#1470b8;--font:"Inter","Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);height:100%}
+body{display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line2);background:var(--surface2);border-radius:12px;font-weight:700}
+button:active{filter:brightness(1.25)}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:4px 2px 10px;border-bottom:1px solid var(--line)}
+.top .tm{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;min-width:0}
+.top .tm.r{justify-content:flex-end;text-align:right}
+.top .tm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .tm i{width:16px;height:16px;border-radius:50%;flex:none}
+.mid{text-align:center;font-variant-numeric:tabular-nums;line-height:1.05}
+.mid .sc{font-size:2.6rem;font-weight:900}
+.mid .clk{font-size:1rem;color:var(--muted);font-weight:700}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 0;font-size:.82rem;color:var(--muted)}
+.bar .sp{flex:1}
+.bar a{color:var(--muted);text-decoration:none;border:1px solid var(--line2);border-radius:99px;padding:4px 11px;font-weight:700}
+.chip{padding:3px 10px;border-radius:99px;border:1px solid var(--line2);font-weight:700}
+.chip.ok{color:#7be0a3;border-color:#1c6b3c}.chip.bad{color:#ffb3bb;border-color:var(--red)}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+.pane{min-height:0;display:flex;flex-direction:column;gap:10px}
+.scroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs button{padding:12px;font-size:1.05rem;border-width:2px;text-align:center}
+.tabs button.on.h{background:var(--hc);border-color:var(--hc);color:#fff}
+.tabs button.on.a{background:var(--ac);border-color:var(--ac);color:#fff}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools input[type=search]{flex:1;min-width:130px;font:inherit;font-size:1rem;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);color:var(--text)}
+.pos{display:flex;gap:6px;flex-wrap:wrap}
+.pos button{padding:7px 12px;font-size:.85rem;border-radius:99px}
+.pos button.on{background:var(--goal);border-color:var(--goal);color:#04140a}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px;align-content:start}
+.pc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 11px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:84px;position:relative;font-weight:600}
+.pc.pin{border-color:var(--warn);background:#1f1d0d}
+.pc .hd{display:flex;align-items:center;gap:9px}
+.pc .no{min-width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:1.25rem;background:var(--sc,var(--hc));color:#fff;font-variant-numeric:tabular-nums;padding:0 5px}
+.pc .nm{font-weight:800;font-size:1.02rem;line-height:1.15;overflow-wrap:anywhere}
+.pc .ps{font-size:.74rem;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.pc .star{position:absolute;right:8px;top:6px;font-size:1.1rem;color:var(--warn);opacity:.9}
+.pc .note{font-size:.76rem;color:#d8e0da;background:var(--surface2);border-radius:8px;padding:4px 7px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-weight:500}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.cp{font-size:.74rem;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--surface2);border:1px solid var(--line2);white-space:nowrap}
+.cp.sc{background:#0f3a22;border-color:#1c6b3c;color:#9af0bf}
+.cp.dis{background:#3a1218;border-color:#7a2a33;color:#ffb3bb}
+.cp.ast{color:var(--muted)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.box h3{margin:0 0 7px;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.tick div{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #1d2822;font-size:.92rem}
+.tick div:last-child{border:0}
+.tick time{color:var(--muted);font-variant-numeric:tabular-nums;min-width:62px;font-weight:700}
+.tick b{font-weight:800}
+.tick .none{color:var(--muted)}
+textarea{width:100%;font:inherit;font-size:1rem;line-height:1.4;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--bg);color:var(--text);resize:vertical;min-height:96px}
+textarea:focus,input:focus{outline:2px solid var(--goal);outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lbl{display:flex;align-items:center;gap:7px;font-size:.8rem;font-weight:800;margin-bottom:5px}
+.lbl i{width:11px;height:11px;border-radius:50%}
+.ov{position:fixed;inset:0;background:rgba(5,8,6,.78);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{width:min(720px,100%);max-height:92vh;overflow:auto;background:var(--surface);border:1px solid var(--line2);border-radius:20px 20px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.sheet .hd{display:flex;align-items:center;gap:12px}
+.sheet .no{min-width:58px;height:58px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:1.8rem;background:var(--sc,var(--hc));color:#fff;padding:0 6px}
+.sheet h2{margin:0;font-size:1.4rem}
+.sheet .sub{color:var(--muted);font-size:.85rem;font-weight:700}
+.sheet .row{display:flex;gap:8px}
+.sheet .row button{flex:1;padding:13px;font-size:1rem}
+.stat{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.stat div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+.stat b{display:block;font-size:1.6rem;line-height:1.1}
+.stat span{font-size:.72rem;color:var(--muted);font-weight:700}
+.hint{color:var(--muted);font-size:.85rem}
+.pv{margin:0;padding:0;list-style:none}
+
+.cam .tl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.cam select{flex:1;min-width:150px;font:inherit;padding:9px 10px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--text)}
+.cam button{padding:9px 13px;font-size:.88rem}
+.cam .fr{position:relative;background:#000;border-radius:12px;overflow:hidden;display:grid;place-items:center;aspect-ratio:16/9}
+.cam video{width:100%;height:100%;object-fit:contain;display:none;background:#000}
+.cam .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:14px;color:var(--muted);font-size:.9rem;font-weight:600}
+.cam .sz{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.78rem;font-weight:700}
+.cam .sz input{width:110px}
+
+.main{grid-template-columns:minmax(0,2fr) minmax(330px,1fr)!important}
+#left{overflow:auto}
+.cam{background:transparent;border:0;padding:0}
+.cam .fr{margin:0 auto;max-height:calc(100vh - 230px)}
+.rs{display:flex;flex-direction:column;gap:10px}
+.acc{flex:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.acc>summary{list-style:none;cursor:pointer;padding:13px 14px;font-weight:800;font-size:.95rem;display:flex;align-items:center;gap:8px;user-select:none}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::after{content:"\25BE";margin-left:auto;color:var(--muted);transition:transform .15s}
+.acc:not([open])>summary::after{transform:rotate(-90deg)}
+.acc>summary small{color:var(--muted);font-weight:700}
+.acc[hidden]{display:none}
+.accb{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
+#right .plist,#plist{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+
+body.nocam #left{display:none}
+body.nocam .main{grid-template-columns:1fr!important}
+body.nocam #right .scroll{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px 14px;align-items:start;align-content:start}
+body.nocam #accKader{grid-column:1;grid-row:1/span 5}
+body.nocam #right .scroll>*:not(#accKader){grid-column:2}
+body.nocam #right .scroll>#saved{grid-column:1/-1}
+body.nocam #plist{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+@media (max-width:900px){
+  body.nocam #right .scroll{display:flex}
+  .main{grid-template-columns:1fr;overflow:auto;display:block}
+  .main .pane{margin-bottom:14px}
+  .main{display:block!important}
+  .cam .fr{max-height:none}
+  .scroll{overflow:visible}
+  body{height:auto}html{height:auto}
+  .top .tm{font-size:1rem}.mid .sc{font-size:2rem}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="tm"><i id="dh"></i><span id="nh">Heim</span></div>
+  <div class="mid"><div class="sc" id="sc">0:0</div><div class="clk" id="clk">00:00</div></div>
+  <div class="tm r"><span id="na">Gast</span><i id="da"></i></div>
+</div>
+<div class="bar"><span class="chip" id="conn">…</span><span id="sportn"></span><span class="sp"></span><button id="camOnBtn" type="button" hidden style="padding:4px 12px;font-size:.82rem;border-radius:99px">Kamera an</button><a href="/">Tagger</a></div>
+
+<div class="main">
+  <section class="pane" id="left">
+    <div class="box cam" id="camBox">        <div class="tl"><select id="camSel" aria-label="Kamera wählen"><option value="">Keine Kamera gewählt</option></select><button id="camFind" type="button">Kameras suchen</button><button id="camBig" type="button">Vollbild</button><button id="camOff" type="button">Kamera aus</button><label class="sz">Größe <input type="range" id="camSize" min="40" max="100" value="100"></label></div>
+        <div class="fr" id="camFr"><video id="camVid" autoplay muted playsinline></video><div class="msg" id="camMsg">Auf „Kameras suchen“ tippen und die Kamera auswählen, zum Beispiel Highlight-Desk Cam oder die OBS Virtuelle Kamera.</div></div>
+      </div>
+  </section>
+  <section class="pane" id="right">
+    <div class="scroll rs">
+      <details class="acc" id="accKader" open><summary>Kader <small id="kadN"></small></summary>
+        <div class="accb">
+          <div class="tabs"><button class="h on" id="tabH"></button><button class="a" id="tabA"></button></div>
+          <div class="tools"><input type="search" id="q" placeholder="Nummer oder Name suchen" autocomplete="off"><button id="pinOnly" style="padding:10px 14px">&#9733; Im Fokus</button></div>
+          <div class="pos" id="pos"></div>
+          <div class="plist" id="plist"></div><p class="hint" id="empty" hidden>Kein Kader eingetragen. Im Tagger unter Einstellungen oder auf der Seite Mannschaften anlegen.</p>
+        </div></details>
+      <details class="acc" id="focusBox" open hidden><summary>Im Fokus</summary><div class="accb"><div class="plist" id="focus"></div></div></details>
+      <details class="acc" id="accEv" open><summary>Letzte Ereignisse</summary><div class="accb"><div class="tick" id="tick"></div></div></details>
+      <details class="acc" id="accTeam" open><summary>Notizen zu den Mannschaften</summary><div class="accb">
+        <div class="two">
+          <div><div class="lbl"><i id="ldh"></i><span id="lnh"></span></div><textarea id="nth" data-k="t|h" placeholder="Besonderheiten, Trainer, Tabelle..."></textarea></div>
+          <div><div class="lbl"><i id="lda"></i><span id="lna"></span></div><textarea id="nta" data-k="t|a" placeholder="Besonderheiten, Trainer, Tabelle..."></textarea></div>
+        </div></div></details>
+      <details class="acc" id="accPad" open><summary>Spielnotizen</summary><div class="accb"><textarea id="pad" data-k="pad" style="min-height:150px" placeholder="Themen für die Moderation, Stichworte, Jubiläen, Ansagen..."></textarea></div></details>
+      <p class="hint" id="saved"></p>
+    </div>
+  </section>
+</div>
+
+<div class="ov" id="ov"><div class="sheet" id="sheet">
+  <div class="hd"><div class="no" id="sNo"></div><div style="flex:1;min-width:0"><h2 id="sNm"></h2><div class="sub" id="sSub"></div></div><button id="sClose" style="padding:10px 16px">Schließen</button></div>
+  <div class="stat" id="sStat"></div>
+  <div><div class="lbl">Aktionen im Spiel</div><div class="tick" id="sEv"></div></div>
+  <div><div class="lbl">Notiz zum Spieler</div><textarea id="sNote" placeholder="Zum Beispiel: Kapitän, seit 2019 im Verein, Bruder spielt im Gast-Team..."></textarea></div>
+  <div class="row"><button id="sPin"></button></div>
+</div></div>
+
+<script>
+(function(){
+  var ST = {}, KD = {}, skew = 0, side = 'h', posF = '', pinOnly = false, cur = null, dirty = {}, sendTimer = null;
+  var $ = function(i){ return document.getElementById(i); };
+  var LBL = {tor:'Tor',schuss:'Schuss aufs Tor',eigentor:'Eigentor',chance:'Großchance',parade:'Parade',pfosten:'Pfosten/Latte',kopfball:'Kopfball',abstauber:'Abstauber',gelb:'Gelbe Karte',gelbrot:'Gelb-Rot',rot:'Rote Karte',elfer:'Elfmeter',foul:'Foul',abseits:'Abseits',toraberk:'Tor aberkannt',diskussion:'Diskussion',wechsel:'Wechsel',ecke:'Eckball',freistoss:'Freistoß',einwurf:'Einwurf',abstoss:'Abstoß',tor7:'7m-Tor',wurf:'Wurf',fehl7:'7m verworfen',konter:'Tempogegenstoß',zeit2:'2 Minuten',blau:'Blaue Karte',siebenmeter:'Siebenmeter',passiv:'Passives Spiel',timeout:'Auszeit',freiwurf:'Freiwurf',anwurf:'Anwurf',verletzung:'Verletzung',td:'Touchdown',fg:'Field Goal',pat:'Extrapunkt',twopt:'2-Punkte',safety:'Safety',bigplay:'Big Play',int:'Interception',fumble:'Fumble',sack:'Sack',turnover:'Turnover on Downs',flag:'Penalty Flag',dq:'Disqualifikation',review:'Challenge',kickoff:'Kickoff',punt:'Punt',ret:'Return',run:'Run',pass:'Pass',incomplete:'Incomplete',deep:'Deep Pass',scramble:'Scramble',tfl:'Tackle for Loss',play:'Spielzug',defense:'Defensiv',special:'Special Teams'};
+  var PTS = {fussball:{tor:1}, handball:{tor:1,tor7:1}, football:{td:6,fg:3,pat:1,twopt:2,safety:2}};
+  var DISC = {gelb:1,gelbrot:1,rot:1,zeit2:1,blau:1,dq:1,flag:1};
+  var OPP2 = {foul:1,elfer:1,freistoss:1,parade:1};
+  var SPN = {fussball:'Fußball', handball:'Handball', football:'American Football'};
+  function sport(){ return ST.sport || 'fussball'; }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function team(sd){ return (ST.teams || {})[sd] || {}; }
+  function tn(sd){ var t = team(sd); return t.short || t.name || (sd === 'h' ? 'Heim' : 'Gast'); }
+  function tfull(sd){ var t = team(sd); return t.name || t.short || (sd === 'h' ? 'Heim' : 'Gast'); }
+  function col(sd){ return team(sd).color || (sd === 'h' ? '#c8202f' : '#1470b8'); }
+  function NOW(){ return Date.now() + skew; }
+
+  // ---------- Kader ----------
+  function parseRoster(sd){
+    var out = [];
+    String((ST.roster || {})[sd] || '').split(/\r?\n/).forEach(function(l){
+      l = l.trim(); if(!l) return;
+      var m = l.match(/^(\d{1,3})\s*[.,;:|)\-]*\s*(.*)$/), no = '', rest = l;
+      if(m){ no = m[1]; rest = m[2]; }
+      var name = rest, pos = '', c = rest.lastIndexOf(',');
+      if(c > 0 && rest.length - c <= 18){ name = rest.slice(0, c).trim(); pos = rest.slice(c + 1).trim(); }
+      if(!name && !no) return;
+      out.push({side:sd, no:no, name:name, pos:pos, raw:l, id:tfull(sd) + '|' + (no || name)});
+    });
+    out.sort(function(a, b){ var x = a.no === '' ? 999 : +a.no, y = b.no === '' ? 999 : +b.no; return x - y || a.name.localeCompare(b.name); });
+    return out;
+  }
+  function matches(p, str){
+    str = String(str || '').trim(); if(!str) return false;
+    var m = str.match(/^(\d{1,3})\b\s*(.*)$/);
+    if(m && p.no) return m[1] === p.no;
+    var low = str.toLowerCase().replace(/,.*$/, '').replace(/^\d+\s*/, '').trim();
+    return !!low && !!p.name && p.name.toLowerCase() === low;
+  }
+  // Aktionen eines Spielers aus den Ereignissen
+  function actionsOf(p){
+    var out = [];
+    (ST.events || []).forEach(function(e){
+      if(e.pending) return;
+      if(e.side === p.side && matches(p, e.p1)) out.push({e:e, role:'main'});
+      else {
+        var sd2 = OPP2[e.type] ? (e.side === 'h' ? 'a' : 'h') : e.side;
+        if(sd2 === p.side && matches(p, e.p2)) out.push({e:e, role:'ast'});
+      }
+    });
+    return out;
+  }
+  function stats(p){
+    var acts = actionsOf(p), main = {}, ast = {}, pts = 0, pt = PTS[sport()] || {};
+    acts.forEach(function(a){
+      var t = a.e.type;
+      if(a.role === 'main'){ main[t] = (main[t] || 0) + 1; if(pt[t]) pts += pt[t]; }
+      else ast[t] = (ast[t] || 0) + 1;
+    });
+    return {acts:acts, main:main, ast:ast, pts:pts};
+  }
+  function chipsHtml(st, max){
+    var h = '', n = 0, pt = PTS[sport()] || {};
+    var keys = Object.keys(st.main).sort(function(a, b){ return (pt[b] ? 1 : 0) - (pt[a] ? 1 : 0) || st.main[b] - st.main[a]; });
+    keys.forEach(function(k){ if(max && n >= max) return; n++; h += '<span class="cp ' + (pt[k] ? 'sc' : DISC[k] ? 'dis' : '') + '">' + esc(LBL[k] || k) + (st.main[k] > 1 ? ' ' + st.main[k] + '×' : '') + '</span>'; });
+    var ak = Object.keys(st.ast);
+    if(ak.length && (!max || n < max)){ var c = 0; ak.forEach(function(k){ c += st.ast[k]; }); h += '<span class="cp ast">Beteiligt ' + c + '×</span>'; }
+    return h;
+  }
+
+  // ---------- Notizen (auf dem Server, mehrere Tablets teilen sie) ----------
+  function nkey(p){ return 'n|' + p.id; }
+  function pkey(p){ return 'p|' + p.id; }
+  function tkey(k){ var m = k.match(/^t\|([ha])$/); return m ? 't|' + tfull(m[1]) : k; }
+  function getV(k){ return KD[k] ? KD[k].v : ''; }
+  function setV(k, v){
+    if(v) KD[k] = {v:v, t:NOW()}; else delete KD[k];
+    dirty[k] = v; try{ localStorage.setItem('hl-kom', JSON.stringify(KD)); }catch(e){}
+    clearTimeout(sendTimer); sendTimer = setTimeout(flush, 600);
+    $('saved').textContent = 'Wird gespeichert ...';
+  }
+  function flush(){
+    var items = dirty; dirty = {};
+    if(!Object.keys(items).length) return;
+    fetch('/api/kommentator', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({items:items})})
+      .then(function(r){ return r.json(); }).then(function(j){ $('saved').textContent = j.ok ? 'Gespeichert' : 'Speichern am Server fehlgeschlagen, Notiz bleibt auf diesem Gerät'; })
+      .catch(function(){ Object.keys(items).forEach(function(k){ if(!(k in dirty)) dirty[k] = items[k]; }); $('saved').textContent = 'Kein Server, versuche es gleich noch einmal'; sendTimer = setTimeout(flush, 4000); });
+  }
+  function loadNotes(){
+    fetch('/api/kommentator', {cache:'no-store'}).then(function(r){ if(r.status === 401){ location.replace('/login?next=/kommentator'); throw 0; } return r.json(); }).then(function(d){
+      if(Object.keys(dirty).length) return;
+      KD = d || {}; fillPads(); paintList();
+    }).catch(function(){});
+  }
+  function fillPads(){
+    ['nth', 'nta', 'pad'].forEach(function(id){
+      var el = $(id); if(document.activeElement === el) return;
+      var v = getV(tkey(el.getAttribute('data-k')));
+      if(el.value !== v) el.value = v;
+    });
+    if(cur && document.activeElement !== $('sNote')) $('sNote').value = getV(nkey(cur));
+  }
+
+  // ---------- Anzeige ----------
+  function card(p, small){
+    var st = stats(p), pin = !!getV(pkey(p)), note = getV(nkey(p));
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'pc' + (pin ? ' pin' : '');
+    b.style.setProperty('--sc', col(p.side));
+    b.innerHTML = (pin ? '<span class="star">&#9733;</span>' : '') +
+      '<div class="hd"><div class="no">' + esc(p.no || '–') + '</div><div style="min-width:0"><div class="nm">' + esc(p.name || 'Spieler') + '</div>' + (p.pos ? '<div class="ps">' + esc(p.pos) + '</div>' : '') + '</div></div>' +
+      (Object.keys(st.main).length || Object.keys(st.ast).length ? '<div class="chips">' + chipsHtml(st, small ? 2 : 4) + '</div>' : '') +
+      (note ? '<div class="note">' + esc(note) + '</div>' : '');
+    b.addEventListener('click', function(){ openSheet(p); });
+    return b;
+  }
+  function paintList(){
+    var all = parseRoster(side), q = $('q').value.trim().toLowerCase();
+    // Positionsfilter
+    var poss = {}; all.forEach(function(p){ if(p.pos) poss[p.pos] = 1; });
+    var pk = Object.keys(poss).sort(); if(posF && !poss[posF]) posF = '';
+    var ph = $('pos'); ph.innerHTML = '';
+    if(pk.length > 1){
+      ['', ].concat(pk).forEach(function(k){ var b = document.createElement('button'); b.type = 'button'; b.textContent = k || 'Alle'; if(k === posF) b.className = 'on'; b.addEventListener('click', function(){ posF = k; paintList(); }); ph.appendChild(b); });
+    }
+    var list = all.filter(function(p){
+      if(posF && p.pos !== posF) return false;
+      if(pinOnly && !getV(pkey(p))) return false;
+      if(q && (p.no + ' ' + p.name + ' ' + p.pos).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    var pl = $('plist'), fr = document.createElement('div');
+    list.forEach(function(p){ fr.appendChild(card(p)); });
+    if(pl.innerHTML !== fr.innerHTML){ pl.innerHTML = ''; while(fr.firstChild) pl.appendChild(fr.firstChild); }
+    $('empty').hidden = !!all.length;
+    // Im Fokus: beide Mannschaften
+    var fo = $('focus'), ff = document.createElement('div'), n = 0;
+    ['h', 'a'].forEach(function(sd){ parseRoster(sd).forEach(function(p){ if(getV(pkey(p))){ ff.appendChild(card(p, true)); n++; } }); });
+    if(fo.innerHTML !== ff.innerHTML){ fo.innerHTML = ''; while(ff.firstChild) fo.appendChild(ff.firstChild); }
+    $('focusBox').hidden = !n;
+    if(cur) paintSheet();
+  }
+  function tickHtml(){
+    var ev = (ST.events || []).filter(function(e){ return !e.pending; }).slice().sort(function(a, b){ return (a.t || 0) - (b.t || 0) || (a.id || 0) - (b.id || 0); }).slice(-8).reverse(), h = '';
+    ev.forEach(function(e){
+      var s = Math.max(0, Math.floor(e.t || 0)), who = [e.p1].filter(Boolean).join(', ');
+      h += '<div><time>' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + '</time><span><b>' + esc(LBL[e.type] || e.type) + '</b> | ' + esc(tn(e.side)) + (who ? ' | ' + esc(who) : '') + '</span></div>';
+    });
+    var tk = $('tick'), nh = h || '<div class="none">Noch keine Ereignisse.</div>';
+    if(tk.innerHTML !== nh) tk.innerHTML = nh;
+  }
+  function scoreNow(){
+    var pt = PTS[sport()] || {}, h = 0, a = 0, own = sport() === 'fussball' ? {eigentor:1} : {};
+    (ST.events || []).forEach(function(e){
+      if(e.pending) return;
+      var o = own[e.type], v = o || pt[e.type]; if(!v) return;
+      var toH = o ? e.side === 'a' : e.side === 'h';
+      if(toH) h += v; else a += v;
+    });
+    return h + ':' + a;
+  }
+  function paintState(){
+    $('nh').textContent = tfull('h'); $('na').textContent = tfull('a');
+    $('dh').style.background = col('h'); $('da').style.background = col('a');
+    $('ldh').style.background = col('h'); $('lda').style.background = col('a');
+    $('lnh').textContent = tfull('h'); $('lna').textContent = tfull('a');
+    document.documentElement.style.setProperty('--hc', col('h')); document.documentElement.style.setProperty('--ac', col('a'));
+    $('sc').textContent = scoreNow();
+    $('sportn').textContent = SPN[sport()] || '';
+    $('tabH').textContent = tfull('h') + ' (' + parseRoster('h').length + ')'; $('tabA').textContent = tfull('a') + ' (' + parseRoster('a').length + ')'; $('kadN').textContent = parseRoster('h').length + ' | ' + parseRoster('a').length;
+    tickHtml(); fillPads(); paintList(); paintClock();
+  }
+  function paintClock(){
+    var b = Number(ST.baseMs) || 0, s = Math.max(0, Math.floor((b + (ST.startedAt ? NOW() - ST.startedAt : 0)) / 1000)), m = Math.floor(s / 60);
+    $('clk').textContent = String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + (ST.startedAt ? '' : ' (Uhr steht)');
+  }
+
+  // ---------- Spieler-Fenster ----------
+  function openSheet(p){ cur = p; $('ov').classList.add('on'); $('sNote').value = getV(nkey(p)); paintSheet(); }
+  function paintSheet(){
+    var p = cur, st = stats(p);
+    $('sheet').style.setProperty('--sc', col(p.side));
+    $('sNo').textContent = p.no || '–'; $('sNm').textContent = p.name || 'Spieler';
+    $('sSub').textContent = tfull(p.side) + (p.pos ? ' | ' + p.pos : '');
+    var sh = '', pt = PTS[sport()] || {};
+    if(pt && st.pts) sh += '<div><b>' + st.pts + '</b><span>Punkte</span></div>';
+    Object.keys(st.main).forEach(function(k){ sh += '<div><b>' + st.main[k] + '</b><span>' + esc(LBL[k] || k) + '</span></div>'; });
+    Object.keys(st.ast).forEach(function(k){ sh += '<div><b>' + st.ast[k] + '</b><span>Beteiligt: ' + esc(LBL[k] || k) + '</span></div>'; });
+    $('sStat').innerHTML = sh || '<p class="hint" style="grid-column:1/-1;margin:0">Noch keine Aktionen im Spiel.</p>';
+    var eh = '';
+    st.acts.slice().reverse().forEach(function(a){
+      var s = Math.max(0, Math.floor(a.e.t || 0));
+      eh += '<div><time>' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + '</time><span><b>' + esc(LBL[a.e.type] || a.e.type) + '</b>' + (a.role === 'ast' ? ' (beteiligt)' : '') + '</span></div>';
+    });
+    $('sEv').innerHTML = eh || '<div class="none">Keine.</div>';
+    $('sPin').textContent = getV(pkey(p)) ? '★ Aus dem Fokus nehmen' : '☆ In den Fokus setzen';
+  }
+  function closeSheet(){ cur = null; $('ov').classList.remove('on'); paintList(); }
+  $('sClose').addEventListener('click', closeSheet);
+  $('ov').addEventListener('click', function(ev){ if(ev.target === this) closeSheet(); });
+  $('sNote').addEventListener('input', function(){ if(cur) setV(nkey(cur), this.value); });
+  $('sPin').addEventListener('click', function(){ if(!cur) return; setV(pkey(cur), getV(pkey(cur)) ? '' : '1'); paintSheet(); });
+
+  // ---------- Bedienung ----------
+  function setSide(sd){ side = sd; $('tabH').className = 'h' + (sd === 'h' ? ' on' : ''); $('tabA').className = 'a' + (sd === 'a' ? ' on' : ''); posF = ''; paintList(); }
+  $('tabH').addEventListener('click', function(){ setSide('h'); });
+  $('tabA').addEventListener('click', function(){ setSide('a'); });
+  $('q').addEventListener('input', paintList);
+  $('pinOnly').addEventListener('click', function(){ pinOnly = !pinOnly; this.style.background = pinOnly ? 'var(--warn)' : ''; this.style.color = pinOnly ? '#241c00' : ''; paintList(); });
+  ['nth', 'nta', 'pad'].forEach(function(id){ $(id).addEventListener('input', function(){ setV(tkey(this.getAttribute('data-k')), this.value); }); });
+
+  // ---------- Live-Bild (Kamera, zum Beispiel virtuelle Kamera) ----------
+  var camSel = $('camSel'), camVid = $('camVid'), camStream = null, camId = '';
+  var camOK = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext !== false;
+  function insecureText(){
+    return 'Der Browser blockiert die Kamera, weil diese Seite nicht über eine sichere Verbindung geöffnet ist (aktuelle Adresse: ' + location.origin + '). Lösung 1: Die Seite über die https Adresse des Senders öffnen und das Zertifikat installieren (Seite /zertifikat). Lösung 2 in Chrome oder Edge: chrome://flags/#unsafely-treat-insecure-origin-as-secure öffnen, ' + location.origin + ' eintragen, auf Aktiviert stellen und den Browser neu starten.';
+  }
+  function camMsg(t){ $('camMsg').textContent = t; $('camMsg').style.display = t ? 'grid' : 'none'; camVid.style.display = t ? 'none' : 'block'; }
+  function camStop(){ if(camStream){ camStream.getTracks().forEach(function(tr){ tr.onended = null; tr.stop(); }); camStream = null; } camVid.srcObject = null; }
+  var camOn = true;
+  try{ camOn = localStorage.getItem('hl-kom-camon') !== '0'; }catch(e){}
+  function camLayout(){ document.body.classList.toggle('nocam', !camOn); $('camOnBtn').hidden = camOn; }
+  function camSet(on){
+    camOn = on; try{ localStorage.setItem('hl-kom-camon', on ? '1' : '0'); }catch(e){}
+    camLayout();
+    if(!on){ camStop(); camMsg('Kamera aus.'); } else { var id = camSel.value || camId || ''; camId = ''; camStart(id); if(!id) camMsg('Keine Kamera gewählt.'); }
+  }
+  function camStart(id){
+    if(!camOn) return;
+    camStop(); camId = id || '';
+    try{ localStorage.setItem('hl-kom-cam', camId); localStorage.setItem('hl-kom-cam-label', camId ? (camSel.selectedOptions[0] ? camSel.selectedOptions[0].textContent : '') : ''); }catch(e){}
+    if(!id){ camMsg('Keine Kamera gewählt.'); return; }
+    if(!camOK){ camMsg(insecureText()); return; }
+    camMsg('Kamera wird gestartet ...');
+    var dog = setTimeout(function(){ if(camId === id && !camStream) camMsg('Die Kamera liefert kein Bild. Läuft die Cam Software auf dem Sender PC und ist die virtuelle Kamera dort aktiv? Danach „Kameras suchen“ tippen.'); }, 9000);
+    navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:id}, width:{ideal:1920}, height:{ideal:1080}}, audio:false}).then(function(st){
+      if(camId !== id){ st.getTracks().forEach(function(tr){ tr.stop(); }); return; }
+      clearTimeout(dog); camStream = st; camVid.srcObject = st; camMsg('');
+      st.getVideoTracks().forEach(function(tr){ tr.onended = function(){ camMsg('Kamera getrennt. Neuer Versuch ...'); setTimeout(function(){ if(camId === id) camStart(id); }, 2500); }; });
+      var pr = camVid.play(); if(pr && pr.catch) pr.catch(function(){});
+    }).catch(function(err){
+      clearTimeout(dog);
+      var n = err && err.name;
+      camMsg(n === 'NotAllowedError' ? 'Kamerazugriff wurde nicht erlaubt. Links in der Adressleiste das Schloss anklicken und Kamera zulassen.'
+          : n === 'NotReadableError' ? 'Die Kamera wird gerade von einer anderen Anwendung benutzt.'
+          : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'Die gewählte Kamera wurde nicht gefunden. Läuft die virtuelle Kamera?'
+          : 'Kamera konnte nicht gestartet werden.');
+    });
+  }
+  function camFill(){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return Promise.resolve();
+    return navigator.mediaDevices.enumerateDevices().then(function(list){
+      var cams = list.filter(function(d){ return d.kind === 'videoinput' && d.deviceId; }), cur = camId, lbl = '';
+      try{ cur = cur || localStorage.getItem('hl-kom-cam') || ''; lbl = localStorage.getItem('hl-kom-cam-label') || ''; }catch(e){}
+      camSel.innerHTML = '<option value="">Keine Kamera gewählt</option>';
+      cams.forEach(function(d, i){ var o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || ('Kamera ' + (i + 1)); camSel.appendChild(o); });
+      var ok = cams.some(function(d){ return d.deviceId === cur; });
+      if(!ok && lbl){ var same = cams.filter(function(d){ return d.label === lbl; })[0]; if(same){ cur = same.deviceId; ok = true; } }
+      if(!ok && !camId){ var pref = cams.filter(function(d){ return /highlight.?desk/i.test(d.label); })[0] || cams.filter(function(d){ return /ndi|obs/i.test(d.label); })[0]; if(pref){ cur = pref.deviceId; ok = true; } }
+      camSel.value = ok ? cur : '';
+      if(ok && cur !== camId) camStart(cur);
+    }).catch(function(){});
+  }
+  $('camFind').addEventListener('click', function(){
+    if(!camOK){ camMsg(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? insecureText() : insecureText()); return; }
+    camMsg('Kameras werden gesucht ... Falls der Browser fragt, Kamera erlauben.');
+    var done = false;
+    var wd = setTimeout(function(){ if(!done) camMsg('Keine Antwort vom Browser. Prüfen, ob oben in der Adressleiste eine Kamera Anfrage wartet (erlauben). Sonst die Cam Software auf dem Sender PC starten und erneut tippen.'); }, 8000);
+    navigator.mediaDevices.getUserMedia({video:true, audio:false}).then(function(st){ st.getTracks().forEach(function(tr){ tr.stop(); }); return camFill(); }).then(function(){
+      done = true; clearTimeout(wd);
+      var n = camSel.options.length - 1;
+      camMsg(n > 0 ? (camId ? '' : n + ' Kamera' + (n === 1 ? '' : 's') + ' gefunden. Oben die Kamera auswählen.') : 'Keine Kamera gefunden. Virtuelle Kamera starten und erneut tippen.');
+    }).catch(function(err){
+      done = true; clearTimeout(wd);
+      var nm = err && err.name;
+      camMsg(nm === 'NotFoundError' ? 'Keine Kamera gefunden. Virtuelle Kamera starten und erneut tippen.'
+        : nm === 'NotReadableError' ? 'Die Standardkamera wird gerade von einer anderen Anwendung benutzt. Das ist hier nicht schlimm: Kamera oben in der Liste wählen.'
+        : 'Kamerazugriff blockiert. Links in der Adressleiste das Schloss anklicken und Kamera zulassen, dann Seite neu laden.');
+      if(nm === 'NotReadableError') camFill();
+    });
+  });
+  $('camOff').addEventListener('click', function(){ camSet(false); });
+  $('camOnBtn').addEventListener('click', function(){ camSet(true); });
+  camLayout();
+  camSel.addEventListener('change', function(){ camStart(camSel.value); });
+  $('camBig').addEventListener('click', function(){ var f = $('camFr'); try{ if(document.fullscreenElement) document.exitFullscreen(); else (f.requestFullscreen || f.webkitRequestFullscreen).call(f); }catch(e){} });
+  $('camSize').addEventListener('input', function(){ $('camFr').style.width = this.value + '%'; try{ localStorage.setItem('hl-kom-camsize', this.value); }catch(e){} });
+  try{ var cz = localStorage.getItem('hl-kom-camsize'); if(cz){ $('camSize').value = cz; $('camFr').style.width = cz + '%'; } }catch(e){}
+  if(navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', camFill);
+  if(camOK && navigator.permissions && navigator.permissions.query){ navigator.permissions.query({name:'camera'}).then(function(pm){ if(pm.state === 'granted') camFill(); }, function(){}); }
+
+  Array.prototype.forEach.call(document.querySelectorAll('details.acc'), function(d){
+    try{ var v = localStorage.getItem('hl-kom-acc-' + d.id); if(v !== null) d.open = v === '1'; }catch(e){}
+    d.addEventListener('toggle', function(){ try{ localStorage.setItem('hl-kom-acc-' + d.id, d.open ? '1' : '0'); }catch(e){} });
+  });
+
+  // ---------- Daten holen ----------
+  var lastVer = '', lastV = 0;
+  function pollState(){
+    fetch('/state', {cache:'no-store'}).then(function(r){
+      if(r.status === 401){ location.replace('/login?next=/kommentator'); throw 0; }
+      var v = Number(r.headers.get('X-State-Ver')); if(v && v < lastV) throw 0; if(v) lastV = v;
+      return r.text();
+    }).then(function(t){
+      $('conn').textContent = 'Verbunden'; $('conn').className = 'chip ok';
+      if(t === lastVer) return;
+      lastVer = t; try{ ST = JSON.parse(t) || {}; }catch(e){ return; }
+      paintState();
+    }).catch(function(){ $('conn').textContent = 'Kein Server'; $('conn').className = 'chip bad'; });
+  }
+  try{ KD = JSON.parse(localStorage.getItem('hl-kom') || '{}') || {}; }catch(e){ KD = {}; }
+  fetch('/time', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ skew = j.t - Date.now(); }).catch(function(){});
+  pollState(); loadNotes();
+  setInterval(pollState, 2000); setInterval(paintClock, 500); setInterval(loadNotes, 5000);
+  // Bildschirm anlassen
+  function keepAwake(){ try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').catch(function(){}); }catch(e){} }
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) keepAwake(); });
+  document.addEventListener('click', keepAwake, {once:true});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0a0e0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Handy-Tagger | Highlight Desk</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0e0c;--surface:#131a16;--surface2:#1a231e;--line2:#33423a;--text:#eef4f0;--muted:#8c9d94;--goal:#19b45a;--red:#e5384a;--warn:#f2b705;--hc:#c8202f;--ac:#1470b8;--font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line2);background:var(--surface2);border-radius:16px;font-weight:800}
+.top{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted)}
+.top .chip{padding:3px 9px;border-radius:99px;border:1px solid var(--line2);font-weight:700;white-space:nowrap}
+.top .chip.ok{color:#7be0a3;border-color:#1c6b3c}.top .chip.bad{color:#ffb3bb;border-color:var(--red);background:#3a1218}
+.top .sp{flex:1}
+.top a{color:var(--muted);text-decoration:none}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:6px 2px 8px}
+.score .tm{font-weight:800;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.score .tm.r{justify-content:flex-end}
+.score .tm i{width:12px;height:12px;border-radius:50%;flex:none}
+.score .mid{text-align:center;font-variant-numeric:tabular-nums}
+.score .sc{font-size:2.3rem;font-weight:900;line-height:1}
+.score .clk{font-size:.95rem;color:var(--muted);font-weight:700}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0}
+.col button{flex:1;min-height:56px;font-size:1.25rem;border-width:2px;position:relative}
+.col button.tor{flex:2.2;font-size:1.9rem;color:#04140a}
+.col.h button.tor{background:var(--hc);border-color:var(--hc);color:#fff}
+.col.a button.tor{background:var(--ac);border-color:var(--ac);color:#fff}
+.col button:active,.undo:active,.more:active{transform:scale(.97);filter:brightness(1.25)}
+.col button.gelb{background:#f2c200;border-color:#f2c200;color:#241c00}
+.col button.rot{background:#d6283b;border-color:#d6283b;color:#fff}
+.col button.chance{background:var(--surface2)}
+.col button small{display:block;font-size:.7rem;font-weight:600;opacity:.8}
+.col button.flash{animation:fl .5s}
+@keyframes fl{0%{box-shadow:0 0 0 0 rgba(255,255,255,.9)}100%{box-shadow:0 0 0 22px rgba(255,255,255,0)}}
+.bot{display:flex;gap:8px;margin-top:10px}
+.bot button{padding:14px 10px;font-size:1rem}
+.undo{flex:1}.more{flex:1}
+.opt{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted);font-weight:700;padding:0 6px}
+.log{margin-top:8px;max-height:84px;overflow:auto;font-size:.8rem;color:var(--muted)}
+.log div{padding:2px 0;border-bottom:1px solid #1d2822;display:flex;gap:8px}
+.log b{color:var(--text)}
+.ov{position:fixed;inset:0;background:rgba(8,12,10,.97);z-index:50;display:none;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));gap:10px}
+.ov.on{display:flex}
+.ov h3{margin:0;font-size:1.15rem}
+.ov .grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;align-content:start}
+.ov .grid button{padding:16px 8px;font-size:1.05rem;border-radius:14px}
+.ov .grid button b{color:var(--goal);margin-right:6px}
+.ov .foot{display:flex;gap:8px}.ov .foot button{flex:1;padding:14px}
+.toast{position:fixed;left:50%;top:max(46px,env(safe-area-inset-top));transform:translateX(-50%);background:#000;border:1px solid var(--line2);padding:9px 15px;border-radius:12px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s;z-index:100;white-space:nowrap}
+.toast.on{opacity:1}
+@media (orientation:landscape) and (max-height:520px){.score .sc{font-size:1.6rem}.col button{min-height:40px;font-size:1rem}.col button.tor{font-size:1.4rem}.log{display:none}.bot button{padding:8px}}
+</style>
+</head>
+<body>
+<div class="top"><span class="chip" id="conn">…</span><span class="chip" id="pend" hidden></span><span class="sp"></span><label class="opt"><input type="checkbox" id="askP" checked> Spieler wählen</label><a href="/">Tagger</a></div>
+<div class="score"><div class="tm"><i id="dh"></i><span id="nh">Heim</span></div><div class="mid"><div class="sc" id="sc">0:0</div><div class="clk" id="clk">00:00</div></div><div class="tm r"><span id="na">Gast</span><i id="da"></i></div></div>
+<div class="cols">
+  <div class="col h" id="colh"></div>
+  <div class="col a" id="cola"></div>
+</div>
+<div class="bot"><button class="undo" id="undo">↶ Rückgängig</button><button class="more" id="more">Mehr Ereignisse</button></div>
+<div class="log" id="log"></div>
+
+<div class="ov" id="pk"><h3 id="pkt"></h3><div class="grid" id="pkg"></div><div class="foot"><button id="pkNone">Ohne Spieler</button><button id="pkCancel">Abbrechen</button></div></div>
+<div class="ov" id="mo"><h3>Weitere Ereignisse</h3><div class="grid" id="mog"></div><div class="foot"><button id="moClose">Schließen</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var SPORTS = {
+    fussball: {main:['tor','chance','gelb','rot'], more:[['schuss','Schuss aufs Tor'],['parade','Parade'],['pfosten','Pfosten/Latte'],['elfer','Elfmeter'],['foul','Foul'],['ecke','Eckball'],['freistoss','Freistoß'],['abseits','Abseits'],['gelbrot','Gelb-Rot'],['eigentor','Eigentor'],['toraberk','Tor aberkannt'],['wechsel','Auswechslung']]},
+    handball: {main:['tor','wurf','gelb','zeit2'], more:[['tor7','7m-Tor'],['fehl7','7m verworfen'],['parade','Parade'],['pfosten','Pfosten/Latte'],['rot','Rote Karte'],['blau','Blaue Karte'],['siebenmeter','Siebenmeter'],['foul','Foul'],['konter','Tempogegenstoß'],['timeout','Auszeit']]},
+    football: {main:['td','fg','int','flag'], more:[['pat','Extrapunkt'],['twopt','2-Punkte'],['safety','Safety'],['sack','Sack'],['fumble','Fumble'],['bigplay','Big Play'],['turnover','Turnover on Downs'],['review','Challenge'],['kickoff','Kickoff'],['punt','Punt'],['ret','Return'],['timeout','Auszeit']]}
+  };
+  var LBL = {tor:'TOR', chance:'CHANCE', gelb:'GELB', rot:'ROT', wurf:'WURF', zeit2:'2 MIN', td:'TOUCHDOWN', fg:'FIELD GOAL', int:'INTERCEPT.', flag:'FLAG'};
+  var CLS = {tor:'tor', td:'tor', chance:'chance', wurf:'chance', gelb:'gelb', zeit2:'gelb', rot:'rot'};
+  var ASK = {tor:['Torschütze','Vorlage'], chance:['Spieler'], schuss:['Spieler'], gelb:['Spieler'], gelbrot:['Spieler'], rot:['Spieler'], eigentor:['Spieler'], elfer:['Schütze'], foul:['Foulender'], parade:['Torwart'],
+    wurf:['Werfer'], tor7:['Schütze'], zeit2:['Spieler'], blau:['Spieler'], fehl7:['Werfer'], td:['Scorer','Passgeber'], fg:['Kicker'], int:['Spieler'], sack:['Spieler'], fumble:['Spieler'], flag:['Spieler']};
+  var NAMES = {}; Object.keys(LBL).forEach(function(k){ NAMES[k] = LBL[k]; });
+  Object.keys(SPORTS).forEach(function(k){ SPORTS[k].more.forEach(function(m){ NAMES[m[0]] = m[1]; }); });
+  var $ = function(id){ return document.getElementById(id); };
+  var ST = {}, skew = 0, sport = '', queue = [], sentLog = [], cidN = 0, alive = false, askOn = true;
+  try{ var a0 = localStorage.getItem('hl-handy-ask'); if(a0 === '0') askOn = false; $('askP').checked = askOn; }catch(e){}
+  $('askP').addEventListener('change', function(){ askOn = this.checked; try{ localStorage.setItem('hl-handy-ask', askOn ? '1' : '0'); }catch(e){} });
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function toast(t){ var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ el.classList.remove('on'); }, 1500); }
+  function vib(n){ try{ if(navigator.vibrate) navigator.vibrate(n || 30); }catch(e){} }
+  function NOW(){ return Date.now() + skew; }
+
+  function build(){
+    var sp = SPORTS[ST.sport] ? ST.sport : 'fussball';
+    if(sport === sp) return; sport = sp;
+    ['h','a'].forEach(function(sd){
+      var col = $('col' + sd); col.innerHTML = '';
+      SPORTS[sp].main.forEach(function(id){
+        var b = document.createElement('button'); b.className = CLS[id] || ''; b.textContent = LBL[id] || id;
+        b.addEventListener('click', function(){ tap(id, sd, b); });
+        col.appendChild(b);
+      });
+    });
+    var g = $('mog'); g.innerHTML = '';
+    SPORTS[sp].more.forEach(function(m){
+      ['h','a'].forEach(function(sd){
+        var b = document.createElement('button'); b.innerHTML = esc(m[1]) + '<br><small style="color:var(--muted)">' + esc(tn(sd)) + '</small>'; b.dataset.sd = sd; b.dataset.id = m[0];
+        b.style.borderColor = sd === 'h' ? 'var(--hc)' : 'var(--ac)';
+        b.addEventListener('click', function(){ $('mo').classList.remove('on'); tap(m[0], sd, null); });
+        g.appendChild(b);
+      });
+    });
+  }
+  function tn(sd){ var t = (ST.teams || {})[sd] || {}; return t.short || t.name || (sd === 'h' ? 'Heim' : 'Gast'); }
+  function roster(sd){
+    return String((ST.roster || {})[sd] || '').split(/\r?\n/).map(function(l){ return l.trim(); }).filter(Boolean).map(function(l){
+      var m = /^(\d{1,3})\s*[.,;:|)\-]*\s*(.*)$/.exec(l); return m ? {n:m[1], name:m[2], full:m[1] + ' ' + m[2]} : {n:'', name:l, full:l};
+    });
+  }
+
+  // ---------- Tippen ----------
+  var pk = null;
+  function tap(id, sd, btn){
+    vib(25);
+    if(btn){ btn.classList.remove('flash'); void btn.offsetWidth; btn.classList.add('flash'); }
+    var t0 = Date.now(), r = roster(sd), steps = ASK[id] || [];
+    if(askOn && r.length && steps.length){ pk = {id:id, sd:sd, t0:t0, step:0, p:['',''], steps:steps, r:r}; pickStep(); }
+    else send({type:id, side:sd, ago:0, p1:'', p2:''});
+  }
+  function pickStep(){
+    var s = pk.step; $('pkt').textContent = NAMES[pk.id] + ' ' + tn(pk.sd) + ' | ' + pk.steps[s];
+    var g = $('pkg'); g.innerHTML = '';
+    pk.r.forEach(function(p){
+      var b = document.createElement('button'); b.innerHTML = (p.n ? '<b>' + esc(p.n) + '</b>' : '') + esc(p.name);
+      b.addEventListener('click', function(){ pk.p[s] = p.full; next(); });
+      g.appendChild(b);
+    });
+    $('pkNone').textContent = s ? 'Ohne ' + pk.steps[s] : 'Ohne Spieler';
+    $('pk').classList.add('on');
+  }
+  function next(){
+    if(pk.step + 1 < pk.steps.length){ pk.step++; pickStep(); return; }
+    finish();
+  }
+  function finish(){
+    var p = pk; pk = null; $('pk').classList.remove('on');
+    send({type:p.id, side:p.sd, ago:Date.now() - p.t0, p1:p.p[0], p2:p.p[1]});
+  }
+  $('pkNone').addEventListener('click', function(){ if(pk) next(); });
+  $('pkCancel').addEventListener('click', function(){ pk = null; $('pk').classList.remove('on'); });
+  $('more').addEventListener('click', function(){ $('mo').classList.add('on'); });
+  $('moClose').addEventListener('click', function(){ $('mo').classList.remove('on'); });
+
+  // ---------- Senden mit Wiederholung ----------
+  function send(o){
+    o.kind = 'event'; o.qt = Date.now(); o.cid = 'p' + Date.now().toString(36) + (cidN++);
+    queue.push(o);
+    var d = new Date(); sentLog.unshift({txt:NAMES[o.type] || o.type, team:tn(o.side), p:o.p1, at:d.toTimeString().slice(0,8), cid:o.cid}); sentLog = sentLog.slice(0, 30);
+    paintLog(); toast((NAMES[o.type] || o.type) + ' | ' + tn(o.side)); flush();
+  }
+  var busy = false;
+  function flush(){
+    if(busy || !queue.length) { paintPend(); return; }
+    busy = true; var o = queue[0], t0 = Date.now();
+    var body = Object.assign({}, o, {ago:(o.ago || 0) + (Date.now() - o.qt)});
+    fetch('/api/tag', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}).then(function(r){
+      if(r.status === 401){ location.replace('/login?next=/handy'); throw 0; }
+      return r.json();
+    }).then(function(j){
+      busy = false;
+      if(j && j.ok){ queue.shift(); alive = !!j.alive; }
+      paintPend(); setTimeout(flush, 0);
+    }).catch(function(){ busy = false; paintPend(); setTimeout(flush, 2000); });
+    paintPend();
+  }
+  function paintPend(){ var el = $('pend'); el.hidden = !queue.length; el.textContent = queue.length + ' wartet'; el.className = 'chip bad'; }
+  function paintLog(){
+    $('log').innerHTML = sentLog.slice(0, 8).map(function(x){ return '<div><b>' + esc(x.at) + '</b><span>' + esc(x.txt) + ' ' + esc(x.team) + (x.p ? ' | ' + esc(x.p) : '') + '</span></div>'; }).join('');
+  }
+  $('undo').addEventListener('click', function(){
+    if(!sentLog.length){ toast('Nichts zum Zurücknehmen'); return; }
+    var x = sentLog.shift(), qi = queue.findIndex(function(q){ return q.cid === x.cid; });
+    if(qi >= 0){ queue.splice(qi, 1); paintLog(); paintPend(); toast('Zurückgenommen'); return; }
+    paintLog(); vib(40);
+    fetch('/api/tag', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({kind:'undo', cid:'u' + Date.now().toString(36)})}).then(function(){ toast('Zurückgenommen: ' + x.txt); }).catch(function(){ toast('Fehler beim Zurücknehmen'); });
+  });
+
+  // ---------- Stand, Uhr, Verbindung ----------
+  function clockSec(){ var b = Number(ST.baseMs) || 0; return (b + (ST.startedAt ? NOW() - ST.startedAt : 0)) / 1000; }
+  function paintClock(){
+    var s = Math.max(0, Math.floor(clockSec())), m = Math.floor(s / 60);
+    $('clk').textContent = String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + (ST.startedAt ? '' : ' (Uhr steht)');
+  }
+  function paintState(){
+    build();
+    $('nh').textContent = tn('h'); $('na').textContent = tn('a');
+    $('dh').style.background = ((ST.teams || {}).h || {}).color || '#c8202f'; $('da').style.background = ((ST.teams || {}).a || {}).color || '#1470b8';
+    document.documentElement.style.setProperty('--hc', ((ST.teams || {}).h || {}).color || '#c8202f'); document.documentElement.style.setProperty('--ac', ((ST.teams || {}).a || {}).color || '#1470b8');
+    $('sc').textContent = ST.score || '0:0';
+    paintClock();
+  }
+  function pollState(){
+    fetch('/state', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(s){ ST = s || {}; paintState(); }).catch(function(){});
+    fetch('/api/tag/status', {cache:'no-store'}).then(function(r){
+      if(r.status === 401){ location.replace('/login?next=/handy'); throw 0; }
+      return r.json();
+    }).then(function(j){
+      alive = !!j.alive; var c = $('conn');
+      c.textContent = alive ? 'Laptop verbunden' : 'Tagger am Laptop nicht offen!';
+      c.className = 'chip ' + (alive ? 'ok' : 'bad');
+    }).catch(function(){ var c = $('conn'); c.textContent = 'Kein Server'; c.className = 'chip bad'; });
+  }
+  fetch('/time', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ skew = j.t - Date.now(); }).catch(function(){});
+  pollState(); setInterval(pollState, 2000); setInterval(paintClock, 500);
+  setInterval(function(){ if(queue.length) flush(); }, 3000);
+  // Bildschirm anlassen
+  var wl = null;
+  function keepAwake(){ try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(l){ wl = l; }).catch(function(){}); }catch(e){} }
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) keepAwake(); });
+  document.addEventListener('click', keepAwake, {once:true});
+})();
+</script>
+</body>
+</html>

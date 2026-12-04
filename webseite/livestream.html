@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Livestream | Highlight Desk</title>
+<meta name="description" content="Livestream mit Scoreboard, Tor-Einblendungen, Halbzeit-Ansicht, Sponsoren und vorbereitetem Vorschaubild.">
+<meta name="theme-color" content="#0a0e0c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Livestream | Highlight Desk">
+<meta property="og:description" content="Livestream mit Scoreboard, Tor-Einblendungen, Halbzeit-Ansicht, Sponsoren und vorbereitetem Vorschaubild.">
+<meta property="og:image" content="assets/img/og.png">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Highlight Desk, Startseite"><svg width="34" height="34" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0d1310" stroke="#33423a" stroke-width="6"/><rect x="118" y="112" width="86" height="288" rx="22" fill="#c8202f"/><rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/><rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/><path d="M228 238 L228 274 L270 256 Z" fill="#fff"/></svg> Highlight Desk</a>
+    <nav class="links" aria-label="Hauptmenü">
+      <div class="dd"><button type="button" aria-expanded="false" aria-haspopup="true">Funktionen</button><div class="dd-menu"><a href="tagger.html"><b>Tagger & Handy-Tagger</b><span>Jede Szene markieren</span></a><a href="livestream.html" class="cur"><b>Livestream</b><span>Scoreboard, Einblendungen, Sponsoren</span></a><a href="replays.html"><b>Replays</b><span>Wiederholung und Zeitlupe</span></a><a href="highlights.html"><b>Clips & Highlight Reel</b><span>Fertig für Instagram</span></a><a href="trainer.html"><b>Trainer-Analyse</b><span>Szenen live am Spielfeldrand</span></a><a href="kommentator.html"><b>Kommentator-Panel</b><span>Alles für den Live-Kommentar</span></a><a href="cam.html"><b>Highlight-Desk Cam</b><span>Sender und Empfänger</span></a><a href="viewer.html"><b>Viewer</b><span>Das ganze Spiel zur Analyse</span></a></div></div>
+      <a href="technik.html">Technik</a>
+      <a href="lieferung.html">Lieferung</a>
+      <a href="index.html#pakete">Pakete</a>
+      <a href="index.html#fragen">Fragen</a>
+    </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav">Menü</button>
+    <a class="btn primary" href="index.html#anfrage">Spiel anfragen</a>
+  </div>
+  <div class="mnav" id="mnav" hidden>
+    <div class="wrap">
+      <a href="index.html">Startseite</a><a href="index.html#pakete">Pakete</a>
+      <span class="mh">Funktionen</span><a href="tagger.html">Tagger & Handy-Tagger</a><a href="livestream.html">Livestream</a><a href="replays.html">Replays</a><a href="highlights.html">Clips & Highlight Reel</a><a href="trainer.html">Trainer-Analyse</a><a href="kommentator.html">Kommentator-Panel</a><a href="cam.html">Highlight-Desk Cam</a><a href="viewer.html">Viewer</a>
+      <span class="mh">Mehr</span><a href="technik.html">Aufbau & Technik</a><a href="lieferung.html">Lieferung & Datenschutz</a><a href="index.html#fragen">Fragen</a><a href="index.html#anfrage">Anfrage</a>
+    </div>
+  </div>
+</header>
+<main id="start">
+<section class="phero"><div class="wrap"><div><div class="crumb"><a href="index.html">Start</a> / Livestream</div><span class="eyebrow">Livestream</span><h1>Ein Stream, der aussieht wie im Fernsehen.</h1><p class="lead">Der Livestream ist optional. Wenn ihr ihn bucht, sehen eure Fans das Spiel mit Scoreboard, Tor-Einblendungen, Replays und euren Sponsoren. Alles kommt direkt aus dem Tagger, nichts wird von Hand nachgetippt.</p><div class="facts"><div class="fact"><b>Optional</b><span>nur wenn ihr wollt</span></div><div class="fact"><b>LTE</b><span>eigenes Internet, kein Vereins-WLAN</span></div><div class="fact"><b>Automatisch</b><span>Spielstand, Zeit und Einblendungen</span></div></div></div><div><div class="simbox"><canvas data-sim="stream" aria-label="Demo: animiertes Spielbild mit Scoreboard und Tor-Einblendung"></canvas></div><p class="simcap">Demo mit animiertem Testspiel. So sitzen Scoreboard und Tor-Einblendung im Stream.</p></div></div></section><section class="blk" id="scoreboard"><div class="wrap"><div class="shead"><span class="eyebrow">Scoreboard &amp; Einblendungen</span><h2>Spielstand und Spielzeit immer im Bild</h2><p>Das Scoreboard zeigt Kürzel, Vereinsfarben, Logos, Spielstand und Spielzeit. Beim Football steht das aktuelle Viertel dort.</p></div><div class="cols3"><div class="card"><h3>Tor-Einblendung</h3><p>Sobald ein Tor markiert ist, erscheint unter dem Scoreboard ein Banner mit Team, Torschütze, Minute und neuem Spielstand. Nach ein paar Sekunden verschwindet es von selbst.</p></div><div class="card"><h3>Karten und Wechsel</h3><p>Karten und Auswechslungen bekommen ebenfalls eine Einblendung. Kommen mehrere schnell hintereinander, stapeln sie sich ordentlich untereinander.</p></div><div class="card"><h3>Hell oder dunkel</h3><p>Das Scoreboard gibt es in einem dunklen und einem hellen Design, passend zum Bild und zu euren Farben.</p></div></div></div></section><section class="blk" id="szenen"><div class="wrap"><div class="shead"><span class="eyebrow">Vor, während und nach dem Spiel</span><h2>Das Bild wechselt mit dem Spiel</h2><p>Das Highlight Desk legt eigene Ansichten für die Zeit vor dem Anpfiff, die Halbzeit und das Spielende an. Gewechselt wird automatisch, sobald ich im Tagger die Halbzeit setze.</p></div><div class="cols3"><div class="card"><span class="tag-s">Vor dem Anpfiff</span><h3>Vor dem Spiel</h3><p>Beide Mannschaften mit Logo und ein Countdown bis zum Anpfiff. Zuschauer wissen sofort, dass sie richtig sind.</p></div><div class="card"><span class="tag-s">Halbzeit</span><h3>Halbzeit</h3><p>Halbzeitstand, Torschützen und Karten. Darüber laufen eure Halbzeit-Sponsoren. Das Kamerabild bleibt abgedunkelt im Hintergrund sichtbar.</p></div><div class="card"><span class="tag-s">Abpfiff</span><h3>Nach dem Spiel</h3><p>Endstand mit allen Torschützen und Karten. In der 2. Halbzeit geht es automatisch zurück ins Spielbild.</p></div></div></div></section><section class="blk" id="sponsoren"><div class="wrap"><div class="shead"><span class="eyebrow">Sponsoren</span><h2>Eure Sponsoren gut sichtbar, aber nicht im Weg</h2><p>Sponsoren sind für viele Vereine der Grund, überhaupt zu streamen. Deshalb gibt es dafür eigene Werkzeuge.</p></div><div class="two"><div><ol class="flow-n"><li><b>Art der Einblendung</b><span>Streifen unten links, Eckbanner oben rechts oder Vollbild.</span></li><li><b>Wann sie kommen</b><span>Überall, nur zwischen Spielzügen, nur in der Halbzeit oder nur von Hand.</span></li><li><b>Fester Sponsor</b><span>Ein kleiner Streifen „Unterstützt von“ läuft dauerhaft mit. Mehrere feste Sponsoren wechseln sich ab.</span></li></ol></div><div class="prose"><p><b>Gerecht verteilt:</b> Bei der Automatik kommt immer der Sponsor dran, der bisher am seltensten gezeigt wurde.</p><p><b>American Football:</b> Nach jedem beendeten Spielzug kann ein Sponsor eingeblendet werden, mit Mindestabstand, damit es nicht nervt.</p><p><b>Halbzeit:</b> Die Sponsoren laufen über dem Halbzeit-Panel und blenden ohne Lücke ineinander über. Auf Wunsch in Dauerschleife bis zum Wiederanpfiff.</p><p><b>Sponsoren-Szenen:</b> Mehrere Sponsoren lassen sich als Abfolge mit eigener Dauer und Pause zusammenstellen.</p></div></div><div class="hint"><b>Was ich von euch brauche</b>Die Logos eurer Sponsoren, am besten als PNG mit transparentem Hintergrund, und ob einzelne Sponsoren fest im Bild stehen sollen.</div></div></section><section class="blk" id="vorbereitung"><div class="wrap"><div class="shead"><span class="eyebrow">Stream vorbereiten</span><h2>Titel, Beschreibung und Vorschaubild vorab</h2></div><div class="cols3"><div class="card"><h3>Titel</h3><p>Drei Vorschläge im passenden Stil, locker, sachlich oder kurz. YouTube-tauglich mit maximal 100 Zeichen.</p></div><div class="card"><h3>Beschreibung</h3><p>Mit Mannschaften, Liga, Datum und Hashtags. Ohne Kommentator steht ein kurzer Hinweis dabei.</p></div><div class="card"><h3>Vorschaubild</h3><p>1280 × 720 mit beiden Wappen, Teamnamen und Datum. Vier Layouts und Hintergründe passend zur Sportart, zum Beispiel Flutlicht, Hallenboden oder Football-Feld.</p></div></div><div class="hint"><b>Replays im Stream</b>Wie Wiederholungen mit Zeitlupe in den Stream kommen, steht auf der Seite <a href="replays.html">Replays</a>.</div></div></section><section class="blk" id="technik"><div class="wrap"><div class="shead"><span class="eyebrow">Technik</span><h2>Wie der Stream ins Internet kommt</h2></div><div class="prose"><p>Der Stream läuft über einen <b>eigenen LTE-Router</b>. Euer Vereins-WLAN wird nicht gebraucht und nicht belastet. Gestreamt wird zum Beispiel auf YouTube. Auf welchem Kanal, sprechen wir vorher ab.</p><p>Den Stream gibt es nur, wenn ihr ihn bucht. Ohne Livestream nehme ich das Spiel nur auf und ihr bekommt danach alles zur Analyse und für euren Kanal.</p></div></div></section><div class="wrap"><nav class="pager" aria-label="Weitere Seiten"><a href="tagger.html"><small>Zurück</small><b>Tagger & Handy-Tagger</b></a><a class="nx" href="replays.html"><small>Weiter</small><b>Replays</b></a></nav></div><section class="s" id="anfrage" style="padding-top:40px">
+  <div class="wrap">
+    <div class="cta">
+      <div>
+        <span class="eyebrow">Anfrage</span>
+        <h2 style="margin-top:10px">Euer nächstes Heimspiel live?</h2>
+        <p>Anfragen und Preise per DM auf Instagram. Schickt mir Datum, Ort, Sportart und ob ihr einen Livestream wollt. Ich melde mich mit einem Angebot.</p>
+        <div class="ctas" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:24px">
+          <a class="btn primary" href="https://www.instagram.com/silasgrbwsk.fotografie/" target="_blank" rel="noopener">DM auf Instagram schreiben</a>
+          <a class="btn" href="index.html#pakete">Pakete ansehen</a>
+        </div>
+      </div>
+      <div class="contact">
+        <a class="cline" href="https://www.instagram.com/silasgrbwsk.fotografie/" target="_blank" rel="noopener"><div class="grow"><div class="lbl">Instagram</div><div class="val">@silasgrbwsk.fotografie</div></div></a>
+        <a class="cline" href="mailto:info@silasgrbwskfotografie.de"><div class="grow"><div class="lbl">E-Mail</div><div class="val">info@silasgrbwskfotografie.de</div></div></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="fcols">
+      <div class="fb">
+        <a class="brand" href="index.html"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0d1310" stroke="#33423a" stroke-width="6"/><rect x="118" y="112" width="86" height="288" rx="22" fill="#c8202f"/><rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/><rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/><path d="M228 238 L228 274 L270 256 Z" fill="#fff"/></svg> Highlight Desk</a>
+        <p>Aufnahme, Highlights, Analyse und Livestream für Vereinsspiele. Aus Emden, für Ostfriesland und Umgebung.</p>
+      </div>
+      <div><h4>Funktionen</h4><ul><li><a href="tagger.html">Tagger & Handy-Tagger</a></li><li><a href="livestream.html">Livestream</a></li><li><a href="replays.html">Replays</a></li><li><a href="highlights.html">Clips & Highlight Reel</a></li><li><a href="trainer.html">Trainer-Analyse</a></li><li><a href="kommentator.html">Kommentator-Panel</a></li><li><a href="cam.html">Highlight-Desk Cam</a></li><li><a href="viewer.html">Viewer</a></li></ul></div>
+      <div><h4>Mehr</h4><ul><li><a href="technik.html">Aufbau &amp; Technik</a></li><li><a href="lieferung.html">Lieferung &amp; Datenschutz</a></li><li><a href="index.html#pakete">Pakete</a></li><li><a href="index.html#fragen">Häufige Fragen</a></li></ul></div>
+      <div><h4>Kontakt</h4><ul><li><a href="https://www.instagram.com/silasgrbwsk.fotografie/" target="_blank" rel="noopener">Instagram</a></li><li><a href="mailto:info@silasgrbwskfotografie.de">info@silasgrbwskfotografie.de</a></li><li><a href="https://silasgrbwskfotografie.de/impressum/">Impressum</a></li><li><a href="https://silasgrbwskfotografie.de/datenschutz/">Datenschutz</a></li></ul></div>
+    </div>
+    <div class="bottom">
+      <div class="prod"><span>Produziert durch</span><img class="on-dark" src="assets/img/fotografie-dark.png" alt="silasgrbwsk. Fotografie"><img class="on-light" src="assets/img/fotografie-light.png" alt="silasgrbwsk. Fotografie"></div>
+      <span class="muted" style="font-size:.82rem">© <span id="year">2026</span> Silas Grabowski</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/sim.js" defer></script>
+<script src="assets/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+Highlight Desk Viewer · Kurzanleitung
+silasgrbwsk. Fotografie
+=====================================
+
+1. STARTEN
+   Es gibt den Viewer in zwei Varianten, beide können dasselbe:
+
+   Portabel: Highlight-Desk-Viewer-Portable-3.0.0.exe per Doppelklick
+   starten. Keine Installation, keine Adminrechte. Die Exe kann überall
+   liegen: Desktop, Downloads oder USB-Stick. Beim ersten Start wird der
+   Viewer einige Sekunden vorbereitet, danach startet er sofort.
+
+   Installer: Highlight-Desk-Viewer-Setup-3.0.0.exe ausführen. Legt eine
+   Verknüpfung auf dem Desktop und im Startmenü an, .hdspiel-Dateien
+   öffnen sich danach per Doppelklick. Ein neuer Installer aktualisiert
+   eine vorhandene Installation.
+
+   Falls Windows "Der Computer wurde durch Windows geschützt" meldet:
+   auf "Weitere Informationen" und dann "Trotzdem ausführen" klicken.
+
+2. SPIEL ÖFFNEN
+   Viewer starten, "Spiel öffnen" und das Viewer-Paket (ZIP) auswählen.
+   Das Paket muss vorher NICHT entpackt werden. Der Viewer entpackt es
+   selbst in einen Ordner neben der ZIP-Datei und öffnet das Spiel.
+   Beim nächsten Mal geht das sofort, weil nichts doppelt entpackt wird.
+   Statt "Spiel öffnen" kann die ZIP-Datei auch ins Fenster gezogen werden.
+
+   Bereits entpackt? Dann die .hdspiel-Datei öffnen. Das Video muss im
+   selben Ordner liegen.
+   Tipp: Rechtsklick auf ZIP oder .hdspiel, "Öffnen mit", "Andere App
+   auswählen" und die Viewer-Exe wählen.
+
+NUTZUNGSHINWEIS
+   Beim ersten Öffnen eines Spiels erscheint der Nutzungshinweis. Häkchen
+   setzen und "Akzeptieren und Viewer öffnen" klicken. Der Text ist danach
+   jederzeit über "§ Nutzungshinweis" unten links aufrufbar.
+
+3. ANSEHEN
+   Links stehen alle Szenen. Ein Klick springt direkt hin.
+   In der Zeitleiste sind die Szenen markiert: oben Heim, unten Gast.
+
+   Leertaste             Abspielen / Pause
+   Pfeil links/rechts    5 Sekunden zurück / vor (mit Umschalt 10 s)
+   Komma / Punkt         Einzelbild zurück / vor
+   Pfeil hoch/runter     Vorherige / nächste Szene
+   J / L                 Langsamer / schneller
+   Q                     Szene in Schleife
+   F                     Vollbild
+   Mausrad               Zoom ins Bild
+
+4. ANALYSIEREN
+   "Zeichnen" (Taste D) öffnet die Werkzeuge: Stift, Pfeil, Laufweg, Linie,
+   Kreis, Zone, Spotlight und Text. Beim Zeichnen hält das Video an.
+   "An Szene heften" speichert die Zeichnung an der Szene.
+   "Bild speichern" legt ein Standbild als PNG ab.
+
+5. SPIEL AUS DEM HIGHLIGHT DESK
+   Das Spielvideo und die Datei daten\state.json aus dem Highlight Desk in
+   einen Ordner legen und state.json im Viewer öffnen. Liegt im Ordner nur ein
+   Video, wird es automatisch genommen, sonst fragt der Viewer nach dem Video.
+   Mit "Speichern" entsteht daraus eine .hdspiel-Datei zum Weitergeben.
+
+6. SPIEL VERSCHICKEN
+   Im Highlight Desk "Paket mit Video herunterladen (ZIP)" wählen und die
+   ZIP-Datei z. B. per WeTransfer, Google Drive oder USB-Stick weitergeben.
+   Der Empfänger startet die Viewer-Exe und öffnet die ZIP-Datei.
+
+VIDEOFORMAT
+   Am besten MP4 mit H.264. Videos mit HEVC/H.265 werden nicht abgespielt.
+   OBS-Aufnahmen im MKV-Format über "Datei > Aufnahmen remuxen" in MP4 umwandeln.

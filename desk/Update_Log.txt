@@ -1,0 +1,895 @@
+HIGHLIGHT DESK  UPDATE LOG
+==========================
+Neueste Version oben. Grosse Spruenge (2.0.0 usw.) nur bei neuen Funktionen, die man als Benutzer sieht.
+Alles andere zaehlt an den hinteren Zahlen hoch (1.0.1, 1.0.2 ...).
+
+
+Version 2.48.0  (15.11.2026)
+----------------------------
+- Neu: Eigenes OBS Theme "Highlight Desk" in den Farben des Highlight Desk (dunkles Grün, grüne Akzente, Live und Aufnahme in Rot). Highlight Desk kopiert es beim Start automatisch in den Theme Ordner von OBS.
+- Auswählen in OBS: Einstellungen, Darstellung, Thema "Yami", Stil "Highlight Desk". Braucht OBS 30 oder neuer. Falls OBS schon offen war, OBS einmal neu starten.
+- Hinweis: Nicht in einem echten OBS getestet. Aufbau nach dem Vorbild der mitgelieferten OBS Stile (Variante von Yami).
+
+Version 2.47.2  (15.11.2026)
+----------------------------
+- American Football: Einblendungen (Timeout, Touchdown usw.) sind etwas schmaler und sitzen bündig auf dem geraden Teil der Punkteleiste (ohne über die runden Ecken zu stehen). Die Breite passt sich laufend an, falls sich die Leiste ändert.
+
+Version 2.47.1  (15.11.2026)
+----------------------------
+- American Football Leiste deutlich größer (Teams, Punkte, Viertel, Down und Distance).
+- Teamlogos stehen frei, ohne weißen Kreis dahinter, und sind größer.
+- Einblendungen (Timeout, Touchdown usw.) hängen jetzt direkt an der Leiste: gleiche Breite, sie fahren hinter der Leiste hervor. Down und Distance wird solange ausgeblendet.
+- Lange Teamnamen werden zuverlässiger verkleinert, damit nichts abgeschnitten wird.
+
+Version 2.47.0  (15.11.2026)
+----------------------------
+- Neu: Komplett neues Design der American Football Punkteleiste. Symmetrisch wie im TV: Heim mit Logo und Timeouts, Punkte, Viertel in der Mitte, Punkte, Gast. Teamfarben als Verlauf, Farbstreifen unter der Leiste, Down und Distance als Reiter über der Mitte. Lange Teamnamen werden automatisch kleiner.
+- Neu: Eigene OBS Szene "Spiel Football" mit der Punkteleiste unten in der Mitte. Beim ersten Anlegen übernimmt sie Kamera und Aufnahmequellen aus der Szene "Spiel" (gleiche Lage). Sponsoren und Übergänge sind auch dort.
+- Bei American Football schaltet die Automatik zu Spielbeginn und nach der Halbzeit in die Szene "Spiel Football" statt "Spiel".
+- Scoreboard Adresse kann jetzt auch pos=bc (unten mittig) und pos=tc (oben mittig).
+- Einblendungen (Touchdown, Timeout usw.) stehen bei mittiger Leiste zentriert darüber und nutzen bei Football die gleiche Schrift.
+- Hinweis: Schrift ist Bahnschrift (bei Windows dabei). Im Browser mit der Demo Ansicht geprüft und die Szenen Einrichtung mit einem nachgebauten OBS, nicht mit echtem OBS.
+
+Version 2.46.0  (15.11.2026)
+----------------------------
+- Neu: Punkteleiste im NFL Stil bei American Football. Reihenfolge wie im Fernsehen: Heim, Punkte, Gast, Punkte, Viertel (1ST bis 4TH), Down und Distance (z. B. 4TH & 11). Die alte Leiste gibt es mit dem Zusatz style=classic in der Scoreboard Adresse weiterhin.
+- Neu: Timeouts als drei Striche unter den Teamnamen. Jede Auszeit, die im Tagger als Heim oder Gast markiert wird, blendet einen Strich aus. In der Halbzeit sind wieder alle drei da. Umschaltbar unter Einstellungen, Anzeige.
+- Neu: Timeout Einblendung im Scoreboard (Team, verbleibende Timeouts in der Halbzeit, Viertel), genau wie bei Tor, Wechsel und Karten. Umschaltbar unter Einstellungen, Anzeige.
+- Hinweis: Die Auszeit muss im Tagger dem Team (Heim oder Gast) zugeordnet sein, sonst kann sie nicht gezählt werden.
+- Fußball und Handball sind nicht betroffen.
+- Hinweis: Im Browser mit der Demo Ansicht geprüft, nicht mit einem echten Spiel.
+
+Version 2.45.0  (10.11.2026)
+----------------------------
+- Neu: Speicherort im Highlight Editor. Unter Exportieren gibt es "Ordner wählen". Dort kann jeder Ordner gewählt werden, auch ein Netzlaufwerk, das im Explorer eingebunden ist. Danach landen Clips, Replays und die Clip ZIP direkt in diesem Ordner statt im Download Ordner des Browsers.
+- Die Auswahl wird pro Browser und Rechner gemerkt. Nach einem Neustart des Browsers fragt Chrome oder Edge beim ersten Klick einmal nach der Erlaubnis.
+- Wenn Speichern im Ordner nicht klappt (Laufwerk nicht erreichbar, Erlaubnis verweigert), wird normal heruntergeladen.
+- Ordnerauswahl braucht Chrome oder Edge und eine https Verbindung. Sonst bleibt es beim normalen Download.
+- Hinweis: Im Browser Test mit einem Ersatzordner geprüft, nicht mit einem echten Netzlaufwerk.
+
+Version 2.44.0  (04.11.2026)
+----------------------------
+- Neu: Im Stream Deck Ordner Mehr Yards springt das Deck nach dem Tippen einer Yard Zahl automatisch zur Hauptseite zurueck. Jede Yard Taste ist dafuer eine Multi Action (erst Yards senden, dann Zurueck).
+- Das Profil muss neu geladen werden. Alle anderen Ordner behalten die Zurueck Taste.
+- Hinweis: Nur der Aufbau der Datei ist geprueft, nicht auf einem echten Stream Deck. Wenn der Import Probleme macht, bitte melden.
+
+Version 2.43.3  (02.11.2026)
+----------------------------
+- Demo Modus oeffnet immer http://localhost mit dem Demo Port und nie die eigene Domain oder die Webseite.
+
+Version 2.43.2  (02.11.2026)
+----------------------------
+- Stream Deck: Der Ordner Mehr Yards enthaelt jetzt die Yards 11 bis 41 (vorher 1 bis 31). Die Yards 1 bis 10 liegen weiter auf der Hauptseite. Das Ordner Symbol zeigt 11-41, die Symbole 32 bis 41 sind neu.
+- Das Stream Deck Profil muss dafuer neu geladen werden (Technik, Stream Deck, Fertiges Profil laden).
+
+Version 2.43.1  (02.11.2026)
+----------------------------
+- Neu: Demo Modus ("demo": true in config.json). OBS wird simuliert, neue Markierungen erzeugen sofort Clips aus dem Ordner demo/clips. Dafuer gibt es ein eigenes Demo Paket (Highlight-Desk-Demo.zip) mit fertigem Spiel.
+- Replay Pfade in replay_map.json duerfen jetzt relativ zum Programmordner sein.
+- Normale Installationen sind nicht betroffen.
+
+Version 2.43.0  (02.11.2026)
+----------------------------
+- Neu: Stream Deck Ordner. Das Profil hat jetzt eine Hauptseite und vier Ordner: Mehr Yards (1 bis 31), Punkte, Defense und Strafen sowie Standards und Unterbrechungen. In den Ordnern liegen alle Markierungen des American Football Taggers jeweils fuer Heim und Gast (Touchdown, Field Goal, Extrapunkt, 2 Punkte, Safety, Big Play, Interception, Fumble, Sack, Turnover, Flag, Disqualifikation, Challenge, Kickoff, Punt, Return, Auszeit, Verletzung).
+- Auf der Hauptseite gibt es dafuer vier Ordner Tasten, drei neue Symbole fuer jede Markierung und eigene Ordner Symbole.
+- Die Karte Stream Deck zeigt alle Seiten mit allen Tasten. Ein Klick auf eine Taste kopiert die Adresse.
+- Hinweis: Mit simuliertem OBS und im Browser geprueft, nicht mit einem echten Stream Deck. Das Profil folgt deinem Export der Stream Deck Software 7.6.
+
+Version 2.42.5  (02.11.2026)
+----------------------------
+- Stream Deck: Mehrere Tasten kurz hintereinander (Down, Distance) bringen nichts mehr durcheinander und der Wert springt nicht mehr. Down und Distance werden jetzt sofort und der Reihe nach im Programm geaendert, statt ueber ein Tagger Fenster. Das funktioniert auch, wenn der Tagger gerade nicht offen ist.
+- Mehrere offene Tagger Fenster uebernehmen den gemeinsamen Stand und ueberschreiben Down und Distance nicht mehr mit einem alten Wert.
+
+Version 2.42.4  (02.11.2026)
+----------------------------
+- Stream Deck Profil neu im Format der Stream Deck Software 7 (nach einem echten Export). Die Symbole werden jetzt angenommen, die Tasten stehen richtig, das Profil ist fuer das Stream Deck XL.
+- Das Profil nutzt http://localhost, wenn du es auf dem Desk PC laedst. Damit braucht das Stream Deck kein Zertifikat.
+
+Version 2.42.3  (02.11.2026)
+----------------------------
+- Stream Deck Profil: Die Symbole werden jetzt unter Dateinamen im Format der Stream Deck Software ins Profil gelegt, damit der Import sie annimmt.
+- Die Karte Stream Deck zeigt eine Warnung, wenn Symbole im Ordner streamdeck fehlen.
+
+Version 2.42.2  (02.11.2026)
+----------------------------
+- Stream Deck Profil repariert: Die Tasten lagen falsch (spaltenweise statt reihenweise). Jetzt stimmt die Reihenfolge wie auf der Karte Stream Deck.
+- Neu: Eigene Symbole fuer alle Tasten statt der Weltkugel. Down in Rot, Distance mit grosser Zahl, Spielzuege mit Symbol (Run Pfeil, Pass Football, Defense Schild, Special Torpfosten), Heim in Gelb und Gast in Blau, Spielzug vorbei in Gruen.
+- Die Symbole liegen im Ordner streamdeck und werden beim Laden des Profils eingebaut.
+
+Version 2.42.1  (02.11.2026)
+----------------------------
+- Stream Deck: Auf der Karte Stream Deck gibt es den Knopf "Fertiges Profil laden". Er erzeugt eine .streamDeckProfile Datei fuer das Stream Deck XL (32 Tasten) mit allen Tasten und deinem Zugang. Doppelklick auf die Datei importiert sie in die Stream Deck Software.
+- Hinweis: Das Profil ist nicht mit einem echten Stream Deck geprueft. Klappt der Import nicht, bleibt der Weg von Hand mit den kopierten Adressen.
+
+Version 2.42.0  (02.11.2026)
+----------------------------
+- Neu: Stream Deck (Elgato, 32 Tasten) fuer American Football. Tasten fuer 1st bis 4th Down, Distance 1 bis 10, Goal, Neuer Versuch (1 & 10), Naechster Down und Anzeige aus. Dazu Run, Pass, Defensiv und Special Teams fuer Heim und Gast zum Clippen der Spielzuege, mit Spielzug vorbei und Abbrechen.
+- Einrichten unter Technik, Karte Stream Deck: Zugang erzeugen, Adresse pro Taste kopieren und in der Stream Deck Software als Aktion "Website" mit "GET Anfrage im Hintergrund" eintragen.
+- Wirkt nur bei American Football und wenn der Tagger offen ist. Der Zugang ist ein geheimer Schluessel in der Adresse und laesst sich neu erzeugen oder ausschalten.
+- Der Tagger holt Befehle jetzt alle 0,6 Sekunden ab, damit die Tasten schnell reagieren.
+- Hinweis: Mit simuliertem OBS und im Browser geprueft, nicht mit einem echten Stream Deck.
+
+Version 2.41.1  (02.11.2026)
+----------------------------
+- Webseite: Neue Option "Zertifikat nicht pruefen (nur fuer einen Testserver)" auf der Karte Webseite. Hilft, wenn der Testserver ein selbst erstelltes Zertifikat hat und die Verbindung mit "CERTIFICATE_VERIFY_FAILED" abbricht. Standard ist aus, auf dem echten Server ausgeschaltet lassen.
+
+Version 2.41.0  (02.11.2026)
+----------------------------
+- Neu: Spiel von der Webseite einlesen. In der Vorbereitung gibt es die Karte "Von der Webseite laden". Spiel aus dem Hub waehlen und uebernehmen traegt Sportart (American Football), Mannschaften, Datum, Anstoss, Liga und Ort ein. Heim oder Auswaerts wird beachtet.
+- Beim Einrichten wird das Spiel automatisch mit dem Livescore der Webseite verknuepft. Wird ein neues Spiel ohne Auswahl eingerichtet, wird die Verknuepfung geloest, damit kein Endstand im falschen Spiel landet.
+- Die Karte erscheint nur, wenn unter Technik die Webseite eingerichtet ist. Hinweis: Nur mit Test Hub und simuliertem OBS geprueft.
+
+Version 2.40.0  (02.11.2026)
+----------------------------
+- Neu: Schnittstelle zur Webseite der Emden Tigers (Emden Tigers Hub). Highlight Desk sendet den Live Spielstand (Stand, Viertel, Halbzeit, Down und Distance, Touchdown, Field Goal usw.) an den Hub. Die Webseite zeigt daraus den Livescore und das naechste Spiel.
+- Einrichten unter Technik, Karte Webseite: Adresse, Token aus dem Hub, Seite der Tigers (Heim oder Gast) und Spiel waehlen. Mit "Verbindung testen und Spiele laden" werden die Spiele aus dem Hub geholt.
+- Nach dem Abpfiff traegt der Hub den Endstand im gewaehlten Spiel automatisch ein.
+- Sicherheit: Das Token wird nur in daten/hub.json gespeichert, nie in Exporten oder auf Seiten gezeigt. Karte und Einstellungen nur fuer Admins. Verbindungen nur ueber https, http nur im eigenen Netz oder zum Testen.
+- Hinweis: Nur mit einem Test Hub und simuliertem OBS geprueft, nicht mit echtem Windows und dem echten Server.
+
+Version 2.39.2  (27.10.2026)
+----------------------------
+- Reparatur: In 2.39.0 und 2.39.1 war durch einen Fehler beim Erstellen des Pakets die Datei start.py leer, deshalb startete das Programm nicht. Beide Dateien (start.py und der Highlight Editor) sind wiederhergestellt. Down und Distance und alle Funktionen bis 2.38.0 sind enthalten.
+
+Version 2.39.1  (27.10.2026)
+----------------------------
+- Down und Distance laesst sich jetzt ein- und ausschalten: Einstellungen im Tagger, Haken "Down & Distance bei American Football verwenden". Ausgeschaltet verschwinden die Zeile im Tagger und das gelbe Feld im Scoreboard. Standard ist an.
+
+Version 2.39.0  (27.10.2026)
+----------------------------
+- NEU: Down und Distance beim American Football. Im Tagger oben (unter dem Spielstand, nur bei Football) waehlst du den Down (1. bis 4.) und die Yards (Zahl, Goal oder Schnellwahl 1, 5, 10). "Neuer Versuch" setzt 1 & 10, "Naechster Down" zaehlt hoch, "Aus" blendet es aus.
+- Im Scoreboard fuer OBS erscheint rechts am Balken ein gelbes Feld, zum Beispiel "3rd & 5" oder "1st & Goal". Es ist nur waehrend der Viertel sichtbar und bei Halbzeit und Spielende weg.
+- Beim Einrichten eines neuen Spiels wird die Anzeige zurueckgesetzt.
+
+Version 2.38.0  (27.10.2026)
+----------------------------
+- NEU: Automatische Spielerkarte bei Replays. Im Tagger reicht bei Tor, Chance und anderen Ereignissen die Rueckennummer oder ein Teil des Namens. Highlight Desk sucht den Spieler im Kader und zeigt im Stream beim Replay eine Karte mit Rueckennummer in der Teamfarbe, vollem Namen, Position, Team und Minute.
+- Hat der Spieler im Spiel dasselbe Ereignis schon mehrfach, steht es dabei, zum Beispiel "2. Tor im Spiel".
+- Der 9:16 Highlight Editor und das Reel nutzen dieselbe Erkennung: Name mit Nummer, Position und Zaehlung werden von selbst eingetragen (weiterhin von Hand aenderbar).
+- Steht der Spieler nicht im Kader, wird der Eintrag so gezeigt, wie er getippt wurde.
+
+Version 2.37.3  (27.10.2026)
+----------------------------
+- Spiel fuer den Viewer: Mit Haken "Mit der Grafikkarte berechnen" laeuft jetzt auch das Dekodieren der Aufnahme auf der Grafikkarte. Vorher kodierte nur die Grafikkarte, das Lesen des 7 GB Videos belastete weiter den Prozessor.
+- Klappt das nicht, probiert er automatisch erst Grafikkarte mit Prozessor Dekodierung, dann nur den Prozessor. Die Anzeige beim Umrechnen nennt, was wirklich benutzt wird (zum Beispiel h264_nvenc + GPU Dekodierung).
+
+Version 2.37.2  (27.10.2026)
+----------------------------
+- Im Haupt Tagger sitzt die Technik Statusleiste jetzt unter dem Stream, rechts neben den Szenen Knoepfen (Spiel, Replay, Halbzeit ...). Auf den anderen Seiten bleibt sie unten links.
+
+Version 2.37.1  (27.10.2026)
+----------------------------
+- Speicherplatz Anzeige und Warnung pruefen jetzt die Laufwerke der eingestellten Ordner fuer Replays und Aufnahmen (Einstellungen, OBS). Liegen sie auf verschiedenen Laufwerken, zaehlt das mit weniger freiem Platz. Vorher wurde nur der Replay Ordner geprueft.
+- Das Laufwerk steht jetzt in der Warnung und auf der Seite Technik.
+
+Version 2.37.0  (27.10.2026)
+----------------------------
+- NEU: Technik Monitor. Kleine Statusleiste unten links auf allen Seiten mit Upload (Mbit/s), verlorenen Frames, CPU, Grafikkarte (Nvidia) und freiem Speicher. Farben gruen, gelb, rot.
+- NEU: Seite Technik (Menue, System) mit Kacheln und Verlauf der letzten 10 Minuten fuer Upload, Frameverluste, Netzstau, CPU und GPU. Einstellbar: Ziel Bitrate, Warnungen an oder aus, Warnton.
+- Warnung vor dem Abbruch: Der Upload wird mit dem normalen Wert der letzten 3 Minuten verglichen (unter 80 Prozent gelb, unter 50 Prozent rot). Dazu Netzstau, Frameverluste, CPU und GPU am Limit. Warnung erst nach 3 Messungen in Folge. Bei rot ertoent ein Warnton.
+- Bricht der Stream ab, erscheint 90 Sekunden lang eine Meldung oben.
+- LTE Signal ist noch nicht dabei (folgt, sobald das Geraet am Streaming PC bekannt ist).
+
+Version 2.36.1  (26.10.2026)
+----------------------------
+- Kommentator Live-Bild: "Kameras suchen" meldet jetzt immer, was passiert (Suche laeuft, wie viele Kameras gefunden, Browser wartet auf Erlaubnis, Kamera liefert kein Bild). Vorher blieb die Anzeige bei einer haengenden Kamera Abfrage stumm.
+- Bei unsicherer Verbindung (http statt https) steht jetzt die genaue Loesung da: https Adresse mit Zertifikat oder die Chrome Einstellung unsafely-treat-insecure-origin-as-secure mit der aktuellen Adresse.
+- Ist die Standardkamera belegt, wird trotzdem die Kameraliste geladen.
+
+Version 2.36.0  (26.10.2026)
+----------------------------
+- NEU: Export und Import als eine Datei (.hdexport) auf der Seite Sicherung. Enthalten: Vereine, Mannschaften, Kader, Farben, Vereinslogos, Sponsoren mit Logos, Sponsoren Szenen und Einstellungen, Vorbereitung, Kommentator Notizen und die Vorlagen fuer Nutzungshinweise. Optional auch die config.json (nur Admin).
+- Import: Datei wird vorab geprueft und zusammengefasst. Wahl zwischen Zusammenfuehren (Vorhandenes bleibt) und Ersetzen. Vor jedem Import wird automatisch eine Kopie des aktuellen Stands angelegt (daten/export-sicherungen, die letzten 5 bleiben).
+- Gedacht fuer Ausfall oder Umzug auf einen neuen PC. Die Datei regelmaessig auf USB oder in die Cloud legen.
+
+Version 2.35.2  (26.10.2026)
+----------------------------
+- Sponsoren Szenen: Zwischen den Schritten und beim Neustart der Schleife wird nicht mehr kurz ausgeblendet. Das Overlay wartet bei laufender Szene auf den naechsten Sponsor und fragt den Server schneller ab (alle 0,3 s).
+
+Version 2.35.1  (26.10.2026)
+----------------------------
+- Sponsoren Szenen: Neue Option "Endlos wiederholen". Die Szene laeuft ohne Unterbrechung von vorn los, ohne dass zwischendurch ausgeblendet wird. In der Halbzeit laeuft sie bis zum Ende der Pause, von Hand bis "Einblendung stoppen".
+
+Version 2.35.0  (26.10.2026)
+----------------------------
+- Sponsoren Szenen: Neue Option "Ohne Luecke zwischen den Sponsoren". Der naechste Sponsor wird direkt eingeblendet, waehrend der vorige ausblendet (Ueberblendung). Die Pausen der Schritte werden dann ignoriert.
+- Halbzeit Sponsoren ueber dem Panel ueberblenden sich ebenfalls, ohne zu verrutschen.
+
+Version 2.34.3  (26.10.2026)
+----------------------------
+- Halbzeit: Die Sponsoren Einblendung springt nicht mehr von rechts in die Mitte. Die Breite des Logos wird vorab berechnet, die Einblendung steht von Anfang an an ihrem Platz.
+
+Version 2.34.2  (26.10.2026)
+----------------------------
+- Szene Halbzeit: Der Hintergrund wird abgedunkelt und leicht unscharf, das Panel ist deckender. Das Kamerabild bleibt erkennbar.
+
+Version 2.34.1  (26.10.2026)
+----------------------------
+- OBS springt jetzt auch beim Setzen von "1. Halbzeit" oder "2. Halbzeit" (bei Football der Viertel) im Tagger automatisch in die Szene Spiel. Die Halbzeit setzt weiterhin die Szene Halbzeit.
+
+Version 2.34.0  (26.10.2026)
+----------------------------
+- NEU: In der Szene Halbzeit werden die Sponsoren jetzt ueber dem Punktestand Panel gezeigt (Logo, Name, Spruch, Einleitungstext). Die Groesse passt sich automatisch an den freien Platz an: Stehen viele Tore und Karten im Panel, wird die Sponsoren Flaeche kleiner, bei wenigen Eintraegen groesser.
+- Dort laufen die Halbzeit Sponsoren Szene (Sponsoren, Automatik) oder die automatische Auswahl. Der feste Streifen bleibt in der Halbzeit aus.
+- Die separate Sponsoren Quelle wird aus der Halbzeit Szene entfernt, damit nichts doppelt erscheint (beim Start von Highlight Desk automatisch).
+
+Version 2.33.0  (26.10.2026)
+----------------------------
+- NEU: Wird im Tagger die Halbzeit gesetzt, springt OBS automatisch in die Szene "Halbzeit". Beginnt die 2. Halbzeit (oder das naechste Viertel nach der Pause), wechselt OBS zurueck in die Spiel Szene. In config.json abschaltbar mit "auto_scene": false im Block "obs".
+- Waehrend der Halbzeit wird der feste Sponsoren Streifen ausgeblendet. Die gewaehlte Halbzeit Sponsoren Szene (Sponsoren, Automatik) oder die automatische Auswahl laeuft in der Halbzeit weiter.
+
+Version 2.32.6  (26.10.2026)
+----------------------------
+- Vollbild Einblendung: Logo wieder etwas kleiner (Hoehe etwa 24 Prozent, ohne Platte 28 Prozent des Bildes).
+
+Version 2.32.5  (26.10.2026)
+----------------------------
+- Vollbild Einblendung: Das Logo wird deutlich groesser dargestellt und fuellt die Flaeche (Hoehe etwa 36 Prozent, ohne Platte 42 Prozent des Bildes).
+
+Version 2.32.4  (26.10.2026)
+----------------------------
+- Vollbild Einblendung: "Logo Hintergrund: Ohne" wird jetzt wirklich ohne Platte gezeigt (helle Logos bleiben sichtbar). Die helle Ersatzplatte von 2.32.3 ist wieder entfernt.
+
+Version 2.32.3  (26.10.2026)
+----------------------------
+- Vollbild Einblendung neu gestaltet: Hintergrund abgedunkelt und leicht unscharf (Kamerabild bleibt erkennbar), Logo auf heller Platte, grosse weisse Schrift mit Schatten, Akzentfarbe als Schein und Linien, Elemente blenden nacheinander ein.
+- Logo Hintergrund "Ohne" bekommt im Vollbild eine helle Platte, damit Logos ohne Hintergrund lesbar bleiben.
+
+Version 2.32.2  (26.10.2026)
+----------------------------
+- Logos werden in allen Einblendungen (Streifen, Eckbanner, Vollbild, fester Sponsor) nicht mehr abgeschnitten. Die Platte passt sich der Logoform an, breite und quadratische Logos werden komplett gezeigt.
+
+Version 2.32.1  (26.10.2026)
+----------------------------
+- Feste Sponsoren: Der Text steht jetzt ueber dem Logo statt davor.
+
+Version 2.32.0  (26.10.2026)
+----------------------------
+- Sponsoren: Der Einleitungstext ist jetzt eine Auswahl mit Beispielen (Unterstuetzt von, Partner, Hauptsponsor, Premiumpartner, Praesentiert von und mehr) und der Option "Eigener Text".
+- Eckbanner: Die Ecke ist waehlbar (oben rechts, oben links, unten rechts, unten links).
+
+Version 2.31.4  (26.10.2026)
+----------------------------
+- Vollbild Einblendung neu gestaltet: Titelzeile mit Linien, Logo auf einer Platte, die zur Logogroesse passt, darunter Name, Spruch und Akzentlinie. Alles blendet gemeinsam ein (vorher war die Logo Platte beim Einblenden halb durchsichtig).
+
+Version 2.31.3  (26.10.2026)
+----------------------------
+- Vollbild Einblendung: Hintergrund noch dunkler (84 Prozent), Kamerabild schimmert nur noch leicht durch.
+
+Version 2.31.2  (26.10.2026)
+----------------------------
+- Vollbild Einblendung: Hintergrund dunkler (68 Prozent), Kamerabild bleibt sichtbar.
+
+Version 2.31.1  (26.10.2026)
+----------------------------
+- Vollbild Einblendung: Hintergrund ist nur noch leicht abgedunkelt und sonst durchsichtig (einfache Farbe, laeuft auch in aelteren OBS Browsern).
+- Logos laden stabiler: Das Overlay holt jedes Logo vorab in den Speicher, dekodiert es und blendet erst ein, wenn es bereit ist. Fehlgeschlagene Ladeversuche werden automatisch wiederholt.
+- Hochgeladene Logos werden kleiner abgelegt (WebP, max. 700 px), dadurch laden sie schneller.
+
+Version 2.31.0  (26.10.2026)
+----------------------------
+- NEU: Sponsoren-Szenen. Mehrere Sponsoren in fester Reihenfolge hintereinander abspielen, mit Timeline (Zeitleiste), Sortieren per Ziehen oder Pfeilen, eigener Dauer und Pause je Schritt.
+- Szenen lassen sich von Hand abspielen oder der Automatik zuweisen (nach Spielzug, in der Halbzeit, in festen Abstaenden).
+- Vollbild Einblendung ist jetzt durchsichtig, das Kamerabild bleibt sichtbar.
+
+Version 2.30.1  (26.10.2026)
+----------------------------
+- Sponsoren: Der Text ueber dem Namen ist je Sponsor aenderbar (zum Beispiel "Unterstuetzt von", "Partner", "Hauptsponsor"). Gilt auch fuer feste Sponsoren im Streifen.
+- Sponsoren: Logos werden im Overlay vorab geladen und die Einblendung wartet, bis das Logo bereit ist. Kein Nachladen mehr im Stream.
+- Logos werden vom Browser dauerhaft zwischengespeichert.
+
+Version 2.30.0  (26.10.2026)
+----------------------------
+- NEU: Seite "Sponsoren" (/sponsoren). Sponsoren mit Logo, Spruch, Farbe und Dauer anlegen, dazu Vorschau wie im Stream.
+- Einblendungen: Streifen unten links, Eckbanner oder Vollbild. Feste Sponsoren laufen als Streifen "Unterstuetzt von" mit und wechseln sich ab.
+- OBS wird automatisch vorbereitet (Quelle "Highlight-Sponsor" in Spiel und Halbzeit).
+- Automatik: nach jedem Spielzug im American Football, in der Halbzeit beim Fussball, optional alle X Minuten. Der am seltensten gezeigte Sponsor kommt zuerst. Kein Einblenden waehrend eines Replays.
+- Statistik je Sponsor (wie oft und wie lange gezeigt) als Nachweis.
+- Menue aller Seiten um "Sponsoren" ergaenzt, Anleitung erweitert.
+
+Version 2.29.4  (26.10.2026)
+----------------------------
+- Setup: ffmpeg wird jetzt direkt geladen und in den Programmordner gelegt, ohne winget. Die aktuellste Version kommt von GitHub (GyanD), ersatzweise von gyan.dev, zuletzt ueber winget. Vorher blieb nach dem Entfernen des systemweiten ffmpeg unter Umstaenden gar nichts installiert, wenn winget nichts lieferte.
+- Automatisch: Klappt die aktuelle Version nicht, versucht das Setup ffmpeg 7.1.1.
+- Das Protokoll nennt jede Quelle und jeden Fehler einzeln.
+
+
+Version 2.29.3  (26.10.2026)
+----------------------------
+- Setup: Wird ffmpeg 7.1.1 gewaehlt (oder die automatische Pruefung faellt wegen der Grafikkarte auf 7.1.1 zurueck), deinstalliert das Setup zuerst das systemweite ffmpeg (winget, Gyan.FFmpeg, zum Beispiel 9.0.2). Danach gibt es nur noch die gewaehlte Version im Programmordner. Klappt das Entfernen nicht, steht im Protokoll, wie man es in Windows unter Apps selbst deinstalliert.
+
+
+Version 2.29.2  (26.10.2026)
+----------------------------
+- Einstellungen, System: Neuer Abschnitt "ffmpeg". Er zeigt, welche ffmpeg Version Highlight Desk wirklich benutzt und wo sie liegt. Highlight Desk nimmt immer zuerst die ffmpeg.exe aus dem Programmordner, erst danach ein ffmpeg aus Windows.
+- Setup: Am Ende der ffmpeg Installation steht im Protokoll, welche Version jetzt im Programmordner liegt.
+- Hinweis: Der Eintrag "FFmpeg (Gyan)" in der Windows App Liste ist ein getrenntes, systemweites ffmpeg (winget). Er aendert sich durch das Setup nicht und wird von Highlight Desk nur genutzt, wenn im Programmordner keine ffmpeg.exe liegt.
+
+
+Version 2.29.1  (26.10.2026)
+----------------------------
+- Setup: Die gewaehlte ffmpeg Version wird jetzt sicher installiert. Wer bei einem schon vorhandenen ffmpeg die Version 7.1.1 (oder eine andere) im Auswahlfeld waehlt, schaltet "ffmpeg installieren" damit automatisch ein. Vorher blieb die Auswahl ohne Wirkung, wenn der Schalter aus war.
+- Die Grafikkartenpruefung erkennt jetzt mehr Meldungen von aelteren Treibern. Ist sie nicht eindeutig, schreibt das Setup die Meldung ins Protokoll und zeigt einen Hinweis.
+- ffmpeg 7.1.1: Laufende ffmpeg Prozesse werden vor dem Austausch beendet, Fehler beim Ersetzen werden genau gemeldet. Ist 7.1.1 schon installiert, wird nichts neu geladen.
+- Download und Entpacken von 7.1.1 wurden geprueft (ffmpeg.exe und ffprobe.exe kommen in den Programmordner).
+
+
+Version 2.29.0  (25.10.2026)
+----------------------------
+- Setup: Bei den Optionen laesst sich die ffmpeg Version waehlen: Automatisch (empfohlen), Aktuellste Version oder feste Version 7.1.1 fuer aeltere Nvidia Grafikkarten.
+- Automatisch heisst: Das Setup installiert die aktuellste Version und prueft danach mit einem Testbild, ob die Nvidia Grafikkarte damit arbeitet. Meldet der Treiber, dass er zu alt ist, wird automatisch ffmpeg 7.1.1 installiert.
+- Bei einem Update prueft das Setup ein schon vorhandenes ffmpeg auf dieselbe Weise und schlaegt bei einem Problem automatisch 7.1.1 vor.
+- Es gibt wieder nur noch ein Setup (das Server-Setup mit fester Version 7.1.1 entfaellt).
+
+
+Version 2.28.2  (25.10.2026)
+----------------------------
+- Kommentator: Die Kamera laesst sich ausschalten (Knopf "Kamera aus" ueber dem Bild). Dann verschwindet das Bild und die Seite zeigt den normalen Aufbau: links der Kader, rechts Im Fokus, Letzte Ereignisse und Notizen. Oben rechts holt "Kamera an" das Live-Bild zurueck. Der Zustand wird gemerkt.
+- Die Notizbereiche sind jetzt von Anfang an aufgeklappt.
+
+
+Version 2.28.1  (25.10.2026)
+----------------------------
+- Kommentator: Neuer Aufbau. Links das Live-Bild gross, rechts alles andere als Aufklappbereiche (Kader, Im Fokus, Letzte Ereignisse, Notizen zu den Mannschaften, Spielnotizen). Welche Bereiche offen sind, wird gemerkt.
+
+
+Version 2.28.0  (25.10.2026)
+----------------------------
+- Kommentator: Live-Bild wie im Tagger. Oben rechts waehlt man eine Kamera (zum Beispiel die OBS Virtuelle Kamera oder Highlight-Desk Cam), die Wahl wird gemerkt und beim naechsten Oeffnen automatisch gestartet. Mit Groessenregler und Vollbild.
+- Die Kamera braucht eine sichere Verbindung (https mit installiertem Zertifikat, Seite /zertifikat, oder localhost am Laptop).
+
+
+Version 2.27.2  (25.10.2026)
+----------------------------
+- Kommentator: Spielstand wird jetzt aus den Ereignissen berechnet, die Ereignisliste ist nach Spielzeit sortiert, aeltere Staende vom Server werden ignoriert und die Listen werden nur neu gezeichnet, wenn sich wirklich etwas aendert. Das soll das Hin- und Herspringen von Punktestand und Ereignissen beseitigen.
+
+
+Version 2.27.1  (25.10.2026)
+----------------------------
+- Das Kommentator-Panel heisst jetzt "Kommentator" und hat die Adresse /kommentator (die alte Adresse /kommentar funktioniert weiter).
+
+
+Version 2.27.0  (25.10.2026)
+----------------------------
+- Neu: Kommentator-Panel (Menü, Kommentator, Adresse /kommentar) fuer das Tablet des Livestream-Kommentators. Zeigt Spielstand und Uhr, den Kader beider Mannschaften mit Nummer und Position (Suche und Positionsfilter) und auf jeder Spielerkarte die aktuellen Werte aus dem Spiel (Tore, Touchdowns, Sacks, Karten usw.).
+- Pro Spieler eine Notiz und der Stern "In den Fokus" (Fokus Spieler stehen oben rechts), dazu letzte Ereignisse, Notizen je Mannschaft und ein Feld fuer Spielnotizen. Die Notizen liegen auf dem Laptop, mehrere Tablets sehen dieselben.
+- Die Position kommt aus dem Kader (Schreibweise "12 Max Muster, QB", wird von den Vereinsprofilen so uebernommen).
+- Als Modul unter den Seiten abschaltbar.
+
+
+Version 2.26.0  (22.10.2026)
+----------------------------
+- American Football: Neben Run, Pass und Defensiv gibt es jetzt auch "Special Teams" zum Clippen (Spielzug clippen und unter den Ereignissen). Ablauf wie bei Offense und Defense: Special Teams antippen, Team waehlen, Spielzug beenden.
+
+
+Version 2.25.3  (21.10.2026)
+----------------------------
+- Highlight-Editor, Mehrere Clips herunterladen: Hinter jedem Clip steht jetzt die Dauer (Laenge des eingestellten Ausschnitts). Unten steht die Gesamtdauer der gewaehlten Clips, die Renderzeit ist etwa gleich lang.
+
+
+Version 2.25.2  (21.10.2026)
+----------------------------
+- Export: Beim Download der Clips kommt jetzt NUTZUNGSBEDINGUNGEN-SOCIAL-MEDIA.txt mit in die ZIP (Spiel und Datum automatisch, Feld Fuer Verein aenderbar, abschaltbar mit dem Haekchen). Auch bei nur einem Clip entsteht dann eine ZIP mit Clip und Nutzungsbedingungen.
+
+
+Version 2.25.1  (21.10.2026)
+----------------------------
+- Highlight-Editor: Der Knopf heisst jetzt Mehrere Clips herunterladen. Alle gewaehlten Clips (mit eigenem Ausschnitt, Texten und Zoom) landen am Ende gesammelt in einer ZIP, zusammen mit NUTZUNGSBEDINGUNGEN-SOCIAL-MEDIA.txt (abschaltbar). Name der ZIP: Highlight-Clips Heim gegen Gast Datum.zip.
+- Bei Abbruch bekommst du eine ZIP mit den bis dahin fertigen Clips.
+
+
+Version 2.25.0  (21.10.2026)
+----------------------------
+- Entfernt: Die Seite Spielstatistik (Menue, Einstellungen > Module, Seite selbst und Abschnitte in der Anleitung).
+
+
+Version 2.24.1  (21.10.2026)
+----------------------------
+- Highlight-Editor, Mehrere Clips einzeln herunterladen: Am Ende wird zusaetzlich NUTZUNGSBEDINGUNGEN-SOCIAL-MEDIA.txt heruntergeladen (Spiel und Datum automatisch, Feld Fuer Verein vorbelegt und aenderbar). Abschaltbar mit dem Haekchen im Fenster.
+- Der Text steht in viewer/_Nutzungsbedingungen-Social-Media-Vorlage.txt (Platzhalter {SPIEL}, {DATUM}, {FUER}) und ist von Hand aenderbar.
+
+
+Version 2.24.0  (21.10.2026)
+----------------------------
+- Highlight-Editor: Neuer Knopf Mehrere Clips einzeln herunterladen (unter den Clips). Du waehlst die Clips aus (Alle, Keine, Nur Sterne, Nur bearbeitete), jeder wird mit seinem eigenen Ausschnitt, Texten, Zoom und Position als eigenes Video erstellt und nacheinander heruntergeladen. Abbrechen ist moeglich.
+- Vorausgewaehlt sind die Clips mit Stern, sonst die bearbeiteten.
+
+
+Version 2.23.1  (21.10.2026)
+----------------------------
+- Viewer Paket: Die Haupt ZIP enthaelt jetzt auch NUTZUNGSHINWEIS.txt (Spiel, Datum und Trainerteam werden automatisch eingetragen). Im Tagger waehlst du, fuer welche Mannschaft er gilt (Heim, Gast oder ohne).
+- Der Text steht in viewer/_Nutzungshinweis-Vorlage.txt (Platzhalter {SPIEL}, {DATUM}, {FUER}) und ist von Hand aenderbar.
+
+
+Version 2.23.0  (21.10.2026)
+----------------------------
+- Viewer Paket: Der Download ist jetzt ein Komplettpaket. In der ZIP liegen das Viewer Programm (.exe), die Anleitung (PDF) und eine zweite ZIP mit dem Spiel (Name endet auf Viewer-Paket.zip).
+- Viewer Programm und Anleitung kommen aus dem neuen Ordner viewer im Programmordner. Alles darin wird eingepackt. Per Hand aenderbar oder im Tagger unter Einstellungen > System > Spiel fuer den Viewer (Datei hinzufuegen oder ersetzen, entfernen, Ordner oeffnen). Dateien mit _ ~ oder . am Anfang werden nicht eingepackt.
+- Der Ordner viewer wird beim Update nicht angefasst. Beim ersten Mal ist er leer: Viewer Programm und Anleitung einmal hinzufuegen.
+
+
+Version 2.22.2  (21.10.2026)
+----------------------------
+- Menue: Export steht nicht mehr im Menue, sondern im Tagger unter Einstellungen > System > Seiten.
+
+
+Version 2.22.1  (21.10.2026)
+----------------------------
+- Replay: Das Replay wird nicht mehr direkt wieder ausgeblendet. Kurze Ausreisser von OBS direkt nach dem Start (Status Ende, Position 0, Schleife) werden jetzt ignoriert und erst nach mehreren Messungen in Folge gewertet. Ein zu kurzer Ausschnitt wird auf die volle Laenge gesetzt. Startet der Clip nicht, wartet Highlight Desk bis 8 Sekunden und stoesst das Abspielen einmal neu an.
+- Im Konsolenfenster steht jetzt der Grund, warum ein Replay beendet wurde (Zeile Replay: zurueck ins Spiel, Grund ...).
+
+
+Version 2.22.0  (21.10.2026)
+----------------------------
+- Entfernt: Funktion Replay nur im Livestream und das OBS Plugin Source Record. Der Schalter in Einstellungen > Module, die Szene Aufnahme Steuerung und die Anleitung dazu sind weg, die Aufnahme laeuft wieder ganz normal ueber OBS.
+- Das Setup bietet das Plugin nicht mehr an. Bei einem Update entfernt es ein vorhandenes Source Record Plugin aus dem OBS Ordner (OBS muss dafuer geschlossen sein, sonst Hinweis im Protokoll).
+- Die Szene Aufnahme in OBS bleibt bestehen und kann in OBS von Hand geloescht werden.
+
+
+Version 2.21.7  (21.10.2026)
+----------------------------
+- Stream: Beide Logos unten (Firmenlogo und Highlight Desk) etwas groesser.
+
+
+Version 2.21.6  (21.10.2026)
+----------------------------
+- Stream: Instagram Post Story wieder im frueheren Aufbau (Wappen nebeneinander), die Logos stehen jetzt ganz unten am Rand statt oberhalb.
+
+
+Version 2.21.5  (21.10.2026)
+----------------------------
+- Stream: Instagram Post Story neu gestaltet. Die Mannschaften stehen untereinander (Wappen links, Name rechts), die Ueberschrift ist groesser und die Seite ist besser gefuellt. Feed und Quadrat bleiben wie bisher.
+
+
+Version 2.21.4  (21.10.2026)
+----------------------------
+- Stream: Firmenlogo unten links etwas kleiner.
+
+
+Version 2.21.3  (21.10.2026)
+----------------------------
+- Stream: Der Text Produziert durch ist weg. Unten links steht dein Firmenlogo (silasgrbwsk. Fotografie, bereits eingebaut, kein Upload noetig), unten rechts das Highlight Desk Logo. Gilt fuer Thumbnail und Instagram Post.
+- Eigenes Firmenlogo laden ist weiter moeglich, der Knopf Standard Firmenlogo stellt das eingebaute wieder her.
+
+
+Version 2.21.2  (21.10.2026)
+----------------------------
+- Stream: Produziert durch ohne Kasten, wie bei den Highlights. Links unten Produziert durch mit Firmenlogo (oder Name), rechts unten Produziert durch mit Highlight Desk Logo. Gilt fuer Thumbnail und Instagram Post.
+
+
+Version 2.21.1  (21.10.2026)
+----------------------------
+- Menue neu geordnet in Gruppen: Live (Tagger, Handy-Tagger), Clips (Replay-Editor, Highlight-Editor, Export), Stream und Social, Spiel und Team (Spielstatistik, Analyse, Mannschaften), System (Sicherung, Anleitung). Einstellungen, Benutzer, Abmelden und Programm beenden stehen unten in dezenter Schrift.
+- Gruppen ohne Eintraege (ueber Einstellungen > Module abgeschaltet) verschwinden automatisch.
+
+
+Version 2.21.0  (21.10.2026)
+----------------------------
+- Stream: Neuer Bereich 4. Instagram Post (Werbung). Ankuendigung mit LIVE Marke, Ueberschrift, Datum, Wappen, Namen, Vermerk, Aufruf (z. B. LINK IN BIO) und Produziert durch.
+- Formate: Feed 4:5 (1080 x 1350), Story 9:16 (1080 x 1920), Quadrat (1080 x 1080). Download als JPG oder PNG.
+- Der Post nutzt den gewaehlten Hintergrund und die Akzentfarbe der Stream Seite.
+
+
+Version 2.20.3  (21.10.2026)
+----------------------------
+- Stream: Titel und Beschreibung stehen jetzt links direkt unter den Text Einstellungen und dem Knopf Texte erzeugen.
+
+
+Version 2.20.2  (21.10.2026)
+----------------------------
+- Stream: Die Vorschau scrollt jetzt normal mit und ueberdeckt die Hintergrundkacheln nicht mehr.
+
+
+Version 2.20.1  (21.10.2026)
+----------------------------
+- Stream: Die Beschreibung enthaelt jetzt Webseite, Impressum und Datenschutzerklaerung (silasgrbwskfotografie.de). Die Links stehen als Felder in der Seite und lassen sich aendern oder leeren.
+
+
+Version 2.20.0  (21.10.2026)
+----------------------------
+- Stream: Seite neu aufgebaut. Layout und Hintergrund waehlst du jetzt ueber Vorschaukacheln (Reihenfolge: 1. Layout, 2. Hintergrund, 3. Details). 
+- Neue schlichte Hintergruende: Schwarz, Anthrazit, Nachtblau, Tannengruen, Heimfarbe, Gastfarbe, Heim und Gast, Lichtkegel. Anthrazit ist jetzt die Voreinstellung.
+- Das Layout "Teamfarben" ist als Hintergrund "Heim und Gast geteilt" enthalten. Die Einstellungen der Stream Seite werden einmal zurueckgesetzt.
+- Die Anleitung ist ergaenzt.
+
+Version 2.19.0  (21.10.2026)
+----------------------------
+- Stream: Vermerk "Ohne Live-Kommentar" (Auswahl Kommentar: ohne, mit Kommentator, nicht erwaehnen). Im Thumbnail erscheint ein Hinweis neben LIVE, in der Beschreibung die Zeile "Hinweis: Dieser Stream laeuft ohne Live-Kommentar." Dazu ein eigener Vermerk als Freitext. Im Thumbnail abschaltbar.
+- Thumbnail ueberarbeitet: Teamnamen unter den Wappen deutlich groesser, bei langen Namen automatisch in zwei Zeilen. Wappen etwas kleiner, mehr Platz fuer Hinweise und die Leiste Produziert durch.
+- Die Anleitung ist ergaenzt.
+
+Version 2.18.0  (21.10.2026)
+----------------------------
+- Stream Thumbnail: Hintergruende passend zur Sportart. Fussball (Rasen mit Maehstreifen, Flutlicht Abend, Taktiktafel), Handball (Hallenboden Holz, Hallenboden Blau, Hallen Spot dunkel) und American Football (Feld mit Yard Linien, Endzone in Heimfarbe, Stadion Nacht).
+- Neues Design "Plakat" (grosse Namen links, Wappen rechts). Das Design "Highlight Desk" funktioniert auch mit den Sport Hintergruenden.
+- Hintergrund "Sportart" ist jetzt die Voreinstellung. Standard, Teamfarben und eigenes Bild gibt es weiter.
+- Die Anleitung ist ergaenzt.
+
+Version 2.17.1  (21.10.2026)
+----------------------------
+- Stream Thumbnail: "Produziert durch" mit Firmenlogo (eigenes Logo hochladen, sonst steht der Name silasgrbwsk.fotografie) und dem Highlight Desk Logo. Einzeln ein und ausschaltbar.
+- Neues Design "Highlight Desk": dunkle Tafeln mit Wappen, gruener VS Kapsel und Streifen in Heim und Gast Farbe, wie die Oberflaeche.
+
+Version 2.17.0  (21.10.2026)
+----------------------------
+- Neue Seite "Stream" (Menü): Titel (drei Vorschlaege), Beschreibung mit Hashtags und Thumbnail 1280 x 720 fuer den Livestream. Spiel, Liga, Datum und Wappen kommen aus dem aktuellen Spiel.
+- Thumbnail: Designs Duell, Teamfarben und Scoreboard, LIVE Markierung, Datum, Akzentfarbe, eigenes Hintergrundbild mit Abdunkeln. Download als JPG oder PNG.
+- Texte in den Stilen locker, sachlich und kurz fuer YouTube, Facebook und Instagram.
+- Die Anleitung ist ergaenzt.
+
+Version 2.16.0  (21.10.2026)
+----------------------------
+- Neu: "Replay nur im Livestream zeigen" (Einstellungen, Module). Die Aufnahme des ganzen Spiels zeigt dann kein Replay, nur der Stream. Dafuer legt Highlight Desk die OBS Szene "Aufnahme" an und nimmt sie ueber das Plugin Source Record auf (Spielname im Dateinamen und Kapitelmarken bleiben).
+- Ton: Live Ton auf Spur 1 und 2, Replay Ton nur auf Spur 1. Der Stream nutzt Spur 1, die Aufnahme Spur 2.
+- Das Setup kann das Plugin Source Record laden und in OBS installieren (Haken "Plugin Source Record installieren", OBS vorher schliessen).
+- Standardmaessig aus. Die Anleitung ist ergaenzt.
+
+Version 2.15.1  (20.10.2026)
+----------------------------
+- Die Funktion "Hintergrund erstellen (9:16)" aus 2.15.0 wurde wieder entfernt (auch aus der Anleitung).
+
+Version 2.15.0  (20.10.2026)
+----------------------------
+- Highlight Editor: Neue Karte "Hintergrund erstellen (9:16)" unter der Clipliste. Designs Streifen, Verlauf und Waben, jeweils mit oder ohne Videoband, in den Farben von Heim, Gast oder einer eigenen Farbe. Download als JPG 1080 x 1920 (Heim, Gast oder beide).
+- Die Anleitung ist ergaenzt.
+
+Version 2.14.1  (20.10.2026)
+----------------------------
+- Fix: Highlight Desk oeffnete wieder unter localhost und das Tablet kam nicht mehr rein. Der Tablet und Handy Zugriff ist jetzt immer an (nur mit "nur_lokal": true in config.json abschaltbar, der alte Eintrag "lan": false wird ignoriert).
+- Die IP des PCs wird jetzt ueber mehrere Wege gefunden (Netzwerkkarten, ipconfig, auch WLAN Hotspot). Beim Start wartet das Programm bis zu 12 Sekunden auf das Netzwerk.
+- Im Startfenster / in daten\server.log steht jetzt, welche Adressen gefunden wurden und warum ggf. localhost genommen wird.
+
+Version 2.14.0  (20.10.2026)
+----------------------------
+- Viewer Paket: Neue Auswahl "Videoqualitaet im Paket": Ausgewogen (1080p, 30 Bilder pro Sekunde, Standard), Klein (720p) oder Original. Das Video wird dafuer im Hintergrund umgerechnet (H.264, AAC, kurze Keyframe Abstaende fuer fluessiges Springen und Spulen im Viewer), mit Fortschrittsbalken und automatischem Download.
+- Optional mit der Grafikkarte (NVIDIA oder AMD) berechnen, schneller, Datei etwas groesser.
+- Die Anleitung ist ergaenzt.
+
+Version 2.13.0  (20.10.2026)
+----------------------------
+- Neu: Einstellungen, System, "Spiel fuer den Viewer". Ein Klick erstellt ein fertiges Paket (ZIP) fuer den Highlight Desk Viewer mit dem Spielvideo und der Datei .hdspiel (Teams, Farben, Datum, Liga, Endstand, Halbzeiten und alle Markierungen). Alternativ nur die .hdspiel Datei.
+- Video und .hdspiel heissen wie das Spiel, so findet der Viewer das Video selbst.
+- Die Anleitung hat dazu einen neuen Abschnitt.
+
+Version 2.12.3  (20.10.2026)
+----------------------------
+- Kapitel: Nur der Bereich eines Tor Clips (von bis) heisst nach dem Tor. Davor und danach gilt der Standardname: Vor dem Spiel, 1. Halbzeit, Halbzeitpause, 2. Halbzeit, Nach dem Spiel (Football: Viertel). Der Spielstand Zusatz aus 2.12.2 entfaellt.
+- Die Datei mit Kapiteln heisst jetzt wie das Spiel ("Heim gegen Gast Datum mit Kapiteln.mp4"), der Titel in den Dateiinformationen auch.
+- Aufnahme ueber den Tagger starten: OBS benennt die Datei ab jetzt "Datum Uhrzeit Heim gegen Gast".
+- SRT Datei: Jeder Eintrag laeuft bis zum naechsten.
+
+Version 2.12.2  (20.10.2026)
+----------------------------
+- Kapitel und Zeitstempel: Nach einem Tor bekommen alle folgenden Eintraege den aktuellen Spielstand vorangestellt, zum Beispiel "[1:0] Chance (Max, Gast, 23.)". Gilt fuer Kapitel in der Aufnahme, die Textliste und die SRT Datei.
+
+Version 2.12.1  (20.10.2026)
+----------------------------
+- Neu: Knopf "Marker fuer Schnittprogramm (SRT)" im Tagger unter Protokoll. Er speichert alle Zeitstempel mit Beschriftung als SRT Datei, die sich zum Beispiel in Filmora als Untertitelspur importieren laesst. So liegen die Ereignisse beschriftet auf der Timeline.
+
+Version 2.12.0  (20.10.2026)
+----------------------------
+- Neu: Kapitelmarken. Im Tagger unter Protokoll: "Kapitel in Aufnahme" schreibt Anpfiff, Halbzeit, Abpfiff und alle Ereignisse (zum Beispiel "Tor 1:0, Max, Heim, 11.") als Kapitel in eine Kopie der OBS Aufnahme ("... mit Kapiteln"). Das Original bleibt, es wird nichts neu berechnet.
+- Neu: "Zeitstempel kopieren" gibt die Liste als Text, direkt fuer die YouTube Beschreibung.
+- Die Anleitung hat dazu einen neuen Abschnitt.
+
+Version 2.11.1  (20.10.2026)
+----------------------------
+- Anleitung: Jetzt mit Beispielbildern (Tagger, Einstellungen, Vorbereitung, Mannschaften, Replay-Editor, Highlight-Editor, Reel, Export, Statistik, Handy, Trainer, Sicherung, Benutzer). Klick auf ein Bild vergroessert es.
+- Neue Abschnitte: Tagger im Ueberblick, Protokoll bearbeiten und CSV, Einstellungen pro Reiter (Spiel, Anzeige, Replay, System), Zielordner, Tastenkuerzel, eigene Vorlagen und Hintergruende, Musik und Uebergaenge im Reel, Scoreboard Adresse mit Zusaetzen.
+- Die Bilder liegen im Ordner anleitung im Programmordner.
+
+Version 2.11.0  (20.10.2026)
+----------------------------
+- Neu: Seite "Anleitung" (Menue, Anleitung, Adresse /anleitung). Sie erklaert alle Funktionen Schritt fuer Schritt: Einrichtung, Spieltag, Tagger, Sportarten, Vorbereitung, Mannschaften, Scoreboard, Info-Szenen, Replay im Stream, Editoren, Reel, Export, Statistik, Handy, Trainer-Analyse, Sicherung, Einstellungen und Hilfe bei Problemen.
+- Mit Suche, Gruppen zum Filtern, aufklappbaren Abschnitten und Drucken.
+- Der Link steht in allen Menues und in den Einstellungen unter System.
+
+Version 2.10.5  (19.10.2026)
+----------------------------
+- Reel erstellen: Standbild auch im Querformat 16:9 behoben. Die Clip-Videos laufen jetzt im Hintergrund sichtbar mit, damit der Browser sie sicher dekodiert.
+- Ueberwachung: Steht ein Clip-Video still, wird es sofort neu gestartet und an die richtige Stelle gesetzt.
+
+Version 2.10.4  (19.10.2026)
+----------------------------
+- Reel erstellen: Das Reel war am Ende ein Standbild. Der Render laeuft jetzt robuster: Haengt oder stoppt ein Clip-Video, wird es automatisch neu gestartet und an die richtige Stelle gesetzt.
+- Ein Fehler in einem einzelnen Bild bricht das Zeichnen nicht mehr ab, das Reel laeuft bis zum Ende weiter.
+
+Version 2.10.3  (19.10.2026)
+----------------------------
+- Reel erstellen: Die Liste zeigt jetzt dieselben Clips wie der Highlight-Editor (nichts ist mehr versteckt).
+- Die Reihenfolge im Reel folgt dem Spiel (nach Videozeit), also Tor 1:0, 2:0, 3:0, 4:0, und nicht mehr nach Speicherzeit der Datei.
+- Im Namen der Clips steht jetzt der Spielstand (zum Beispiel "2' | Tor 4:0").
+- Neu: Haken "Nur Clips des laufenden Spiels" blendet bei Bedarf alte Clips aus. Standardmaessig ist er aus.
+- Mit Sternen markierte Clips sind weiter im Reel vorausgewaehlt. Ohne Sterne sind alle Clips ausgewaehlt, mit "Keine" und den Haken waehlst du selbst aus.
+
+Version 2.10.2  (19.10.2026)
+----------------------------
+Highlight-Editor und Export ueberarbeitet
+- Kein CMD Fenster mehr beim Export: ffmpeg laeuft jetzt unsichtbar im Hintergrund und wartet nicht mehr auf eine Eingabe. Das war auch der Grund fuer das Haengen beim Finalisieren.
+- Das Finalisieren bricht nach spaetestens 90 Sekunden ab und liefert dann das Video trotzdem aus (statt ewig zu warten).
+- Schneller Export (Export Seite mit ffmpeg): nutzt jetzt die Nvidia Grafikkarte (NVENC), falls vorhanden, sonst den Prozessor mit schnellerer Einstellung. Ein Clip dauert dadurch nur noch wenige Sekunden. Das Zuschneiden springt jetzt direkt an die Stelle statt den Clip von vorn durchzurechnen.
+- Kein Haengen mehr am Anfang des Clips: Das Video laeuft jetzt kurz an, bevor die Aufnahme beginnt. Das gilt fuer den Export im Highlight-Editor, auf der Export Seite im Browser Modus und fuer jeden Clip im Reel.
+- Reel zeigt die richtigen Clips: Es werden nur noch die Clips des laufenden Spiels angezeigt (oder die der letzten Stunden, falls das Spiel schon zurueckgesetzt ist). Mit Sternen markierte Clips sind immer dabei und sind dann vorausgewaehlt. Mit dem Haken "Auch Clips aus anderen Spielen zeigen" erscheinen alle alten Clips. Dadurch laedt die Liste auch viel schneller.
+- Reel: Wird das Fenster mehrfach schnell geoeffnet, kommen keine doppelten oder falschen Clips mehr in die Liste.
+- Hinweis: Der Export im Highlight-Editor und das Reel werden in Echtzeit gerendert (ein 20 Sekunden Clip braucht 20 Sekunden). Das ist so gewollt, weil Spielstand, Logos und Texte live ins Bild gezeichnet werden.
+
+Version 2.10.1  (19.10.2026)
+----------------------------
+- Adresse ohne Portnummer: Highlight Desk lauscht zusaetzlich auf Port 443 (https) und Port 80 (http, leitet auf https um). Aufruf jetzt einfach https://highlight-desk.silasgrbwskfotografie.de oder die IP ohne :8765. Der alte Port 8765 funktioniert weiter.
+- Ist Port 443 oder 80 von einem anderen Programm belegt, laeuft alles wie bisher mit Portnummer und die Konsole meldet es.
+- Das Setup gibt in der Windows Firewall zusaetzlich Port 80 und 443 frei.
+- In config.json kann man das mit "short_url": false abschalten.
+
+Version 2.10.0  (19.10.2026)
+----------------------------
+NEUE FUNKTION: Eigene Domain highlight-desk.silasgrbwskfotografie.de
+- Highlight Desk ist jetzt ueber https://highlight-desk.silasgrbwskfotografie.de:8765/ erreichbar, sobald die Domain im DNS auf den PC zeigt (A-Record auf die Heimnetz IP des PCs). Das geht im eigenen WLAN oder LAN, nicht von aussen.
+- Das lokale Zertifikat gilt jetzt auch fuer diese Domain. Die Zertifikats Stelle ist weiterhin streng begrenzt: nur localhost, diese eine Domain und Heimnetz Adressen.
+- Beim Start oeffnet sich das Fenster ueber die Domain. Zeigt sie nicht auf den PC oder ist sie nicht erreichbar, wird automatisch die IP genutzt. Die Konsole zeigt den Status an.
+- In config.json steht dafuer "domain". Aendern oder leer lassen zum Abschalten.
+- Einmalig: Nach dem Update wird das Zertifikat neu erstellt. Das Setup traegt es am PC ein, auf dem Handy die Seite /zertifikat erneut aufrufen und installieren.
+- Neu: hd-tls.exe nimmt die Domain als Angabe (domain=...).
+
+Version 2.9.1  (19.10.2026)
+---------------------------
+- Highlight Desk oeffnet sich beim Start wieder ueber die Netzwerk Adresse des PCs (wie fuers Handy) statt ueber localhost.
+- Die Erkennung der PC Adresse ist robuster: Sie nutzt jetzt mehrere Wege (Standardroute, Netzwerkkarten) und wartet beim Start bis zu 6 Sekunden, falls das Netzwerk noch nicht bereit ist. Nur ohne jede Netzwerkverbindung wird localhost genutzt.
+
+Version 2.9.0  (19.10.2026)
+---------------------------
+NEUE FUNKTION: Ordnerauswahl bei den Zielordnern
+- Einstellungen, Reiter System, Zielordner: Neben beiden Feldern gibt es jetzt den Knopf "Auswaehlen". Er oeffnet eine Ordnerauswahl mit Laufwerken, Schnellzugriff (Videos, Desktop, Dokumente, Downloads) und "Eine Ebene hoeher".
+- Mit "Ordner anlegen" kannst du direkt in der Auswahl einen neuen Ordner erstellen.
+- Der Haken "Unterordner Highlight Desk anlegen" haengt den Ordnernamen an den gewaehlten Pfad an. Beim Speichern legt Highlight Desk alle fehlenden Ordner im Pfad an.
+- Die Auswahl zeigt die Ordner des Computers, auf dem Highlight Desk laeuft, auch wenn du die Einstellungen am Handy oeffnest. Nur fuer Admins.
+
+Version 2.8.1  (19.10.2026)
+---------------------------
+- Setup: Auf der Seite "OBS einrichten" war der letzte Punkt "OBS Studio installieren" bei kleinen Fenstern verdeckt. Die Seite ist jetzt kompakter, und alle Setup Seiten lassen sich scrollen, wenn das Fenster zu klein ist.
+
+Version 2.8.0  (19.10.2026)
+---------------------------
+NEUE FUNKTION: Zielordner in den Einstellungen aendern
+- Einstellungen, Reiter System, Bereich "Zielordner": Hier stellst du ein, wohin die Replay Clips und die Spielaufnahmen geschrieben werden.
+- Gib den kompletten Pfad an, z. B. D:\Videos\Highlight Desk. {Videos} steht fuer den Ordner Videos des Benutzers. Fehlende Ordner werden angelegt.
+- Optional werden vorhandene Replay Clips in den neuen Ordner verschoben (die Replay Liste folgt automatisch).
+- Der Aufnahme Ordner wird sofort in OBS gesetzt, wenn OBS verbunden ist (ab OBS 30.2). Die Einstellung steht in config.json unter obs, replay_folder und record_folder.
+
+Version 2.7.2  (19.10.2026)
+---------------------------
+- Wenn bei einer Markierung kein Replay gespeichert werden kann (OBS nicht verbunden oder Replay-Puffer in OBS aus), erscheint jetzt immer eine Meldung mit dem Grund. Vorher blieb es still.
+
+Version 2.7.1  (19.10.2026)
+---------------------------
+- Der Replay wird wieder erst gespeichert, nachdem du Mannschaft, Spieler und Vorlage eingegeben hast (wie vor 2.7.0). Die Zeiten davor und danach beziehen sich weiter auf den Moment des Antippens.
+- Schutz gegen zu kurze Clips: Liegt der Moment wegen einer langen Eingabe fast ausserhalb des Replay Puffers, wird mindestens die eingestellte Laenge (davor plus danach) gezeigt statt nur wenige Sekunden.
+- Tipp: Bei langer Eingabe den Replay Puffer in OBS laenger einstellen (Einstellungen, Ausgabe, Replay-Puffer, z. B. 90 s).
+
+Version 2.7.0  (19.10.2026)
+---------------------------
+NEUE FUNKTION: Spieler nachtragen ohne den Clip zu verlieren
+- Der Replay Clip wird jetzt sofort nach dem Antippen angelegt (mit den Zeiten davor und danach). Die Frage nach Spieler und Vorlage darf beliebig lange dauern.
+- Vorher wurde der Clip erst nach der Eingabe gespeichert. Dauerte die Eingabe lange, war der Moment schon fast aus dem Replay Puffer und der Clip war nur noch wenige Sekunden lang.
+- Spieler und Vorlage werden nachgetragen: der Dateiname und die Replay Liste werden automatisch aktualisiert, auch wenn der Clip schon gespeichert ist. Wird nichts eingegeben, bleibt der Clip ohne Spielername.
+
+Version 2.6.9  (19.10.2026)
+---------------------------
+- Neue Standardwerte fuer den Replay (Sekunden davor / danach): Tore und Torchancen 15 / 10, Karten, Strafen, Entscheidungen 30 / 10, Standards 5 / 30. Leere Felder nutzen diese Werte.
+
+Version 2.6.8  (19.10.2026)
+---------------------------
+- Replay Einstellungen vereinfacht: Die doppelten Felder "Sekunden DAVOR/DANACH (Grundwert)" sind weg. Die Zeiten werden nur noch je Ereignisart (Tore, Karten, Standards) eingestellt. Leere Felder nutzen intern 25 s davor und 10 s danach.
+
+Version 2.6.7  (19.10.2026)
+---------------------------
+- Replay Zeiten in den Einstellungen überarbeitet: Die Spalten heißen jetzt "Sekunden davor" und "Sekunden danach". Leere Felder zeigen als Hinweis den Wert, der wirklich verwendet wird (Grundwert oder Standard der Gruppe).
+- Highlight Desk liest die Zeit des Replay-Puffers aus OBS. Ist davor plus danach länger als der Puffer (z. B. 50 s), erscheint eine rote Warnung, denn dann fehlt der Anfang des Clips.
+- Die Grundwerte heißen jetzt eindeutig "Sekunden DAVOR" und "Sekunden DANACH".
+
+Version 2.6.6  (19.10.2026)
+---------------------------
+- Tagger Vorschau: Bei Kamerafehlern zeigt die Meldung jetzt eine Diagnose in eckigen Klammern: Adresse, ob die Seite als sicher gilt, ob der Browser die Kamerafunktion hat und ob die Kamera erlaubt, blockiert oder noch nicht gefragt ist. Damit sieht man, warum Edge nicht nach dem Zugriff fragt.
+
+Version 2.6.5  (19.10.2026)
+---------------------------
+- Tagger Vorschau: Die OBS Virtual Camera wird jetzt auch gefunden, wenn der Browser (z. B. Edge) die Kameranamen erst nach der Freigabe zeigt. Vorher blieb die Auswahl auf "OBS Standbilder" stehen.
+- Klare Hinweise bei Fehlern: Kamera blockiert (Schloss in der Adressleiste), keine Kamera gefunden (Virtuelle Kamera in OBS starten, Windows Kamera Datenschutz), Kamera belegt.
+- Wenn Edge die Kamera nicht zeigt: Virtuelle Kamera in OBS starten, im Tagger auf "Kameras aktualisieren" klicken und die Frage nach dem Kamerazugriff mit Zulassen beantworten.
+
+Version 2.6.4  (19.10.2026)
+---------------------------
+- Kamera Anleitung Bild: Logo und Name "Highlight Desk" sitzen jetzt oben rechts, damit das Scoreboard oben links nichts mehr verdeckt.
+
+Version 2.6.3  (19.10.2026)
+---------------------------
+- Setup: Die OBS Installation hat einen zweiten Weg. Klappt winget nicht, wird OBS direkt von github.com/obsproject geladen und still installiert. Der Setup Log zeigt jetzt genau, was winget und der Download gemeldet haben.
+- Ist OBS schon auf dem PC (auch portabel oder laufend), wird nichts installiert, das steht jetzt im Log.
+
+Version 2.6.2  (19.10.2026)
+---------------------------
+- Beenden Fenster überarbeitet: Es steht jetzt dort, dass man Highlight Desk über das Desktop Symbol (oder das Startmenü) neu startet, statt über die Highlight Desk.bat.
+
+Version 2.6.1  (19.10.2026)
+---------------------------
+- Das Kamera Anleitung Bild ist jetzt immer die letzte Quelle (ganz unten in der Quellenliste). Ist es schon vorhanden, wird es beim Verbinden mit OBS wieder nach ganz unten geschoben.
+- Neues Anleitungsbild mit Hinweis, dass es die letzte Quelle ist.
+
+Version 2.6.0  (19.10.2026)
+---------------------------
+NEUE FUNKTION: Kamera Anleitung als Hintergrundbild in OBS
+- In den Szenen Spiel, Vor dem Spiel, Halbzeit und Nach dem Spiel legt Highlight Desk ganz unten ein Bild im Highlight Desk Design an: "Kamera hinzufuegen" mit 4 Schritten (Quelle, Videoaufnahmegeraet, Kamera waehlen, Groesse anpassen).
+- Das Bild verschwindet hinter der Kamera, sobald du sie hinzufuegst. In Szenen, in denen schon eine Kamera oder Aufnahmequelle ist, wird es nicht eingefuegt.
+- Abschaltbar in den Einstellungen, Reiter System, Module: "Kamera Anleitung als Hintergrundbild in OBS" (config.json: obs, camera_guide).
+- Die Bilddatei ist anleitung-kamera.png im Programmordner.
+
+Version 2.5.0  (19.10.2026)
+---------------------------
+NEUE FUNKTION: OBS Seite im Setup
+- Neue Seite "OBS einrichten" im Setup: WebSocket Passwort (Standard highlight-desk, bei einem Update das bisherige), Port (4455), Replaypuffer an oder aus und maximale Replayzeit in Sekunden (Standard 50).
+- Die Werte werden in config.json und in OBS eingetragen. Mit dem Schalter "OBS automatisch einrichten" laesst sich das ganz abschalten.
+- Die Option "OBS Studio installieren" ist auf dieser Seite (standardmaessig aus).
+- Danach kommt die Seite Optionen (ffmpeg, Handy im WLAN).
+
+Version 2.4.3  (19.10.2026)
+---------------------------
+- Fix Deinstallation: Das Fenster blieb bei "Bitte warten" stehen. Der Deinstaller startet jetzt aus einer Kopie im Temp Ordner, damit nichts im Programmordner gesperrt ist.
+- Alle Windows Befehle im Setup und Deinstaller haben ein Zeitlimit und koennen das Fenster nicht mehr blockieren. Unerwartete Fehler werden angezeigt.
+- Falls es wieder haengt: die Datei %TEMP%\HighlightDeskSetup.log schicken.
+
+Version 2.4.2  (19.10.2026)
+---------------------------
+- Fix: Das Setup hat OBS Studio automatisch installiert, auch wenn schon eine andere OBS Version (zum Beispiel portable) benutzt wurde. Highlight Desk startete dann eine leere OBS Installation ohne deine Szenen, Layouts und virtuelle Kamera.
+- Jetzt gibt es im Setup die Option "OBS Studio installieren" (standardmaessig aus). Auch mit Haken wird nichts installiert, wenn OBS schon gefunden wird.
+- Highlight Desk startet beim Programmstart immer die OBS Version, die zuletzt lief (Pfad wird in config.json unter obs, obs_path gemerkt). Dafuer OBS einmal selbst starten.
+- Wer schon die leere OBS Installation hat: OBS einmal ueber die eigene gewohnte Version starten, dann merkt sich Highlight Desk diese.
+
+Version 2.4.1  (19.10.2026)
+---------------------------
+- In der Windows App Liste (Einstellungen, Apps) steht als Herausgeber jetzt "silasgrbwsk.fotografie".
+
+Version 2.4.0  (19.10.2026)
+---------------------------
+NEUE FUNKTION: OBS startet automatisch mit
+- Beim Start von Highlight Desk wird OBS Studio automatisch gestartet, falls es nicht schon laeuft.
+- Abschaltbar in den Einstellungen, Reiter System, Module: "OBS beim Start automatisch mitstarten" (config.json: obs, obs_autostart).
+- Highlight Desk verbindet sich danach selbst mit OBS und richtet Szenen und Quellen ein.
+
+Version 2.3.1  (19.10.2026)
+---------------------------
+- Das Setup installiert OBS Studio automatisch (ueber winget), falls es noch fehlt.
+- Das Setup aktiviert in OBS den Replaypuffer mit 50 Sekunden (Ausgabemodus Erweitert). Neuer Schritt "OBS einrichten (WebSocket, Replaypuffer)".
+- Ist OBS beim Setup offen, OBS bitte schliessen und neu starten, sonst ueberschreibt OBS die Einstellungen beim Beenden.
+
+Version 2.3.0  (19.10.2026)
+---------------------------
+NEUE FUNKTION: OBS WebSocket Passwort in den Einstellungen
+- Einstellungen, Reiter System (nur Admin): Bereich "OBS Verbindung (WebSocket)" zum Anzeigen und Aendern von Passwort und Port.
+- Mit Anleitung, wie man das Passwort nachtraeglich aendert (Highlight Desk und OBS Werkzeuge, WebSocket Servereinstellungen).
+- Ist OBS beim Speichern geschlossen, wird das Passwort gleich in OBS eingetragen.
+- Das Standard Passwort fuer neue Installationen ist jetzt highlight-desk. Bestehende Installationen behalten ihr bisheriges Passwort aus config.json.
+
+Version 2.2.4  (19.10.2026)
+---------------------------
+- Das Setup schaltet jetzt den OBS WebSocket Server selbst ein (Port und Passwort aus config.json, Standard 4455 und Emden123). Neuer Schritt "OBS WebSocket einrichten".
+- Falls OBS beim Setup offen ist, OBS einmal schliessen und neu starten.
+- Das Setup weist darauf hin, wenn OBS Studio nicht gefunden wird.
+
+Version 2.2.3  (18.10.2026)
+---------------------------
+- Die Logo Suche im Internet wurde wieder entfernt. Beim Anlegen einer Mannschaft kann ein Logo als Datei gewaehlt werden oder keins. Im Profil bleibt "Logo waehlen".
+
+Version 2.2.2  (18.10.2026)
+---------------------------
+- Beim Anlegen einer Mannschaft wird jetzt nach dem Logo gefragt: automatisch im Internet suchen, Datei vom Geraet waehlen oder kein Logo.
+
+Version 2.2.1  (18.10.2026)
+---------------------------
+- Der Fussball.de Import fuer Mannschaftsprofile wurde wieder entfernt. "+ Neue Mannschaft" fragt Sportart, Name, Kuerzel, Liga und Farbe. Das Logo wird weiterhin im Internet gesucht.
+- Der Fussball.de Import fuer Spiele in der Vorbereitung bleibt unveraendert.
+
+Version 2.2.0  (18.10.2026)
+---------------------------
+NEUE FUNKTION: Handy Zertifikat Seite
+- Neue Seite /zertifikat mit Schritt fuer Schritt Anleitung fuer Android und iPhone, damit das Handy kein "Nicht sicher" mehr meldet.
+- Die Seite und der Download des Zertifikats funktionieren auch ohne Warnung (ueber http://IP-DES-PCS:8765/zertifikat).
+- Auf der Anmeldeseite gibt es dazu einen Link.
+
+Version 2.1.1  (18.10.2026)
+---------------------------
+- Die Spalte Position im Kader gibt es nur noch bei American Football.
+- Fussball.de Import: Passt der gelesene Name nicht zur Adresse der Mannschaft (z. B. "Werder Bremen" statt "Kickers Emden"), wird der Name aus der Adresse genommen.
+- Fussball.de Import: Verschluesselte Spielernamen (Kaestchen Zeichen) werden erkannt. Statt Zeichensalat kommt ein Hinweis und der Kader bleibt leer, damit man ihn von Hand einfuegen kann.
+
+Version 2.1.0  (18.10.2026)
+---------------------------
+NEUE FUNKTION: Logo Suche im Internet
+- Neue Mannschaften ohne Logo bekommen automatisch ein Logo, das im Internet zum Mannschaftsnamen gefunden wird (Fussball.de Suche, Bildersuche, Wikimedia).
+- Im Mannschaftsprofil gibt es den Knopf "Im Internet suchen". Er zeigt mehrere Treffer, du klickst das passende Logo an.
+- Ist das Programm am PC ohne Internet, passiert nichts und du kannst ein Logo als Datei waehlen.
+- Hinweis: Die automatische Auswahl ist der erste Treffer und kann falsch sein. Dann ueber "Im Internet suchen" ein anderes waehlen.
+
+Version 2.0.4  (18.10.2026)
+---------------------------
+- Fussball.de Import liest von den Kennzahlen nur noch den Wettbewerb (wird als Liga uebernommen). Spielklasse, Tabellenplatz, Punkte und Torverhaeltnis wurden wieder entfernt.
+
+Version 2.0.3  (18.10.2026)
+---------------------------
+- Fussball.de Import liest jetzt die Kennzahlen der Mannschaftsseite: Wettbewerb (wird als Liga uebernommen), Spielklasse, Tabellenplatz, Punkte und Torverhaeltnis.
+- Diese Felder stehen im Mannschaftsprofil und lassen sich dort von Hand aendern.
+
+Version 2.0.2  (18.10.2026)
+---------------------------
+- Die Seite "Vereine" heisst jetzt "Mannschaften" (Mannschaftsprofile). Jede Mannschaft ist ein eigenes Profil mit Name, Kuerzel, Farbe, Logo, Liga, Sportart und Kader.
+- Heim und Gast werden mit einer einzigen Auswahl uebernommen.
+- Fussball.de Import: Bei einem Mannschaftslink wird genau diese Mannschaft angelegt, mit vollem Namen (z. B. "FT Gross-Midlum II").
+  Bei einer Vereinsseite kann man auswaehlen, welche Mannschaften angelegt werden (jede als eigenes Profil).
+- Bestehende Daten bleiben erhalten.
+
+Version 2.0.1  (18.10.2026)
+---------------------------
+- Vereins Import: Bei einem Link zu einer Mannschaft werden nur noch diese Mannschaft und ihr Verein angelegt, nicht mehr alle Gegner aus dem Spielplan.
+  "FT Groß-Midlum II" wird zu Verein "FT Groß-Midlum" mit Mannschaft "Herren II".
+- Der Assistent fuer neue Vereine wird jetzt als Fenster in der Mitte angezeigt (vorher ungestylt am Seitenende).
+
+Version 2.0.0  (18.10.2026)
+---------------------------
+NEUE FUNKTION: Assistent fuer neue Vereine
+- "+ Neuer Verein" fragt zuerst die Sportart (Fussball, Handball, Football).
+- Fussball: Verein von Fussball.de importieren (Link zur Vereins- oder Mannschaftsseite
+  oder eingefuegter Quelltext). Gelesen werden Name, Logo, Mannschaften, Liga und Kader.
+  Die Vereinsfarbe wird aus dem Logo bestimmt.
+- Andere Sportarten und "Von Hand anlegen": Name, Kuerzel, Mannschaft, Liga, Farbe.
+- Mannschaften haben jetzt ein Feld "Liga".
+- Hinweis: Fussball.de hat keine offizielle Schnittstelle, der Import ist ein Best Effort.
+  Bei falsch gelesenen Daten die Datei daten\fussballde-letzte-seite.html schicken.
+
+Version 1.0.5  (18.10.2026)
+---------------------------
+- Die Anmeldeseite zeigt jetzt die Versionsnummer unter "Highlight Desk".
+
+Version 1.0.4  (18.10.2026)
+---------------------------
+- Neu: Update_Log.txt (diese Datei) liegt jetzt bei jeder Version dabei.
+
+Version 1.0.3  (18.10.2026)
+---------------------------
+- Fussball.de Import verbessert: Gast Name ohne den Zusatz "Ergebnis: ...", Liga aus dem Seitentitel, Anstoss auch ohne "Uhr", "Umgebung:" wird nicht mehr als Ort genommen.
+- Die zuletzt gelesene Fussball.de Seite wird zur Kontrolle in daten\fussballde-letzte-seite.html gespeichert.
+
+Version 1.0.2  (18.10.2026)
+---------------------------
+- Highlight Desk beendet sich nach etwa 12 Sekunden von selbst, wenn alle Browserfenster am PC geschlossen sind (mit Sicherung wie bei "Programm beenden").
+- Laeuft eine OBS Aufnahme oder ein Stream, bleibt es an. Handy Fenster und das OBS Scoreboard zaehlen nicht als Fenster.
+- Ausschalten mit "auto_quit": false in config.json.
+
+Version 1.0.1  (18.10.2026)
+---------------------------
+- Sichere Verbindung (HTTPS) mit eigenem Zertifikat, kein "Nicht sicher" mehr im Browser.
+- Das Setup traegt die "Highlight Desk Lokale CA" in Windows ein (nur fuer Heimnetz und localhost gueltig). Deinstallation entfernt sie wieder.
+- Zertifikat wird bei geaenderter IP automatisch erneuert. OBS nutzt weiter http://localhost (nur vom eigenen PC). Fremde Geraete werden auf https umgeleitet.
+- Kamera im Tagger geht jetzt auch ueber die IP Adresse.
+- Handy: Zertifikat unter /ca.crt zum Installieren.
+- Ausschalten mit "https": false in config.json.
+
+Version 1.0.0  (18.10.2026)  Grundversion
+-----------------------------------------
+- Setup als Exe (Highlight-Desk-Setup-VERSION.exe) mit eigenem Fenster und Design, Logo, Admin Abfrage.
+- Installation nach C:\Program Files\Highlight Desk, Abfrage der Ordner fuer Software, Clips und Spielaufnahme.
+- Das Setup erkennt eine vorhandene Installation und macht ein Update (Daten und Einstellungen bleiben). Deinstallation ueber Apps und Features.
+- Clips und Replays werden in Videos\Highlight Desk gespeichert, die komplette OBS Aufnahme in Videos\Highlight Desk Aufnahmen.
+- Neu: Spieldaten von Fussball.de laden (Link einfuegen, Mannschaften, Datum, Anstoss, Liga, Ort werden eingetragen). Vereine aus der Vereinsverwaltung werden erkannt.
+- Highlight Desk oeffnet im Standard Browser, Adresse ist die IP des Geraets statt localhost.
+- Versionsnummern zaehlen normal hoch, Setup Datei traegt die Version im Namen.
+
+
+VORHER  (Stand "16.10.-X")
+--------------------------
+- Handy Tagger (Seite /handy) mit Rueckgaengig, Warteschlange und Wiederholen.
+- Ausfallschutz: automatische Sicherungen, Wiederherstellen, Warnleiste (Speicherplatz, OBS Aufnahme, Absturz).
+- Vereinsprofile mit Kader, Logos und Kuerzeln ohne Limit, nach Sportart sortiert.
+- Team Abfrage nach jeder Aktion im Tagger.
+- Positionen beim Football.
+- Vorbereitung als Seite und als Reiter in den Einstellungen, einmal nach der ersten Anmeldung pro Programmstart (aktuelles Spiel behalten oder neu einrichten).
+- Einstellungen in Reitern, ohne Tagger Tasten.
+- Programm ordnungsgemaess beenden mit Sicherung.
+- Optimierungen der Geschwindigkeit.

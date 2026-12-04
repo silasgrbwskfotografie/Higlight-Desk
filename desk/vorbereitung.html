@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e0c">
+<title>Vorbereitung | Highlight Desk</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0e0c;--surface:#131a16;--surface2:#1a231e;--line:#26322b;--line2:#33423a;--text:#eef4f0;--muted:#8c9d94;--goal:#19b45a;--red:#e5384a;--warn:#f2b705;--font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.4}
+body{padding:8px 14px 24px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line2);background:var(--surface2);border-radius:10px;padding:8px 12px;font-weight:700}
+button:hover{border-color:var(--muted)}
+button.go{background:var(--goal);border-color:var(--goal);color:#04140a}
+button.bad{border-color:var(--red);color:#ffb3bb}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:7px 9px;min-width:0}
+.live{display:none}
+#authbar:not([hidden]){display:flex;align-items:center}
+#authbar a{text-decoration:none}
+h1{font-size:1.15rem;margin:4px 0 10px}
+h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 0 6px}
+.card{background:var(--surface);border:1px solid var(--line2);border-radius:14px;padding:12px}
+.msg{color:var(--muted);font-size:.85rem}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;border:1px solid var(--line2);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9000}
+.toast.on{opacity:1}
+#authbar{position:relative;z-index:60}
+#authbar .navw{position:relative}
+#navbtn{font:inherit;font-weight:700;color:var(--text,#eef4f0);background:var(--surface2,#1a231e);border:1px solid var(--line2,#33423a);border-radius:10px;padding:6px 12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+#navbtn:hover{border-color:var(--muted,#8c9d94)}
+#navmenu{position:absolute;right:0;top:calc(100% + 6px);min-width:210px;background:var(--surface,#131a16);border:1px solid var(--line2,#33423a);border-radius:12px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.55);display:flex;flex-direction:column}
+#navmenu[hidden]{display:none}
+#navmenu a{display:block;padding:10px 12px;border-radius:8px;color:var(--text,#eef4f0)!important;text-decoration:none!important;font-size:.92rem;font-weight:600;white-space:nowrap}
+#navmenu a:hover{background:var(--surface2,#1a231e)}
+#navmenu a.cur{background:var(--surface2,#1a231e);color:var(--goal,#19b45a)!important;font-weight:800}
+#navmenu a[hidden]{display:none}
+#navmenu hr{border:0;border-top:1px solid var(--line2,#33423a);margin:4px 2px}
+#navmenu .mg{display:block;padding:8px 12px 3px;font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted,#8c9d94)}
+#navmenu .mgrp+.mgrp{border-top:1px solid var(--line2,#33423a);margin-top:4px;padding-top:2px}
+#navmenu .mgrp a{padding:8px 12px 8px 18px}
+#navmenu .acc a{padding:8px 12px;font-size:.86rem;font-weight:600;color:var(--muted,#8c9d94)!important}
+#navmenu .acc a:hover{color:var(--text,#eef4f0)!important}
+#navmenu{min-width:230px}
+
+.wrap{max-width:860px;margin:0 auto}
+.step{margin-bottom:12px}
+.step h2{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.step h2 i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--goal);color:#04140a;font-size:.75rem;letter-spacing:0}
+.sports{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sports button{padding:16px 8px;font-size:1rem;border-radius:12px}
+.sports button.sel{background:var(--goal);border-color:var(--goal);color:#04140a}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.side b{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.side select,.side input{width:100%;margin-bottom:6px}.side input[type=color]{height:38px;padding:2px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--muted);font-weight:700}
+.fld input,.fld select{width:100%}
+.chk{display:flex;align-items:center;gap:8px;padding:6px 0;font-weight:600}
+.chk input{width:18px;height:18px}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+.prev{background:var(--bg);border:1px dashed var(--line2);border-radius:10px;padding:10px 12px;font-weight:700;margin-top:8px}
+.ck{display:flex;flex-direction:column;gap:6px}
+.ck div{display:flex;align-items:center;gap:8px}
+.ck i{font-style:normal;width:20px;text-align:center;font-weight:900}
+.ck .ok i{color:#7be0a3}.ck .no i{color:var(--warn)}
+.go2{width:100%;padding:16px;font-size:1.1rem;border-radius:14px}
+.swap{padding:4px 10px;font-size:.8rem}
+html.embed #authbar,html.embed #ph1,html.embed #pintro{display:none !important}html.embed body{padding:0}html.embed,html.embed body{background:transparent}
+@media(max-width:700px){.two,.fr{grid-template-columns:1fr}.sports{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="authbar" hidden style="justify-content:flex-end;gap:8px;padding:2px 2px 8px;font-size:.8rem;color:var(--muted)"><span style="display:flex;align-items:center;gap:8px;margin-right:auto;font-weight:800;color:var(--text);letter-spacing:-.01em"><svg  width="22" height="22" viewBox="0 0 512 512" aria-hidden="true"><g>
+<rect width="512" height="512" rx="112" fill="#0d1310" stroke="#33423a" stroke-width="6"/>
+<rect x="118" y="112" width="86" height="288" rx="22" fill="#c8202f"/>
+<rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/>
+<rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/>
+<path d="M228 238 L228 274 L270 256 Z" fill="#fff"/>
+</g></svg>Highlight Desk</span><span class="live" id="live"><i></i>AUF SENDUNG</span><span id="authname"></span><div class="navw"><button type="button" id="navbtn" aria-haspopup="true" aria-expanded="false">Menü <span aria-hidden="true">&#9662;</span></button><div id="navmenu" hidden><div class="mgrp"><span class="mg">Live</span><a href="/">Tagger</a><a href="/handy">Handy-Tagger</a><a href="/kommentator">Kommentator</a><a href="/sponsoren">Sponsoren</a></div><div class="mgrp"><span class="mg">Clips</span><a href="/replays">Replay-Editor</a><a href="/highlights">Highlight-Editor</a></div><div class="mgrp"><span class="mg">Stream und Social</span><a href="/stream">Stream</a></div><div class="mgrp"><span class="mg">Spiel und Team</span><a href="/trainer">Analyse</a><a href="/vereine">Mannschaften</a></div><div class="mgrp"><span class="mg">System</span><a href="/technik">Technik</a><a href="/sicherung">Sicherung</a><a href="/anleitung">Anleitung</a></div><div class="mgrp acc"><a href="/settings" id="authset">Einstellungen</a><a id="authusers" href="/users" hidden>Benutzer</a><a href="#" id="authout">Abmelden</a><a href="#" id="authquit" data-quit>Programm beenden</a></div></div></div></div>
+
+<div class="wrap">
+<h1 id="ph1">Vorbereitung</h1>
+<div class="card" id="startbox" hidden style="border-color:var(--goal);margin-bottom:12px">
+  <div style="font-size:1.15rem;font-weight:800;margin-bottom:4px">Willkommen zurück</div>
+  <p class="msg" style="margin:0 0 10px">Aktuell eingerichtet:</p>
+  <div class="prev" id="curMatch" style="margin:0 0 12px"></div>
+  <div class="two" style="gap:10px"><button class="go go2" id="keepBtn">Aktuelles Spiel beibehalten</button><button class="go2" id="newBtn" style="border:1px solid var(--line2);background:var(--surface2);border-radius:14px;font-weight:800">Neues Spiel einrichten</button></div>
+</div>
+<div id="formwrap">
+<p class="msg" id="pintro">Beantworte die Fragen vor dem Spiel. Mit einem Klick am Ende ist alles eingestellt: Sportart, Mannschaften mit Kader und Logo, Spielinfo, Spielzeit und Ablauf.</p>
+
+<div class="card step"><h2><i>1</i>Sportart</h2><div class="sports" id="sports"></div></div>
+
+<div class="card step" id="fdcard" hidden style="border-color:var(--line2)"><h2>Von Fussball.de laden</h2>
+<p class="hint" style="margin:0 0 8px">Link zum Spiel von fussball.de einfügen. Mannschaften, Datum, Anstoß, Liga und Ort werden eingetragen. Du kannst alles danach ändern.</p>
+<div style="display:flex;gap:8px"><input id="fdurl" placeholder="https://www.fussball.de/spiel/..." style="flex:1;min-width:0"><button class="go" id="fdgo" type="button">Laden</button></div>
+<details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Klappt der Link nicht? Quelltext der Seite einfügen</summary>
+<p class="hint">Spielseite auf fussball.de öffnen, Strg+U drücken, alles markieren (Strg+A), kopieren (Strg+C) und hier einfügen.</p>
+<textarea id="fdhtml" rows="3" style="width:100%" placeholder="Quelltext hier einfügen"></textarea><button type="button" id="fdgo2" style="margin-top:6px">Aus Quelltext laden</button></details>
+<p class="msg" id="fdmsg" style="margin:8px 0 0"></p></div>
+
+<div class="card step" id="hubcard" hidden style="border-color:var(--goal)"><h2>Von der Webseite laden</h2>
+<p class="hint" style="margin:0 0 8px">Spiele der Emden Tigers aus dem Hub. Gegner, Datum, Anstoß, Liga und Ort werden eingetragen, das Spiel wird mit dem Livescore der Webseite verknüpft. Du kannst alles danach ändern.</p>
+<div style="display:flex;gap:8px"><select id="hubsel" style="flex:1;min-width:0"></select><button class="go" id="hubgo" type="button">Übernehmen</button></div>
+<p class="msg" id="hubmsg" style="margin:8px 0 0"></p></div>
+
+<div class="card step"><h2><i>2</i>Wer spielt gegen wen? <button class="swap" id="swap" type="button">Heim und Gast tauschen</button></h2>
+<div class="two">
+  <div class="side" id="sideh"><b style="color:#ff8e98">Heim</b><select id="hc"></select><select id="ht"></select><div id="hfree" hidden><input id="hn" placeholder="Name der Mannschaft"><input id="hs" placeholder="Kurzname fürs Scoreboard"><input type="color" id="hcol" value="#c8202f"></div></div>
+  <div class="side" id="sidea"><b style="color:#7fb8ee">Gast</b><select id="ac"></select><select id="at"></select><div id="afree" hidden><input id="an" placeholder="Name der Mannschaft"><input id="as" placeholder="Kurzname fürs Scoreboard"><input type="color" id="acol" value="#1470b8"></div></div>
+</div>
+<p class="hint">Mannschaften, Logos und Kader pflegst du auf der Seite <a href="/vereine" style="color:var(--goal);font-weight:700">Mannschaften</a>. Ist ein Gegner dort nicht angelegt, wähle „Freie Eingabe“.</p></div>
+
+<div class="card step"><h2><i>3</i>Spielinfo</h2>
+<div class="fr">
+  <label class="fld">Wettbewerb oder Liga<input id="liga" placeholder="z. B. 3. Kreisklasse, Pokal, Freundschaftsspiel"></label>
+  <label class="fld">Ort oder Platz<input id="ort" placeholder="z. B. Sportplatz Groß Midlum"></label>
+  <label class="fld">Datum<input type="date" id="dat"></label>
+  <label class="fld">Anstoß<input type="time" id="zeit"></label>
+  <label class="fld">Spiel-ID (optional)<input id="sid" placeholder="z. B. 011026081"></label>
+  <label class="fld">Altersklasse oder Team (optional)<input id="alt" placeholder="z. B. Herren, A-Jugend"></label>
+</div>
+<div class="prev" id="prev"></div></div>
+
+<div class="card step"><h2><i>4</i>Spielzeit</h2>
+<label class="fld" style="max-width:260px"><span id="lenLbl">Minuten pro Halbzeit</span><input type="number" id="len" min="1" max="120" step="1"></label></div>
+
+<div class="card step"><h2><i>5</i>Ablauf</h2>
+<label class="chk"><input type="checkbox" id="askP"> Nach jeder Markierung den Spieler abfragen</label>
+<label class="chk"><input type="checkbox" id="rpl"> Replays automatisch speichern</label>
+<label class="chk"><input type="checkbox" id="goal"> Bei einem Tor eine Einblendung im Scoreboard zeigen</label>
+<label class="chk"><input type="checkbox" id="reset" checked> Neues Spiel beginnen (Uhr und alte Markierungen zurücksetzen)</label>
+<p class="hint" id="resetHint">Der bisherige Stand wird vorher automatisch gesichert und lässt sich auf der Seite Sicherung wiederherstellen.</p></div>
+
+<div class="card step"><h2><i>6</i>Checkliste</h2><div class="ck" id="ck"></div></div>
+
+<button class="go go2" id="run">Spiel einrichten</button>
+<p class="msg" id="done" style="margin-top:10px"></p>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var QS = new URLSearchParams(location.search), EMBED = QS.get('embed') === '1', START = QS.get('start') === '1';
+  if(EMBED){ document.documentElement.classList.add('embed'); var bs = document.createElement('base'); bs.target = '_top'; document.head.appendChild(bs); }
+  var SP = {fussball:{n:'Fußball', len:45, lbl:'Minuten pro Halbzeit'}, handball:{n:'Handball', len:30, lbl:'Minuten pro Halbzeit'}, football:{n:'American Football', len:12, lbl:'Minuten pro Viertel'}};
+  var D = {clubs:[]}, ST = {}, H = null, sport = 'fussball', lenTouched = false;
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function toast(t){ var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ el.classList.remove('on'); }, 2600); }
+  function club(id){ return D.clubs.filter(function(c){ return c.id === id; })[0]; }
+  function sorted(){ return D.clubs.slice().sort(function(a, b){ return a.name.localeCompare(b.name, 'de'); }); }
+
+  function paintSports(){
+    $('sports').innerHTML = Object.keys(SP).map(function(k){ return '<button type="button" data-s="' + k + '" class="' + (k === sport ? 'sel' : '') + '">' + SP[k].n + '</button>'; }).join('');
+    $('lenLbl').textContent = SP[sport].lbl; $('fdcard').hidden = (sport !== 'fussball');
+    if(!lenTouched) $('len').value = (ST.len && ST.len[sport]) || SP[sport].len;
+  }
+  $('sports').addEventListener('click', function(ev){ var b = ev.target.closest('button'); if(!b) return; sport = b.dataset.s; lenTouched = false; paintSports(); fillSide('h'); fillSide('a'); preview(); check(); });
+
+  function fillSide(sd, wantClub, wantTeam){
+    var c = $(sd + 'c'), cur = wantClub || c.value;
+    var list = sorted().filter(function(x){ return !x.teams.length || x.teams.some(function(t){ return !t.sport || t.sport === sport; }); });
+    c.innerHTML = list.map(function(x){ return '<option value="' + x.id + '">' + esc(x.name) + '</option>'; }).join('') + '<option value="">Freie Eingabe</option>';
+    if(cur !== undefined && (cur === '' || list.some(function(x){ return x.id === cur; }))) c.value = cur; else c.selectedIndex = 0;
+    fillTeam(sd, wantTeam);
+  }
+  function fillTeam(sd, wantTeam){
+    var cid = $(sd + 'c').value, t = $(sd + 't'), cl = club(cid);
+    $(sd + 'free').hidden = !!cid; t.hidden = !cid;
+    if(cl){
+      var ts = cl.teams.filter(function(x){ return !x.sport || x.sport === sport; });
+      t.innerHTML = ts.map(function(x){ return '<option value="' + x.id + '">' + esc(x.name) + (x.players.length ? ' (' + x.players.length + ' Spieler)' : '') + '</option>'; }).join('') || '<option value="">(ohne Mannschaft)</option>';
+      if(wantTeam && ts.some(function(x){ return x.id === wantTeam; })) t.value = wantTeam;
+    }
+  }
+  ['h', 'a'].forEach(function(sd){ $(sd + 'c').addEventListener('change', function(){ fillTeam(sd); preview(); check(); }); $(sd + 't').addEventListener('change', function(){ preview(); check(); }); });
+  $('swap').addEventListener('click', function(){
+    var a = {c:$('hc').value, t:$('ht').value, n:$('hn').value, s:$('hs').value, col:$('hcol').value}, b = {c:$('ac').value, t:$('at').value, n:$('an').value, s:$('as').value, col:$('acol').value};
+    fillSide('h', b.c, b.t); fillSide('a', a.c, a.t);
+    $('hn').value = b.n; $('hs').value = b.s; $('hcol').value = b.col; $('an').value = a.n; $('as').value = a.s; $('acol').value = a.col; preview(); check();
+  });
+
+
+  function nrm(x){ return String(x||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,''); }
+  function matchClub(name){
+    var n = nrm(name), best = null, bl = 0;
+    D.clubs.forEach(function(c){ var cn = nrm(c.name); if(cn && n.indexOf(cn) === 0 && cn.length > bl){ best = c; bl = cn.length; } });
+    if(!best) return null;
+    var rest = n.slice(bl), tm = '';
+    var ts = best.teams.filter(function(x){ return !x.sport || x.sport === sport; });
+    if(rest){ var f = ts.filter(function(x){ var tn = nrm(x.name); return tn === rest || tn.indexOf(rest) >= 0 || rest.indexOf(tn) >= 0 && tn; })[0]; if(f) tm = f.id; }
+    if(!tm && ts.length){ var plain = ts.filter(function(x){ return !rest; })[0]; tm = (plain || ts[0]).id; }
+    return {club:best, team:tm};
+  }
+  function applyFd(d){
+    var got = [];
+    [['h', d.home], ['a', d.away]].forEach(function(p){
+      var sd = p[0], nm = p[1], m = matchClub(nm);
+      if(m){ fillSide(sd, m.club.id, m.team); got.push(m.club.name); }
+      else { fillSide(sd, ''); $(sd + 'n').value = nm; $(sd + 's').value = nm; got.push(nm + ' (nicht in Mannschaften)'); }
+    });
+    if(d.liga) $('liga').value = d.liga; if(d.ort) $('ort').value = d.ort;
+    if(d.datum) $('dat').value = d.datum; if(d.zeit) $('zeit').value = d.zeit;
+    if(d.sid) $('sid').value = d.sid; if(d.alt) $('alt').value = d.alt;
+    preview(); check();
+    return got;
+  }
+  function fdLoad(useHtml){
+    var body = useHtml ? {html:$('fdhtml').value} : {url:$('fdurl').value.trim()};
+    if(!useHtml && !body.url){ $('fdmsg').textContent = 'Bitte einen Link einfügen.'; return; }
+    $('fdmsg').textContent = 'Lade ...'; $('fdgo').disabled = true; $('fdgo2').disabled = true;
+    fetch('/api/fussballde', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}).then(function(r){ return r.json(); }).then(function(j){
+      $('fdgo').disabled = false; $('fdgo2').disabled = false;
+      if(!j.ok){ $('fdmsg').innerHTML = '<span style="color:var(--warn)">' + esc(j.error || 'Nicht gelesen') + '</span>'; return; }
+      var d = j.data, g = applyFd(d), miss = [];
+      if(!d.datum) miss.push('Datum'); if(!d.zeit) miss.push('Anstoß'); if(!d.liga) miss.push('Liga'); if(!d.ort) miss.push('Ort');
+      $('fdmsg').innerHTML = '<b style="color:var(--goal)">Gelesen:</b> ' + esc(g[0]) + ' gegen ' + esc(g[1]) + (miss.length ? '. Nicht gefunden: ' + miss.join(', ') + ' (bitte von Hand eintragen).' : '. Bitte kurz prüfen.');
+    }).catch(function(){ $('fdgo').disabled = false; $('fdgo2').disabled = false; $('fdmsg').textContent = 'Keine Verbindung zum Programm.'; });
+  }
+  $('fdgo').addEventListener('click', function(){ fdLoad(false); });
+  $('fdgo2').addEventListener('click', function(){ fdLoad(true); });
+  $('fdurl').addEventListener('keydown', function(ev){ if(ev.key === 'Enter') fdLoad(false); });
+
+  function weekday(d){ return ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()]; }
+  function infoText(){
+    var parts = [], l = [$('alt').value.trim(), $('liga').value.trim()].filter(Boolean).join(', ');
+    if(l) parts.push(l);
+    var dv = $('dat').value, tv = $('zeit').value, dt = '';
+    if(dv){ var d = new Date(dv + 'T12:00:00'); dt = weekday(d) + ', ' + ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear(); }
+    if(tv) dt += (dt ? ', ' : '') + tv;
+    if(dt) parts.push(dt);
+    if($('ort').value.trim()) parts.push($('ort').value.trim());
+    if($('sid').value.trim()) parts.push('Spiel-ID ' + $('sid').value.trim());
+    return parts.join(' | ');
+  }
+  function sideName(sd){
+    var cid = $(sd + 'c').value, cl = club(cid);
+    return cl ? cl.name : ($(sd + 'n').value.trim() || (sd === 'h' ? 'Heim' : 'Gast'));
+  }
+  function preview(){ $('prev').textContent = sideName('h') + ' : ' + sideName('a') + (infoText() ? '  |  ' + infoText() : ''); }
+  ['liga', 'ort', 'dat', 'zeit', 'sid', 'alt', 'hn', 'an'].forEach(function(id){ $(id).addEventListener('input', function(){ preview(); check(); }); });
+  $('len').addEventListener('input', function(){ lenTouched = true; });
+
+  function check(){
+    Promise.all([fetch('/api/health', {cache:'no-store'}).then(function(r){ return r.json(); }).catch(function(){ return null; })]).then(function(r){
+      var h = r[0], rows = [];
+      function row(ok, t){ rows.push('<div class="' + (ok ? 'ok' : 'no') + '"><i>' + (ok ? '✓' : '!') + '</i>' + esc(t) + '</div>'); }
+      ['h', 'a'].forEach(function(sd){
+        var cl = club($(sd + 'c').value), tm = cl ? cl.teams.filter(function(x){ return x.id === $(sd + 't').value; })[0] : null, nm = sideName(sd) + (sd === 'h' ? ' (Heim)' : ' (Gast)');
+        if(!cl) row(false, nm + ': Freie Eingabe, ohne Logo und ohne Kader');
+        else { row(cl.hasLogo, nm + ': ' + (cl.hasLogo ? 'Logo vorhanden' : 'kein Logo hinterlegt')); row(tm && tm.players.length > 0, nm + ': ' + (tm && tm.players.length ? tm.players.length + ' Spieler im Kader' : 'kein Kader hinterlegt, Spielerwahl bleibt leer')); }
+      });
+      row(!!($('liga').value.trim() || $('dat').value), 'Spielinfo ' + (infoText() ? 'ausgefüllt' : 'noch leer'));
+      if(h){
+        var w = h.warnings || [], obs = w.some(function(x){ return x.key === 'obs'; }), disk = w.filter(function(x){ return x.key === 'disk'; })[0];
+        row(!obs, obs ? 'OBS ist nicht verbunden' : 'OBS ist verbunden');
+        row(!disk, disk ? disk.text : 'Speicherplatz in Ordnung (' + h.freeGb + ' GB frei)');
+      }
+      $('ck').innerHTML = rows.join('');
+    });
+  }
+
+  var HUBG = [], HUBCLUB = '', HUBSEL = null;
+  function hubLoad(){
+    fetch('/api/hub/games', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(g){
+      if(!g.ok || !(g.games || []).length) return;
+      HUBG = g.games; HUBCLUB = g.club || 'Emden Tigers';
+      $('hubsel').innerHTML = '<option value="">Spiel wählen</option>' + HUBG.map(function(x, i){
+        var dt = (x.date || '').split('-').reverse().join('.');
+        return '<option value="' + i + '">' + esc(dt + ' ' + (x.time || '') + '  ' + (x.home ? 'Heim' : 'Auswärts') + ' gegen ' + (x.opponent || 'Gegner offen')) + '</option>'; }).join('');
+      $('hubcard').hidden = false;
+    }).catch(function(){});
+  }
+  $('hubgo').addEventListener('click', function(){
+    var g = HUBG[+$('hubsel').value]; if(!g){ $('hubmsg').textContent = 'Bitte ein Spiel wählen.'; return; }
+    sport = 'football'; lenTouched = false; paintSports();
+    var us = {name:HUBCLUB}, op = {name:g.opponent || 'Gegner'}, side = g.home ? 'h' : 'a', oth = g.home ? 'a' : 'h', got = [];
+    [[side, us.name], [oth, op.name]].forEach(function(p){
+      var m = matchClub(p[1]);
+      if(m){ fillSide(p[0], m.club.id, m.team); got.push(m.club.name); }
+      else { fillSide(p[0], ''); $(p[0] + 'n').value = p[1]; $(p[0] + 's').value = (p[0] === oth && g.opponent_short) ? g.opponent_short : p[1]; got.push(p[1] + ' (nicht in Mannschaften)'); }
+    });
+    if(g.league || g.kind) $('liga').value = g.league || g.kind;
+    if(g.location) $('ort').value = g.location;
+    if(g.date) $('dat').value = g.date; if(g.time) $('zeit').value = g.time;
+    HUBSEL = {game_id:g.id, us_side:side}; preview(); check();
+    $('hubmsg').innerHTML = '<b style="color:var(--goal)">Übernommen:</b> ' + esc(got[0]) + ' gegen ' + esc(got[1]) + '. Bitte kurz prüfen, dann "Spiel einrichten".';
+  });
+  function hubLink(){
+    if(!$('reset').checked && !HUBSEL) return;
+    fetch('/api/hub/select', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(HUBSEL || {game_id:0})}).catch(function(){});
+  }
+  hubLoad();
+
+  function sideData(sd){
+    var cid = $(sd + 'c').value;
+    if(cid) return {club:cid, team:$(sd + 't').value};
+    return {name:$(sd + 'n').value.trim(), short:$(sd + 's').value.trim(), color:$(sd + 'col').value};
+  }
+  $('run').addEventListener('click', function(){
+    var info = infoText(), nH = sideName('h'), nA = sideName('a');
+    if(nH === nA && !confirm('Heim und Gast haben denselben Namen. Trotzdem einrichten?')) return;
+    if($('reset').checked && (ST.events || []).length && !confirm('Es gibt noch ' + ST.events.length + ' Markierungen vom letzten Spiel. Sie werden zurückgesetzt (vorher gesichert). Fortfahren?')) return;
+    var form = {sport:sport, h:{c:$('hc').value, t:$('ht').value, n:$('hn').value, s:$('hs').value, col:$('hcol').value}, a:{c:$('ac').value, t:$('at').value, n:$('an').value, s:$('as').value, col:$('acol').value}, liga:$('liga').value, ort:$('ort').value, sid:$('sid').value, alt:$('alt').value, zeit:$('zeit').value};
+    $('run').disabled = true;
+    fetch('/api/prep', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sport:sport, len:+$('len').value, info:info, askPlayer:$('askP').checked, replay:$('rpl').checked, goalOverlay:$('goal').checked, reset:$('reset').checked, home:sideData('h'), away:sideData('a'), form:form})})
+      .then(function(r){ return r.json(); }).then(function(j){
+        $('run').disabled = false;
+        if(!j.ok){ toast(j.error || 'Fehler beim Einrichten'); return; }
+        $('done').innerHTML = '<b style="color:var(--goal)">Fertig.</b> ' + esc(nH) + ' gegen ' + esc(nA) + ' (' + SP[sport].n + ') ist eingerichtet. Offene Tagger-Fenster laden den Stand von selbst. <a href="/" style="color:var(--goal);font-weight:800">Zum Tagger</a>';
+        toast('Spiel eingerichtet'); hubLink(); HUBSEL = null; load(true);
+        if(START){ setTimeout(function(){ location.href = '/'; }, 1400); }
+      }).catch(function(){ $('run').disabled = false; toast('Keine Verbindung'); });
+  });
+
+  function load(keep){
+    Promise.all([fetch('/api/clubs', {cache:'no-store'}).then(function(r){ return r.json(); }), fetch('/state', {cache:'no-store'}).then(function(r){ return r.json(); }), fetch('/api/prep', {cache:'no-store'}).then(function(r){ return r.json(); })]).then(function(r){
+      D = r[0]; ST = r[1] || {}; H = r[2] || {};
+      if(keep){ check(); return; }
+      if(START){
+        var tn = function(sd){ var t = (ST.teams || {})[sd] || {}; return t.name || t.short || (sd === 'h' ? 'Heim' : 'Gast'); };
+        var n = (ST.events || []).length;
+        $('curMatch').textContent = tn('h') + ' : ' + tn('a') + (ST.score ? '  (' + ST.score + ')' : '') + (ST.info ? '  |  ' + ST.info : '') + '  |  ' + n + ' Markierung' + (n === 1 ? '' : 'en');
+        $('startbox').hidden = false; $('formwrap').hidden = true;
+        $('keepBtn').onclick = function(){ location.href = '/'; };
+        $('newBtn').onclick = function(){ $('startbox').hidden = true; $('formwrap').hidden = false; window.scrollTo(0, 0); };
+      }
+      sport = H.sport || ST.sport || 'fussball'; if(!SP[sport]) sport = 'fussball';
+      paintSports(); fillSide('h', H.h && H.h.c !== undefined ? H.h.c : undefined, H.h && H.h.t); fillSide('a', H.a && H.a.c !== undefined ? H.a.c : undefined, H.a && H.a.t);
+      ['liga', 'ort', 'sid', 'alt'].forEach(function(k){ if(H[k]) $(k).value = H[k]; });
+      if(H.zeit) $('zeit').value = H.zeit;
+      ['h', 'a'].forEach(function(sd){ var f = H[sd] || {}; if(f.n) $(sd + 'n').value = f.n; if(f.s) $(sd + 's').value = f.s; if(f.col) $(sd + 'col').value = f.col; });
+      var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); $('dat').value = d.toISOString().slice(0, 10);
+      $('askP').checked = ST.askPlayer !== false; $('rpl').checked = ST.replay !== false; $('goal').checked = ST.goalOverlay !== false;
+      $('reset').checked = true;
+      preview(); check();
+    });
+  }
+  fetch('/api/auth', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(a){
+    $('authbar').hidden = false; $('authname').textContent = a.user || ''; if(a.role === 'admin') $('authusers').hidden = false;
+  }).catch(function(){ $('authbar').hidden = false; });
+  $('authout').addEventListener('click', function(ev){ ev.preventDefault(); fetch('/api/logout', {method:'POST'}).then(function(){ location.replace('/login'); }); });
+  setInterval(check, 8000);
+  load();
+})();
+
+</script>
+<script>(function(){var b=document.getElementById('navbtn'),m=document.getElementById('navmenu');if(!b||!m)return;
+function c(){m.hidden=true;b.setAttribute('aria-expanded','false')}
+b.addEventListener('click',function(e){e.stopPropagation();m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))});
+document.addEventListener('click',function(e){if(!m.contains(e.target))c()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')c()});
+fetch('/api/modules',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var ms=j.modules||{},map={replays:'/replays',highlights:'/highlights',export:'/export',trainer:'/trainer',statistik:'/statistik',handy:'/handy',kommentar:'/kommentator',sponsoren:'/sponsoren',technik:'/technik',vereine:'/vereine'};
+Object.keys(map).forEach(function(k){if(ms[k]===false){var a=m.querySelector('a[href="'+map[k]+'"]');if(a)a.remove();}});
+m.querySelectorAll('.mgrp').forEach(function(g){if(!g.querySelector('a'))g.remove();});
+if(ms.replaybuffer===false)document.documentElement.classList.add('no-rpl');}).catch(function(){});})();</script>
+</body>
+</html>

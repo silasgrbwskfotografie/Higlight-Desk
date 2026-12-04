@@ -1,0 +1,5 @@
+In diesem Ordner liegen die Dateien, die in jedes Viewer Komplettpaket kommen
+(zum Beispiel Highlight-Desk-Viewer-Portable-x.x.x.exe und die Anleitung als PDF).
+Du kannst Dateien jederzeit von Hand austauschen, hinzufuegen oder loeschen.
+Dateien, deren Name mit _ oder ~ oder . beginnt, werden nicht mit eingepackt (wie diese hier).
+Alternativ geht es im Tagger unter Einstellungen > System > Spiel fuer den Viewer.

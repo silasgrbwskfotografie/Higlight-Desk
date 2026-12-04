@@ -1,0 +1,32 @@
+HIGHLIGHT DESK  INSTALLATION (Windows 10 und 11)
+
+INSTALLIEREN
+1. "Highlight-Desk-Setup-VERSION.exe" doppelklicken. Windows fragt einmal nach Administratorrechten (mit Ja bestaetigen).
+   Beim ersten Mal zeigt SmartScreen eine Warnung: "Weitere Informationen", dann "Trotzdem ausfuehren".
+2. Im Setup Fenster die Ordner pruefen (Vorschlaege sind schon eingetragen) und auf "Installieren" klicken:
+   - Programm (Software):           C:\Program Files\Highlight Desk
+   - Highlight Clips und Replays:   C:\Users\DeinName\Videos\Highlight Desk
+   - Komplette Spielaufnahme (OBS): C:\Users\DeinName\Videos\Highlight Desk Aufnahmen
+3. Das Setup prueft Python und installiert es bei Bedarf automatisch, richtet die sichere Verbindung (HTTPS) mit eigenem Zertifikat ein, legt Verknuepfungen auf dem Desktop und im
+   Startmenue an, installiert auf Wunsch ffmpeg (schneller Export) und gibt das Handy im WLAN frei.
+   Auf der Seite "OBS einrichten" legst du WebSocket Passwort, Port und Replaypuffer (Sekunden) fest. Das Setup traegt sie in OBS und config.json ein.
+4. Am Ende "Highlight Desk jetzt starten" lassen und auf "Fertig" klicken.
+
+Das Setup Fenster nutzt Microsoft Edge (oder Google Chrome), das auf jedem Windows 10 und 11 schon da ist.
+
+NACH DER INSTALLATION
+- Highlight Desk ueber die Desktop Verknuepfung starten. Es oeffnet sich im Standard Browser, Adresse ist die IP des PCs (wie fuers Handy).
+- OBS: Optional im Setup: OBS Studio installieren (nur wenn noch kein OBS da ist). Das Setup aktiviert den Replaypuffer mit 50 Sekunden und schaltet den OBS WebSocket Server automatisch ein (Port 4455, Passwort steht in config.json bei "password", Standard highlight-desk, aenderbar in den Einstellungen unter System). OBS einmal neu starten, falls es beim Setup offen war. OBS Studio 30.2 oder neuer wird vorausgesetzt.
+- Die Clip und Aufnahme Ordner stehen in config.json ("replay_folder", "record_folder") und lassen sich dort aendern.
+
+UPDATE
+- Neue Highlight-Desk-Setup-VERSION.exe ausfuehren. Das Setup erkennt die vorhandene Installation selbst und macht ein Update. Spielstaende, Vereine, Replays und config.json bleiben erhalten.
+  Die bisher gewaehlten Ordner werden wieder vorgeschlagen.
+
+DEINSTALLIEREN
+- Einstellungen, Apps, Highlight Desk, Deinstallieren. Auf Wunsch bleiben Spielstaende, Vereine und Einstellungen erhalten.
+- Clips und Aufnahmen im Videos Ordner werden nie geloescht.
+
+PROBLEME
+- Das Setup schreibt ein Protokoll nach: %TEMP%\HighlightDeskSetup.log
+- Das Programm schreibt ein Protokoll nach: C:\Program Files\Highlight Desk\daten\server.log

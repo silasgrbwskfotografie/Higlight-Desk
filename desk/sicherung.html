@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e0c">
+<title>Sicherung | Highlight Desk</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0e0c;--surface:#131a16;--surface2:#1a231e;--line:#26322b;--line2:#33423a;--text:#eef4f0;--muted:#8c9d94;--goal:#19b45a;--red:#e5384a;--warn:#f2b705;--font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.4}
+body{padding:8px 14px 24px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line2);background:var(--surface2);border-radius:10px;padding:8px 12px;font-weight:700}
+button:hover{border-color:var(--muted)}
+button.go{background:var(--goal);border-color:var(--goal);color:#04140a}
+button.bad{border-color:var(--red);color:#ffb3bb}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:7px 9px;min-width:0}
+.live{display:none}
+#authbar:not([hidden]){display:flex;align-items:center}
+#authbar a{text-decoration:none}
+h1{font-size:1.15rem;margin:4px 0 10px}
+h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 0 6px}
+.card{background:var(--surface);border:1px solid var(--line2);border-radius:14px;padding:12px}
+.msg{color:var(--muted);font-size:.85rem}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;border:1px solid var(--line2);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9000}
+.toast.on{opacity:1}
+#authbar{position:relative;z-index:60}
+#authbar .navw{position:relative}
+#navbtn{font:inherit;font-weight:700;color:var(--text,#eef4f0);background:var(--surface2,#1a231e);border:1px solid var(--line2,#33423a);border-radius:10px;padding:6px 12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+#navbtn:hover{border-color:var(--muted,#8c9d94)}
+#navmenu{position:absolute;right:0;top:calc(100% + 6px);min-width:210px;background:var(--surface,#131a16);border:1px solid var(--line2,#33423a);border-radius:12px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.55);display:flex;flex-direction:column}
+#navmenu[hidden]{display:none}
+#navmenu a{display:block;padding:10px 12px;border-radius:8px;color:var(--text,#eef4f0)!important;text-decoration:none!important;font-size:.92rem;font-weight:600;white-space:nowrap}
+#navmenu a:hover{background:var(--surface2,#1a231e)}
+#navmenu a.cur{background:var(--surface2,#1a231e);color:var(--goal,#19b45a)!important;font-weight:800}
+#navmenu a[hidden]{display:none}
+#navmenu hr{border:0;border-top:1px solid var(--line2,#33423a);margin:4px 2px}
+#navmenu .mg{display:block;padding:8px 12px 3px;font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted,#8c9d94)}
+#navmenu .mgrp+.mgrp{border-top:1px solid var(--line2,#33423a);margin-top:4px;padding-top:2px}
+#navmenu .mgrp a{padding:8px 12px 8px 18px}
+#navmenu .acc a{padding:8px 12px;font-size:.86rem;font-weight:600;color:var(--muted,#8c9d94)!important}
+#navmenu .acc a:hover{color:var(--text,#eef4f0)!important}
+#navmenu{min-width:230px}
+
+.wrap{max-width:900px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:10px}
+.kpi{background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:1.3rem}.kpi span{color:var(--muted);font-size:.8rem}
+.kpi.warn{border-color:var(--warn)}.kpi.crit{border-color:var(--red)}
+table{width:100%;border-collapse:collapse}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:6px 8px}
+td{padding:8px;border-top:1px solid var(--line2);font-variant-numeric:tabular-nums}
+td.act{text-align:right;white-space:nowrap}
+td.act button,td.act a{padding:5px 10px;font-size:.85rem}
+td.act a{display:inline-block;border:1px solid var(--line2);border-radius:10px;text-decoration:none;color:var(--text);font-weight:700;margin-left:4px;background:var(--surface2)}
+@media(max-width:640px){th:nth-child(4),td:nth-child(4){display:none}}
+</style>
+</head>
+<body>
+<div id="authbar" hidden style="justify-content:flex-end;gap:8px;padding:2px 2px 8px;font-size:.8rem;color:var(--muted)"><span style="display:flex;align-items:center;gap:8px;margin-right:auto;font-weight:800;color:var(--text);letter-spacing:-.01em"><svg  width="22" height="22" viewBox="0 0 512 512" aria-hidden="true"><g>
+<rect width="512" height="512" rx="112" fill="#0d1310" stroke="#33423a" stroke-width="6"/>
+<rect x="118" y="112" width="86" height="288" rx="22" fill="#c8202f"/>
+<rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/>
+<rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/>
+<path d="M228 238 L228 274 L270 256 Z" fill="#fff"/>
+</g></svg>Highlight Desk</span><span class="live" id="live"><i></i>AUF SENDUNG</span><span id="authname"></span><div class="navw"><button type="button" id="navbtn" aria-haspopup="true" aria-expanded="false">Menü <span aria-hidden="true">&#9662;</span></button><div id="navmenu" hidden><div class="mgrp"><span class="mg">Live</span><a href="/">Tagger</a><a href="/handy">Handy-Tagger</a><a href="/kommentator">Kommentator</a><a href="/sponsoren">Sponsoren</a></div><div class="mgrp"><span class="mg">Clips</span><a href="/replays">Replay-Editor</a><a href="/highlights">Highlight-Editor</a></div><div class="mgrp"><span class="mg">Stream und Social</span><a href="/stream">Stream</a></div><div class="mgrp"><span class="mg">Spiel und Team</span><a href="/trainer">Analyse</a><a href="/vereine">Mannschaften</a></div><div class="mgrp"><span class="mg">System</span><a href="/sicherung" class="cur">Sicherung</a><a href="/anleitung">Anleitung</a></div><div class="mgrp acc"><a href="/settings" id="authset">Einstellungen</a><a id="authusers" href="/users" hidden>Benutzer</a><a href="#" id="authout">Abmelden</a><a href="#" id="authquit" data-quit>Programm beenden</a></div></div></div></div>
+
+<div class="wrap">
+<h1>Sicherung und Ausfallschutz</h1>
+<div class="kpis" id="kpis"></div>
+<h2 style="margin:18px 0 6px;font-size:1.15rem">Vereine, Sponsoren und Vorlagen mitnehmen</h2>
+<p class="msg" style="margin-top:0">Eine einzige Datei (.hdexport) mit Vereinen, Mannschaften, Kadern, Farben, Vereinslogos, Sponsoren mit Logos, Sponsoren Szenen, Vorbereitung, Kommentator Notizen und den Vorlagen für Nutzungshinweise. Legt die Datei regelmäßig auf einen USB Stick oder in die Cloud. Bei einem Ausfall oder Umzug auf einen neuen PC wird sie hier wieder eingelesen.</p>
+<div class="card" style="display:grid;gap:14px">
+  <div>
+    <b>Exportieren</b>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><a id="exp" href="/api/transfer/export" download><button class="go" type="button">Export Datei herunterladen</button></a>
+    <label class="msg" id="expSetW" hidden style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="expSet"> Auch Einstellungen (config.json, enthält das OBS Passwort) mitnehmen</label></div>
+  </div>
+  <div style="border-top:1px solid var(--line2);padding-top:12px">
+    <b>Importieren</b>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><button type="button" id="impPick">Export Datei wählen</button><input type="file" id="impFile" accept=".hdexport,.zip" hidden><span class="msg" id="impName"></span></div>
+    <div id="impBox" hidden style="margin-top:10px">
+      <div class="msg" id="impInfo" style="color:var(--text)"></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">
+        <select id="impMode" style="background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:8px"><option value="merge">Zusammenführen (vorhandenes bleibt, gleiche Einträge werden überschrieben)</option><option value="replace">Ersetzen (Vereine und Sponsoren werden komplett durch die Datei ersetzt)</option></select>
+        <label class="msg" id="impSetW" hidden style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="impSet"> Einstellungen (config.json) übernehmen, danach Highlight Desk neu starten</label>
+        <button class="go" type="button" id="impGo">Jetzt importieren</button>
+      </div>
+      <p class="msg" style="margin:8px 0 0">Vor dem Import legt Highlight Desk automatisch eine Kopie des aktuellen Stands an (Ordner daten/export-sicherungen, die letzten 5 bleiben).</p>
+    </div>
+  </div>
+</div>
+
+<h2 style="margin:26px 0 6px;font-size:1.15rem">Spielstand Sicherungen</h2>
+<p class="msg">Der Spielstand mit allen Markierungen wird automatisch etwa jede Minute gesichert und zusätzlich immer dann, wenn Markierungen verloren gehen würden (zum Beispiel beim Zurücksetzen). Es bleiben die letzten 80 Sicherungen. Beim Wiederherstellen wird der aktuelle Stand vorher selbst gesichert, du kannst also nichts verlieren.</p>
+<div style="display:flex;gap:8px;margin:10px 0"><button class="go" id="now">Jetzt sichern</button><button id="reload">Aktualisieren</button></div>
+<div class="card" style="padding:4px 8px"><table><thead><tr><th>Zeit</th><th>Spiel</th><th>Markierungen</th><th>Größe</th><th></th></tr></thead><tbody id="rows"></tbody></table><div class="msg" id="empty" style="padding:16px;text-align:center" hidden>Noch keine Sicherung. Sie entsteht, sobald Markierungen gesetzt sind.</div></div>
+<p class="msg">Nach dem Wiederherstellen laden geöffnete Tagger-Fenster den Stand automatisch neu.</p>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var impData = '';
+  fetch('/api/auth', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(a){ if(a.role === 'admin'){ $('expSetW').hidden = false; $('impSetW').hidden = false; } }).catch(function(){});
+  $('expSet').addEventListener('change', function(){ $('exp').href = '/api/transfer/export' + (this.checked ? '?settings=1' : ''); });
+  $('impPick').addEventListener('click', function(){ $('impFile').click(); });
+  $('impFile').addEventListener('change', function(){
+    var f = this.files[0]; this.value = ''; if(!f) return;
+    $('impName').textContent = f.name; $('impBox').hidden = true; impData = '';
+    var r = new FileReader();
+    r.onload = function(){
+      impData = String(r.result);
+      fetch('/api/transfer/inspect', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({data:impData})}).then(function(x){ return x.json(); }).then(function(j){
+        if(!j.ok){ toast(j.error || 'Datei nicht lesbar'); impData = ''; return; }
+        $('impInfo').innerHTML = 'Export vom <b>' + esc(j.created || '?') + '</b> (Version ' + esc(j.version || '?') + '): <b>' + j.clubs + '</b> Vereine, <b>' + j.teams + '</b> Mannschaften, <b>' + j.players + '</b> Spieler, <b>' + j.clubLogos + '</b> Vereinslogos, <b>' + j.sponsors + '</b> Sponsoren, <b>' + j.scenes + '</b> Szenen, <b>' + j.templates + '</b> Vorlagen' + (j.prep ? ', Vorbereitung' : '') + (j.notes ? ', Notizen' : '') + (j.settings ? ', Einstellungen' : '') + '.';
+        $('impBox').hidden = false;
+      }).catch(function(){ toast('Datei nicht lesbar'); });
+    };
+    r.readAsDataURL(f);
+  });
+  $('impGo').addEventListener('click', function(){
+    if(!impData) return;
+    if($('impMode').value === 'replace' && !confirm('Vereine und Sponsoren werden komplett durch die Datei ersetzt. Fortfahren?')) return;
+    $('impGo').disabled = true;
+    fetch('/api/transfer/import', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({data:impData, mode:$('impMode').value, settings:$('impSet').checked})}).then(function(x){ return x.json(); }).then(function(j){
+      $('impGo').disabled = false;
+      if(!j.ok){ toast(j.error || 'Import fehlgeschlagen'); return; }
+      var r = j.result; toast('Importiert: ' + r.clubs + ' Vereine, ' + r.sponsors + ' Sponsoren, ' + r.scenes + ' Szenen, ' + r.templates + ' Vorlagen' + (r.settings ? ' und Einstellungen (bitte neu starten)' : ''));
+      $('impBox').hidden = true; impData = '';
+    }).catch(function(){ $('impGo').disabled = false; toast('Import fehlgeschlagen'); });
+  });
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function toast(t){ var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ el.classList.remove('on'); }, 2200); }
+  function fmtT(ms){ var d = new Date(ms); return d.toLocaleDateString('de-DE', {day:'2-digit', month:'2-digit'}) + ' ' + d.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit', second:'2-digit'}); }
+  function health(){
+    fetch('/api/health', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(h){
+      var lvl = h.warnings.some(function(w){ return w.key === 'disk' && w.level === 'crit'; }) ? 'crit' : h.warnings.some(function(w){ return w.key === 'disk'; }) ? 'warn' : '';
+      $('kpis').innerHTML =
+        '<div class="kpi ' + lvl + '"><b>' + h.freeGb + ' GB</b><span>frei von ' + h.totalGb + ' GB</span></div>' +
+        '<div class="kpi"><b>' + h.backups + '</b><span>Sicherungen</span></div>' +
+        '<div class="kpi ' + (h.taggerAlive ? '' : 'warn') + '"><b>' + (h.taggerAlive ? 'offen' : 'zu') + '</b><span>Tagger am Laptop</span></div>' +
+        '<div class="kpi ' + (h.live ? '' : '') + '"><b>' + (h.live ? 'läuft' : 'steht') + '</b><span>Spieluhr</span></div>';
+    }).catch(function(){});
+  }
+  function load(){
+    health();
+    fetch('/api/backups', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+      var it = j.items || []; $('empty').hidden = it.length > 0;
+      $('rows').innerHTML = it.map(function(b){
+        var tag = /vorher/.test(b.name) ? ' (vor Verlust)' : /manuell/.test(b.name) ? ' (manuell)' : /wiederherstellung/.test(b.name) ? ' (vor Wiederherstellung)' : '';
+        return '<tr><td>' + esc(fmtT(b.mtime)) + esc(tag) + '</td><td>' + esc((b.h || 'Heim') + ' ' + (b.score || '') + ' ' + (b.a || 'Gast')) + '</td><td>' + b.events + '</td><td>' + Math.max(1, Math.round(b.size / 1024)) + ' KB</td>' +
+          '<td class="act"><button data-r="' + esc(b.name) + '">Wiederherstellen</button><a href="/api/backup/get?name=' + encodeURIComponent(b.name) + '">Laden</a></td></tr>';
+      }).join('');
+    }).catch(function(){ toast('Keine Verbindung'); });
+  }
+  $('rows').addEventListener('click', function(ev){
+    var b = ev.target.closest('button[data-r]'); if(!b) return;
+    if(!confirm('Diesen Stand wiederherstellen? Der aktuelle Stand wird vorher gesichert.')) return;
+    fetch('/api/backup/restore', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:b.dataset.r})}).then(function(r){ return r.json(); }).then(function(j){
+      toast(j.ok ? 'Wiederhergestellt' : (j.error || 'Fehler')); load();
+    });
+  });
+  $('now').addEventListener('click', function(){ fetch('/api/backup/now', {method:'POST'}).then(function(r){ return r.json(); }).then(function(){ toast('Gesichert'); load(); }); });
+  $('reload').addEventListener('click', load);
+  fetch('/api/auth', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(a){
+    $('authbar').hidden = false; $('authname').textContent = a.user || ''; if(a.role === 'admin') $('authusers').hidden = false;
+  }).catch(function(){ $('authbar').hidden = false; });
+  $('authout').addEventListener('click', function(ev){ ev.preventDefault(); fetch('/api/logout', {method:'POST'}).then(function(){ location.replace('/login'); }); });
+  load(); setInterval(health, 10000);
+})();
+
+</script>
+<script>(function(){var b=document.getElementById('navbtn'),m=document.getElementById('navmenu');if(!b||!m)return;
+function c(){m.hidden=true;b.setAttribute('aria-expanded','false')}
+b.addEventListener('click',function(e){e.stopPropagation();m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))});
+document.addEventListener('click',function(e){if(!m.contains(e.target))c()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')c()});
+fetch('/api/modules',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var ms=j.modules||{},map={replays:'/replays',highlights:'/highlights',export:'/export',trainer:'/trainer',statistik:'/statistik',handy:'/handy',kommentar:'/kommentator',sponsoren:'/sponsoren',technik:'/technik',vereine:'/vereine'};
+Object.keys(map).forEach(function(k){if(ms[k]===false){var a=m.querySelector('a[href="'+map[k]+'"]');if(a)a.remove();}});
+m.querySelectorAll('.mgrp').forEach(function(g){if(!g.querySelector('a'))g.remove();});
+if(ms.replaybuffer===false)document.documentElement.classList.add('no-rpl');}).catch(function(){});})();</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Training" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">#0A0E0C</item>
+        <item name="android:statusBarColor">#0D1310</item>
+        <item name="android:navigationBarColor">#0A0E0C</item>
+        <item name="colorAccent">#19B45A</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+</resources>

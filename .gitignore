@@ -1,0 +1,23 @@
+# Große Auslieferungspakete (GitHub erlaubt max. 100 MB pro Datei)
+Pakete/
+
+# Laufzeitdaten und lokale Einstellungen
+desk/daten/
+desk/config.json
+desk/Starten.vbs
+desk/Highlight Desk.lnk
+__pycache__/
+*.pyc
+*.log
+
+# Build Ausgaben
+dist/
+build/
+!cam/src/dist/
+!viewer/src/build/
+*.zip
+node_modules/
+android/.gradle/
+android/app/build/
+android/local.properties
+cam/src/third_party/ffmpeg/

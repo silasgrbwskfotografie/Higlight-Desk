@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e0c">
+<title>Anleitung | Highlight Desk</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0e0c;--surface:#131a16;--surface2:#1a231e;--line:#26322b;--line2:#33423a;--text:#eef4f0;--muted:#8c9d94;--goal:#19b45a;--red:#e5384a;--warn:#f2b705;--font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.4}
+body{padding:8px 14px 24px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line2);background:var(--surface2);border-radius:10px;padding:8px 12px;font-weight:700}
+button:hover{border-color:var(--muted)}
+button.go{background:var(--goal);border-color:var(--goal);color:#04140a}
+button.bad{border-color:var(--red);color:#ffb3bb}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:7px 9px;min-width:0}
+.live{display:none}
+#authbar:not([hidden]){display:flex;align-items:center}
+#authbar a{text-decoration:none}
+h1{font-size:1.15rem;margin:4px 0 10px}
+h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 0 6px}
+.card{background:var(--surface);border:1px solid var(--line2);border-radius:14px;padding:12px}
+.msg{color:var(--muted);font-size:.85rem}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;border:1px solid var(--line2);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9000}
+.toast.on{opacity:1}
+#authbar{position:relative;z-index:60}
+#authbar .navw{position:relative}
+#navbtn{font:inherit;font-weight:700;color:var(--text,#eef4f0);background:var(--surface2,#1a231e);border:1px solid var(--line2,#33423a);border-radius:10px;padding:6px 12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+#navbtn:hover{border-color:var(--muted,#8c9d94)}
+#navmenu{position:absolute;right:0;top:calc(100% + 6px);min-width:210px;background:var(--surface,#131a16);border:1px solid var(--line2,#33423a);border-radius:12px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.55);display:flex;flex-direction:column}
+#navmenu[hidden]{display:none}
+#navmenu a{display:block;padding:10px 12px;border-radius:8px;color:var(--text,#eef4f0)!important;text-decoration:none!important;font-size:.92rem;font-weight:600;white-space:nowrap}
+#navmenu a:hover{background:var(--surface2,#1a231e)}
+#navmenu a.cur{background:var(--surface2,#1a231e);color:var(--goal,#19b45a)!important;font-weight:800}
+#navmenu a[hidden]{display:none}
+#navmenu hr{border:0;border-top:1px solid var(--line2,#33423a);margin:4px 2px}
+#navmenu .mg{display:block;padding:8px 12px 3px;font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted,#8c9d94)}
+#navmenu .mgrp+.mgrp{border-top:1px solid var(--line2,#33423a);margin-top:4px;padding-top:2px}
+#navmenu .mgrp a{padding:8px 12px 8px 18px}
+#navmenu .acc a{padding:8px 12px;font-size:.86rem;font-weight:600;color:var(--muted,#8c9d94)!important}
+#navmenu .acc a:hover{color:var(--text,#eef4f0)!important}
+#navmenu{min-width:230px}
+
+.wrap{max-width:900px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:10px}
+.kpi{background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:1.3rem}.kpi span{color:var(--muted);font-size:.8rem}
+.kpi.warn{border-color:var(--warn)}.kpi.crit{border-color:var(--red)}
+table{width:100%;border-collapse:collapse}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:6px 8px}
+td{padding:8px;border-top:1px solid var(--line2);font-variant-numeric:tabular-nums}
+td.act{text-align:right;white-space:nowrap}
+td.act button,td.act a{padding:5px 10px;font-size:.85rem}
+td.act a{display:inline-block;border:1px solid var(--line2);border-radius:10px;text-decoration:none;color:var(--text);font-weight:700;margin-left:4px;background:var(--surface2)}
+@media(max-width:640px){th:nth-child(4),td:nth-child(4){display:none}}
+
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.bar input{flex:1 1 260px;font-size:1rem;padding:10px 12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.chip{padding:5px 12px;font-size:.85rem;border-radius:999px}
+.chip.on{background:var(--goal);border-color:var(--goal);color:#04140a}
+details.sec{margin:8px 0;padding:0}
+details.sec summary{cursor:pointer;padding:13px 14px;font-weight:800;font-size:1rem;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.sec summary::-webkit-details-marker{display:none}
+details.sec summary::after{content:"+";color:var(--goal);font-weight:900;font-size:1.2rem;line-height:1}
+details.sec[open] summary::after{content:"\2212"}
+details.sec[open] summary{border-bottom:1px solid var(--line2)}
+details.sec .bd{padding:6px 14px 12px}
+details.sec .bd p{margin:9px 0;line-height:1.5}
+@media print{#authbar,.bar,.chips,.toast{display:none!important}body{background:#fff;color:#000}.card{border-color:#999;background:#fff}details.sec summary::after{display:none}}
+
+figure.shot{margin:12px 0 4px;padding:0}
+figure.shot img{width:100%;height:auto;display:block;border:1px solid var(--line2);border-radius:10px;cursor:zoom-in;background:#000}
+figure.shot figcaption{color:var(--muted);font-size:.82rem;margin-top:5px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;display:none;align-items:center;justify-content:center;padding:14px;cursor:zoom-out;overflow:auto}
+#lb.on{display:flex}#lb img{max-width:100%;max-height:100%;border-radius:8px}
+.tbl{width:100%;border-collapse:collapse;margin:8px 0}.tbl td,.tbl th{border-top:1px solid var(--line2);padding:7px 8px;text-align:left;vertical-align:top}
+.tbl td:first-child{white-space:nowrap;font-weight:800}
+.note{border-left:3px solid var(--goal);padding:4px 10px;margin:10px 0;color:var(--muted)}
+@media print{figure.shot img{max-width:100%}}
+</style>
+</head>
+<body>
+<div id="authbar" hidden style="justify-content:flex-end;gap:8px;padding:2px 2px 8px;font-size:.8rem;color:var(--muted)"><span style="display:flex;align-items:center;gap:8px;margin-right:auto;font-weight:800;color:var(--text);letter-spacing:-.01em"><svg  width="22" height="22" viewBox="0 0 512 512" aria-hidden="true"><g>
+<rect width="512" height="512" rx="112" fill="#0d1310" stroke="#33423a" stroke-width="6"/>
+<rect x="118" y="112" width="86" height="288" rx="22" fill="#c8202f"/>
+<rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/>
+<rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/>
+<path d="M228 238 L228 274 L270 256 Z" fill="#fff"/>
+</g></svg>Highlight Desk</span><span class="live" id="live"><i></i>AUF SENDUNG</span><span id="authname"></span><div class="navw"><button type="button" id="navbtn" aria-haspopup="true" aria-expanded="false">Menü <span aria-hidden="true">&#9662;</span></button><div id="navmenu" hidden><div class="mgrp"><span class="mg">Live</span><a href="/">Tagger</a><a href="/handy">Handy-Tagger</a><a href="/kommentator">Kommentator</a><a href="/sponsoren">Sponsoren</a></div><div class="mgrp"><span class="mg">Clips</span><a href="/replays">Replay-Editor</a><a href="/highlights">Highlight-Editor</a></div><div class="mgrp"><span class="mg">Stream und Social</span><a href="/stream">Stream</a></div><div class="mgrp"><span class="mg">Spiel und Team</span><a href="/trainer">Analyse</a><a href="/vereine">Mannschaften</a></div><div class="mgrp"><span class="mg">System</span><a href="/technik">Technik</a><a href="/sicherung">Sicherung</a><a href="/anleitung" class="cur">Anleitung</a></div><div class="mgrp acc"><a href="/settings" id="authset">Einstellungen</a><a id="authusers" href="/users" hidden>Benutzer</a><a href="#" id="authout">Abmelden</a><a href="#" id="authquit" data-quit>Programm beenden</a></div></div></div></div>
+
+<div class="wrap">
+<h1>Anleitung</h1>
+<p class="msg">Hier steht, wie jede Funktion von Highlight Desk funktioniert. Suche oben oder wähle einen Abschnitt. Klick auf eine Überschrift klappt den Abschnitt auf, Klick auf ein Bild vergrößert es. Die Bilder sind Beispiele mit Testdaten (Heim gegen Gast), bei dir sehen Namen, Logos und Clips anders aus.</p>
+<div class="bar"><input type="search" id="q" placeholder="Suchen, zum Beispiel Reel, Replay, Handy, Passwort" autocomplete="off"><button type="button" id="all">Alle aufklappen</button><button type="button" id="none">Alle zuklappen</button><button type="button" id="prt">Drucken</button></div>
+<div class="chips" id="chips"></div>
+<div id="list"></div>
+<p class="msg" id="empty" hidden>Nichts gefunden. Versuche ein anderes Wort.</p>
+<p class="msg" style="margin-top:18px">Version <b id="ver"></b>. Mehr Details zu jeder Änderung stehen in der Datei Update_Log.txt im Programmordner.</p>
+</div>
+<div id="lb"><img alt=""></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  function $(i){ return document.getElementById(i); }
+  var S = [
+  {g:'Start', t:'Einmalige Einrichtung', k:'setup installation obs websocket passwort replay puffer python',
+   b:['Das Setup (Highlight-Desk-Setup-VERSION.exe) installiert alles und erkennt selbst, ob schon eine Installation vorhanden ist. Dann aktualisiert es nur und behält Spielstände, Vereine, Clips und Einstellungen.',
+      'OBS Studio: Das Setup schaltet den WebSocket Server in OBS selbst ein. Das Passwort steht in der Datei config.json (Bereich obs, password). Standard bei neuen Installationen ist highlight-desk, Port 4455.',
+      'Replay-Puffer in OBS: Einstellungen, Ausgabe, Replay-Puffer aktivieren und die maximale Zeit auf etwa 40 Sekunden stellen. Highlight Desk schaltet den Puffer beim Verbinden selbst ein, wenn er aus ist.',
+      'OBS nimmt am besten als MP4 auf, damit die Clips im Browser abspielbar sind.',
+      'Beim ersten Start legst du am Laptop den ersten Admin an (Name und Passwort mit mindestens 8 Zeichen).']},
+  {g:'Start', t:'Am Spieltag in 6 Schritten', k:'spieltag ablauf start anpfiff aufnahme vorbereitung',
+   b:['1. Highlight Desk starten (Desktop Symbol oder Startmenü). OBS startet automatisch mit, wenn es nicht schon läuft.',
+      '2. Am Laptop anmelden. Es öffnet sich die Vorbereitung: Aktuelles Spiel beibehalten oder Neues Spiel einrichten.',
+      '3. In OBS in der Szene Spiel deine Kamera oder Capture-Karte als Quelle hinzufügen und unter das Scoreboard ziehen.',
+      '4. Im Tagger auf "Aufnahme in OBS starten" tippen. Die Videozeit läuft dann exakt mit. Startest du die Aufnahme direkt in OBS, folgt der Tagger.',
+      '5. Der Reihe nach: Anpfiff 1. Halbzeit, Halbzeitpfiff, Anpfiff 2. Halbzeit, Abpfiff. Dazwischen Tore, Karten und alle anderen Situationen antippen.',
+      '6. Nach dem Spiel: Highlights und Reel erstellen. Zum Schluss im Menü "Programm beenden" (der Stand wird vorher gesichert).']},
+  {g:'Start', t:'Anmelden, Benutzer und Rollen', k:'login anmeldung benutzer rollen admin bediener trainer passwort',
+   b:['Alles außer den OBS Overlays (/scoreboard und /info) und der Trainer Analyse braucht eine Anmeldung. Sie bleibt 7 Tage gültig.',
+      'Rollen: Admin (alles, auch Benutzer und Einstellungen), Bediener (Tagger und Editoren), Trainer (sieht nur die Analyse Seite).',
+      'Menü, Benutzer (nur Admin): Leute anlegen, Rolle ändern, Passwort zurücksetzen, löschen. Es bleibt immer mindestens ein Admin. Jeder kann sein eigenes Passwort ändern.',
+      'Nach 5 falschen Anmeldungen gibt es 5 Minuten Pause.',
+      'Admin Passwort vergessen: Datei daten/users.json löschen, Programm neu starten und den Admin neu anlegen.']},
+  {g:'Start', t:'Adresse, Domain, Handy und Tablet', k:'adresse domain https zertifikat handy tablet wlan ip port 443',
+   b:['Highlight Desk öffnet sich im Standard Browser. Die Adresse ist die IP des PCs oder, wenn eingerichtet, https://highlight-desk.silasgrbwskfotografie.de (ohne Portnummer).',
+      'Handy und Tablet müssen im selben WLAN sein. Die Windows Firewall fragt beim ersten Start eventuell nach: Zugriff für private Netzwerke erlauben.',
+      'Zertifikat auf dem Handy: http://IP-DES-PCS:8765/zertifikat aufrufen und der Schritt für Schritt Anleitung für Android oder iPhone folgen. Ohne das funktioniert alles, der Browser warnt nur.',
+      'Domain: Beim Domain Anbieter einen A-Record "highlight-desk" auf die Heimnetz IP des PCs anlegen und im Router die IP reservieren. Gilt nur im eigenen Netz.',
+      'Läuft ein anderes Programm auf Port 443 oder 80, braucht die Adresse weiter :8765. Abschalten der kurzen Adresse: "short_url": false in config.json.']},
+  {g:'Tagger', t:'Tagger: Ereignisse markieren', k:'tagger tor karte foul ecke chance markieren team spieler protokoll',
+   b:['Auf ein Ereignis tippen (Tor, Chance, Karten, Foul, Ecke und so weiter). Dann fragt der Tagger groß nach dem Team: Heim links, Gast rechts, Tasten 1 und 2 gehen auch, Esc bricht ab.',
+      'Danach kommt die Spielerabfrage mit dem Kader: antippen oder Nummer oder Name tippen und Enter. Bei Tor, Chance, Foul und Elfmeter folgt optional Vorlage oder Gefoulter. "Ohne Spieler" überspringt.',
+      'Der Zeitpunkt zählt ab dem Tipp aufs Ereignis, nicht ab der Spielerwahl. Ein Tor erscheint erst im Spielstand, wenn ein Spieler gewählt oder "Ohne Spieler" gedrückt wurde.',
+      'Im Protokoll siehst du jeden Eintrag mit Spielstand und kannst Spieler und Eintrag nachträglich ändern. Zu jeder Markierung mit Replay gibt es einen Knopf "Replay".',
+      'Reaktionszeit: Tippst du Ereignisse meist ein paar Sekunden zu spät an, trage unter Einstellungen die Reaktionszeit ein. Sie wird von der angezeigten Spielminute abgezogen.',
+      'Auswechslung steht unter Standards: erst der ausgewechselte, dann der eingewechselte Spieler. Dafür gibt es eine Einblendung, aber kein Replay.']},
+  {g:'Tagger', t:'Spielzeiten, Uhr und Aufnahme', k:'uhr videozeit aufnahme obs halbzeit abpfiff spielzeit',
+   b:['Jede OBS Aufnahme beginnt bei 00:00. Beginnst du eine neue Aufnahmedatei, startet auch die Videozeit neu.',
+      'Anpfiff, Halbzeitpfiff, Anpfiff 2. Halbzeit und Abpfiff stehen mit Videozeit, Uhrzeit und Spielzeit in der Tabelle "Spielzeiten" und im CSV Export.',
+      'Läuft OBS nicht oder ist das Passwort falsch, funktioniert der Tagger trotzdem. Die Uhr läuft dann lokal und du startest sie selbst.',
+      'Livestream: Unter den Anpfiff Tasten "Livestream starten". Zur Sicherheit zweimal tippen. In OBS vorher Dienst und Stream-Schlüssel eintragen.']},
+  {g:'Tagger', t:'Sportarten: Fußball, Handball, American Football', k:'sportart fussball handball football touchdown spielzug quarter',
+   b:['Einstellungen, Reiter Spiel: Sportart und Spielzeit wählen. Bitte vor dem Spiel einstellen, nicht während der Aufnahme.',
+      'Fußball: Karten Gelb, Gelb-Rot, Rot. Handball: Tor, 7m-Tor, Strafen (Gelb, 2 Minuten, Rot, Blau), Auszeit.',
+      'American Football: Viertel statt Halbzeiten, Punkte wie im Spiel (Touchdown 6, Field Goal 3, Extrapunkt 1, 2-Punkte 2, Safety 2). Die Zeit läuft pro Viertel nach oben. Im Stream zeigt das Scoreboard nur das Viertel.',
+      'Spielzug clippen (Football): Run, Pass oder Defensiv antippen, Team wählen, dann läuft eine Stoppuhr. Mit "Spielzug vorbei" wird der Clip gespeichert (15 Sekunden vor dem Start bis 2 Sekunden nach dem Ende). Abbrechen verwirft ihn.']},
+  {g:'Tagger', t:'Vorbereitung: Spiel einrichten', k:'vorbereitung spiel einrichten fussball.de liga ort anstoss spielinfo',
+   b:['Einstellungen, Reiter Vorbereitung (öffnet sich auch beim ersten Anmelden nach dem Start). Reihenfolge: Sportart, Heim und Gast (Verein und Mannschaft oder freie Eingabe), Spielinfo, Spielzeit, Ablauf.',
+      'Die Checkliste zeigt live: Logo und Kader vorhanden, OBS verbunden, genug Speicherplatz.',
+      '"Spiel einrichten" setzt alles in Tagger, Scoreboard und Stream. Bei "Neues Spiel beginnen" werden Uhr und alte Markierungen zurückgesetzt, der alte Stand wird vorher gesichert.',
+      'Fußball.de: Bei Fußball gibt es die Karte "Von Fussball.de laden". Spiel-Link einfügen und Laden klicken. Heim, Gast, Datum, Anstoß, Liga, Ort und Spiel-ID werden eingetragen. Klappt der Link nicht, auf der Spielseite Strg+U drücken und den Quelltext einfügen.']},
+  {g:'Tagger', t:'Mannschaften und Kader (Vereinsprofile)', k:'mannschaften vereine kader logo farbe verein profil',
+   b:['Menü, Mannschaften. Pro Verein: Name, Kürzel, Farbe, Logo und beliebig viele Mannschaften (Herren, A-Jugend und so weiter).',
+      'Pro Mannschaft ein Kader mit Nummer, Name und bei Football der Position. Spieler einzeln eintragen oder einfügen (eine Zeile pro Spieler, zum Beispiel "7 Max Mustermann").',
+      'Oben bei Heim und Gast Verein und Mannschaft wählen und "Beide übernehmen". Name, Farbe, Logo und Kader landen sofort im Tagger, Scoreboard und Stream.',
+      '"+ Neue Mannschaft" startet einen Assistenten. "Aus aktuellem Spiel" legt Heim und Gast aus dem laufenden Tagger als Vereine an.']},
+  {g:'Stream', t:'Scoreboard und Einblendungen in OBS', k:'scoreboard einblendung banner tor karte wechsel obs overlay design hell dunkel',
+   b:['Highlight Desk legt in OBS die Szene Spiel mit der Quelle Scoreboard an (Spielstand und Spielzeit). Namen, Farben und Logos kommen automatisch aus dem Tagger.',
+      'Tor, Karten und Wechsel erscheinen als Einblendung unter dem Scoreboard und verschwinden nach einigen Sekunden. Mehrere stapeln sich untereinander. Ein- und Ausschalten und Dauer: Einstellungen, Reiter Anzeige.',
+      'Design hell oder dunkel: Einstellungen, Anzeige. Alternativ an die Scoreboard Adresse &theme=light oder &theme=dark hängen.',
+      'Scoreboard anpassen: Adresse mit Zusätzen, zum Beispiel /scoreboard?pos=br&scale=1.2. Testen ohne Spiel: /scoreboard?demo=1.',
+      'Sieht ein Logo im Stream alt aus: In OBS Rechtsklick auf die Quelle, Eigenschaften, "Cache der aktuellen Seite aktualisieren".']},
+  {g:'Stream', t:'Info-Szenen: Vor dem Spiel, Halbzeit, Nach dem Spiel', k:'info szenen halbzeit vor dem spiel nach dem spiel countdown',
+   b:['Das Programm legt drei Szenen an. Vor dem Spiel: Mannschaften mit Countdown bis zum Anpfiff. Halbzeit: Halbzeitstand, Torschützen, Karten. Nach dem Spiel: Endstand, Torschützen, Karten.',
+      'Kamera: In OBS die Szene wählen, Videoaufnahmegerät hinzufügen und in der Quellenliste unter das Info-Overlay ziehen.',
+      'Die Szenen wechselst du im Tagger per Knopf unter der Vorschau. Vorschau im Browser: /info?mode=pre (oder half, post).']},
+  {g:'Stream', t:'Replay in den Stream einspielen', k:'replay stream zeitlupe uebergang analyse live medienquelle',
+   b:['Jede Markierung speichert automatisch ein Replay (standardmäßig nach dem Clip-Fenster, bei einem Tor nach etwa 25 Sekunden). Für Notiz und Spielpause gibt es keins.',
+      'Im Tagger unter dem Livestream-Knopf: "Replay in den Stream" (speichert und spielt gleich ein), "Letztes nochmal" und "Replay abbrechen".',
+      'Ablauf im Stream: Übergang, Szene Replay mit Banner REPLAY, Zeitlupe und Ereignis, dann Übergang zurück. Das Overlay Highlight-FX liegt oben in allen Szenen.',
+      'Einstellungen, Reiter Replay: Wann gezeigt wird (nur per Knopf, automatisch nach Toren, bei jeder Markierung, aus), Länge (letzte 8, 12, 15 Sekunden oder ganz) und Tempo (normal, 50 oder 25 Prozent).',
+      'Die Dateien landen im Ordner Videos\\Highlight Desk und erscheinen in allen Editoren.']},
+  {g:'Editoren', t:'Replay-Editor', k:'replay editor clip schneiden analyse live auf sendung',
+   b:['Menü, Replay-Editor: Alle gespeicherten Replays mit Spielstand und Torschütze.',
+      'Start und Ende setzen mit den Tasten I und O, Leertaste spielt ab. Dann auf Sendung schicken.',
+      'Während ein Clip läuft, steuerst du ihn wie einen Mediaplayer: Pause, 5 Sekunden vor und zurück, Klick in die Leiste, Tempo 1x, 0,5x, 0,25x, am Ende anhalten, Zurück zum Spiel.',
+      '"Analyse live" blendet den Clip in OBS ein. Pfeiltasten springen (Strg ein Bild, Umschalt eine Sekunde), Komma und Punkt gehen Bild für Bild.',
+      '"Live aus OBS anzeigen" zeigt links oben das aktuelle Programmbild des Streams.']},
+  {g:'Editoren', t:'Highlight-Editor: Clips für Instagram (9:16)', k:'highlight editor 9:16 vorlage hintergrund export banner logo zoom stern',
+   b:['Menü, Highlight-Editor. Links die Clipliste (neueste oben), in der Mitte die Vorschau, rechts Reiter: Design, Hintergrund, Einblendungen, Exportieren.',
+      'Start und Ende des Clips per Ziehen oder "Start hier" und "Ende hier" setzen. Der Stern am Clip markiert ihn fürs Reel.',
+      'Design: Vorlage (Klassisch, Teamfarben, Minimal oder "+ Eigenes Template" mit eigenem PNG 1080 x 1920), Bildaufbau (16:9 Video auf Design Hintergrund oder Bildschirm füllen), Zoom und Ausschnitt.',
+      'Hintergrund: Design mit Teamfarben, eigenes Bild oder gespeicherte Hintergründe. "Standard Hintergrund pro Team" nimmt für jeden Clip eines Teams automatisch den passenden.',
+      'Einblendungen: Ergebnis zeigen oder "vs", Ereignis Banner und dessen Größe, Logo oben (Highlight Desk, Teamlogos, eigenes) und Logo unten (Produziert durch).',
+      'Exportieren: liefert MP4 in 1080 x 1920 (oder 720 x 1280) und lädt es automatisch herunter. Dabei die Seite sichtbar lassen, das Video wird in Echtzeit aufgenommen.']},
+  {g:'Editoren', t:'Reel aus mehreren Clips', k:'reel mehrere clips intro outro musik uebergang zwischentitel 16:9 querformat',
+   b:['Im Highlight-Editor unter der Clipliste: "Reel aus mehreren Clips erstellen". Links die Clips mit Haken, Reihenfolge per Ziehen oder Pfeilen, Start und Ende pro Clip.',
+      'Die Liste zeigt dieselben Clips wie der Editor, in der Reihenfolge des Spiels. Der Haken "Nur Clips des laufenden Spiels" blendet alte Clips aus. "Nur markierte" nimmt nur Clips mit Stern.',
+      'Mitte: Vorschau mit Zeitleiste, Texten pro Clip, "Intro ansehen", "Outro ansehen", "Zwischentitel ansehen".',
+      'Rechts: Format 9:16 oder 16:9, Vorlage, Hintergrund, Logos, Intro, Outro, Originalton, Übergang (Überblenden, Wischen, Schieben, Zoom, Blitz, Harter Schnitt) mit Dauer, Musik (eigene Datei oder Bibliothek) mit Lautstärke.',
+      'Im Querformat kommt der Spielstand wahlweise aus dem Clip (OBS) oder von Highlight Desk.',
+      '"Reel erstellen" rendert in Echtzeit (Dauer gleich Reel Länge). Das Fenster offen und sichtbar lassen. Danach Vorschau und automatischer Download.']},
+  {g:'Editoren', t:'Export: Clips zuschneiden (zum Beispiel für CapCut)', k:'export zuschneiden ffmpeg zip capcut original',
+   b:['Menü, Export. Links alle Clips, rechts der Player zum Schneiden. Anfang und Ende per Ziehen, mit I und O, oder Sekunden eintippen. Pfeiltasten gehen 0,1 Sekunden (mit Shift 1 Sekunde).',
+      '"Zuschneiden und exportieren" exportiert alle angehakten Clips im Originalformat ohne Overlays. Mehrere Clips kommen als ZIP, ein einzelner direkt als Video.',
+      'Mit ffmpeg im Programmordner schneidet der Server in Sekunden (auch mit NVIDIA Grafikkarte). Ohne ffmpeg nimmt der Browser in Echtzeit auf, die Seite bleibt dann offen.',
+      'Erlaubt der Browser nur einen Download, in den Seiteneinstellungen mehrere Downloads erlauben.']},
+  {g:'Unterwegs', t:'Handy-Tagger', k:'handy tagger smartphone lan wlan markieren',
+   b:['Menü, Handy-Tagger (Adresse /handy). Links Heim, rechts Gast, große Tasten für Tor, Chance, Gelb und Rot. "Mehr Ereignisse" zeigt alle weiteren.',
+      'Einrichtung: in config.json "lan": true setzen. Adresse am Handy im selben WLAN öffnen, anmelden, dann /handy aufrufen. Tipp: Seite zum Home-Bildschirm hinzufügen.',
+      '"Rückgängig" nimmt die letzte Handy-Markierung zurück. Bricht das WLAN kurz ab, wird die Markierung nachgeschickt.',
+      'Wichtig: Der Tagger am Laptop muss offen bleiben, er setzt die Markierung und löst das Replay aus.']},
+  {g:'Stream', t:'Spielerkarte bei Replays', k:'spieler karte rueckennummer name replay erkennung kader einblendung clip',
+   b:['Im Tagger bei einem Ereignis (Tor, Chance ...) im Feld Spieler nur die Rückennummer oder einen Teil des Namens eintragen. Der Kader der Mannschaft muss dafür eingetragen sein (Menü, Mannschaften).',
+      'Beim Replay im Stream erscheint dann eine Karte mit Rückennummer in der Teamfarbe, vollem Namen, Position, Team und Minute. Hat der Spieler dasselbe schon mehrfach gemacht, steht dabei zum Beispiel "2. Tor im Spiel".',
+      'Der Highlight Editor (9:16) und das Reel tragen Name mit Nummer, Position und Zählung automatisch in die Textzeilen ein. Du kannst sie weiterhin von Hand ändern.',
+      'Steht ein Spieler nicht im Kader, zeigt Highlight Desk den Eintrag so, wie du ihn getippt hast.']},
+  {g:'Live', t:'Down und Distance (Football)', k:'down distance football first down yards goal 1st 2nd 3rd 4th versuch',
+   b:['Bei der Sportart American Football erscheint im Tagger oben unter dem Spielstand die Zeile "Down & Distance". Ein- und ausschalten kannst du sie in den Einstellungen mit dem Haken "Down & Distance bei American Football verwenden".',
+      'Down mit 1. bis 4. wählen, Yards in das Feld tippen oder Goal, 1, 5, 10 antippen. Das gelbe Feld zeigt, was im Stream steht, zum Beispiel "3rd & 5".',
+      '"Neuer Versuch (1 & 10)" setzt nach einem First Down zurück, "Nächster Down" zählt hoch, "Aus" blendet die Anzeige im Stream aus.',
+      'Im Scoreboard für OBS erscheint das gelbe Feld rechts am Balken, nur während der Viertel. In der Halbzeit und nach dem Spiel ist es weg.']},
+  {g:'System', t:'Technik Monitor (Upload, Frames, CPU)', k:'technik monitor upload bitrate frames cpu gpu speicher lte warnung stream abbruch',
+   b:['Unten links auf jeder Seite steht eine kleine Leiste mit Upload, verlorenen Frames, CPU, GPU und freiem Speicher. Grün ist in Ordnung, gelb Vorsicht, rot Gefahr. Antippen öffnet die Seite Technik (Menü, System).',
+      'Die Seite Technik zeigt die Werte groß und als Verlauf der letzten 10 Minuten. Dort stellst du auch die Ziel Bitrate ein. Bei 0 lernt das Programm den normalen Upload der letzten 3 Minuten selbst.',
+      'Warnungen kommen vor dem Abbruch: Upload fällt unter 80 Prozent (gelb) oder 50 Prozent (rot), Netzstau in OBS, verlorene Frames, CPU oder Grafikkarte am Limit, wenig Speicher. Eine Warnung erscheint erst nach etwa 6 Sekunden, damit nichts flackert. Bei rot gibt es zusätzlich einen Warnton (abschaltbar).',
+      'Bricht der Stream ab, steht 90 Sekunden lang eine Meldung oben. Die Grafikkartenlast gibt es nur bei Nvidia. Das LTE Signal folgt in einer späteren Version.']},
+  {g:'Live', t:'Stream Deck (nur American Football)', k:'stream deck elgato streamdeck taste down distance run pass defensiv special teams spielzug clip',
+   b:['Das Stream Deck XL mit 32 Tasten steuert bei American Football Down, Distance und die Spielzug Clips. Bei Fußball und Handball tut es nichts. Der Tagger muss offen sein.',
+      'Einrichten: Menü System, Technik, Karte Stream Deck, "Zugang erzeugen". Dort steht das Tastenfeld in der Reihenfolge des Stream Decks (4 Reihen mit je 8 Tasten). Ein Klick auf eine Taste kopiert deren Adresse.',
+      'Am schnellsten geht es mit dem Knopf "Fertiges Profil laden" auf der Karte: Datei doppelt anklicken, die Stream Deck Software importiert das Profil mit allen Tasten und deinem Zugang. Funktioniert der Import nicht, geht es von Hand: In der Stream Deck Software ziehst du pro Taste die Aktion "Website" (Ordner System) auf die Taste, fügst die Adresse ein und setzt den Haken "GET Anfrage im Hintergrund", damit sich kein Browser öffnet. Titel und Symbol wählst du selbst. "Alle 32 Adressen kopieren" gibt dir die ganze Liste auf einmal.',
+      'Hauptseite: Reihe 1 mit 1st bis 4th Down, Neuer Versuch (1 & 10), Nächster Down, Goal und Anzeige aus. Reihe 2 und 3 mit Distance 1 bis 10. Dazu Spielzug vorbei, Abbrechen und Run, Pass, Defensiv und Special Teams für Heim und Gast. Vier Ordner: Mehr Yards (11 bis 41, nach dem Tippen springt das Stream Deck automatisch zur Hauptseite zurück), Punkte (Touchdown, Field Goal, Extrapunkt, 2 Punkte, Safety, Big Play), Defense und Strafen (Interception, Fumble, Sack, Turnover, Flag, Disqualifikation, Challenge) und Standards und Unterbrechungen (Kickoff, Punt, Return, Auszeit, Verletzung). In den Ordnern gibt es alles für Heim und Gast, oben links ist die Zurück Taste.',
+      'Spielzug clippen: Taste Run Heim startet den Spielzug, Taste Spielzug vorbei beendet ihn und schneidet den Clip. Drückst du die nächste Spielzug Taste, bevor du Spielzug vorbei gedrückt hast, wird der laufende Spielzug automatisch beendet. Abbrechen verwirft ihn.',
+      'Ist unter Einstellungen im Tagger "Nach jeder Markierung den Spieler abfragen" an, öffnet sich bei Ordner Tasten wie Touchdown oder Sack wie sonst die Spielerauswahl im Tagger. Du kommst aus einem Ordner mit der Zurück Taste wieder auf die Hauptseite. Die Adressen enthalten einen geheimen Zugang, gib sie nicht weiter. Neu erzeugen macht die alten ungültig, Ausschalten sperrt das Stream Deck.']},
+  {g:'System', t:'Webseite: Spielstand an den Hub senden', k:'webseite hub livescore spielstand live token tigers homepage naechstes spiel',
+   b:['Highlight Desk kann den Spielstand live an die Webseite der Emden Tigers (den Hub) schicken. Dort erscheint er auf der Seite Spielstand und kann auf der Startseite neben dem nächsten Spiel angezeigt werden.',
+      'Einrichten: Im Hub unter Einstellungen ein Token erzeugen und kopieren. Dann in Highlight Desk im Menü System unter Technik ganz unten die Karte Webseite öffnen. Adresse des Hubs eintragen (mit https://), Token einfügen, Seite der Tigers wählen (Heim oder Gast im Tagger) und Speichern.',
+      '"Verbindung testen und Spiele laden" prüft die Zugangsdaten und holt die Spiele aus dem Hub. Wähle dort das Spiel aus, damit der Endstand nach dem Abpfiff automatisch im Hub im Spiel eingetragen wird. Dann Haken bei Spielstand senden setzen und speichern.',
+      'Gesendet wird erst nach dem Anpfiff im Tagger: Stand, Viertel oder Halbzeit, Down und Distance und die letzten Punkte (Touchdown, Field Goal usw.). Namen von Spielern zeigt die Webseite nur, wenn der Hub das erlaubt. Spiele musst du nicht abtippen: In der Vorbereitung gibt es oben die Karte Von der Webseite laden. Spiel wählen und Übernehmen trägt Mannschaften, Datum, Anstoß, Liga und Ort ein und verknüpft das Spiel mit dem Livescore.',
+      'Das Token steht nur auf diesem PC in der Datei daten/hub.json und wird nie auf Seiten oder in Exporten angezeigt. Die Karte sehen nur Admins. Fällt das Internet aus, sendet Highlight Desk weiter und holt den Stand nach. Auf der Karte steht, ob die Verbindung steht.']},
+  {g:'System', t:'Export und Import (Umzug, Ausfall)', k:'export import sicherung umzug neuer pc vereine kader logos sponsoren vorlagen hdexport datei',
+   b:['Menü, Sicherung, Abschnitt "Vereine, Sponsoren und Vorlagen mitnehmen". "Export Datei herunterladen" speichert alles in einer Datei (.hdexport): Vereine, Mannschaften, Kader, Farben, Vereinslogos, Sponsoren mit Logos, Szenen, Vorbereitung, Kommentator Notizen und die Vorlagen für Nutzungshinweise.',
+      'Die Datei regelmäßig auf einen USB Stick oder in die Cloud legen. Als Admin lassen sich auch die Einstellungen (config.json) mitnehmen, die Datei enthält dann das OBS Passwort und gehört nicht in fremde Hände.',
+      'Import: auf dem neuen oder wiederhergestellten PC Highlight Desk starten, Sicherung öffnen, "Export Datei wählen". Die Zusammenfassung zeigt, was drin ist. "Zusammenführen" lässt Vorhandenes stehen und überschreibt nur gleiche Einträge, "Ersetzen" ersetzt Vereine und Sponsoren komplett.',
+      'Vor jedem Import legt Highlight Desk automatisch eine Kopie des aktuellen Stands an (Ordner daten/export-sicherungen, die letzten 5 bleiben). Aufnahmen, Replays und Spielstände sind nicht enthalten, die gibt es über die Spielstand Sicherungen und die Ordner mit den Videos.']},
+  {g:'Stream', t:'Sponsoren einblenden', k:'sponsoren sponsor einblendung logo lower third eckbanner vollbild halbzeit spielzug fester streifen obs',
+   b:['Menü, Sponsoren (Adresse /sponsoren). Mit "Sponsor anlegen" Name, Logo, Art der Einblendung und Dauer festlegen. Die Vorschau rechts zeigt sofort, wie es im Stream aussieht.',
+      'Arten: Streifen unten links (Lower Third), Eckbanner oben rechts oder Vollbild. "Einsatz" bestimmt, wann der Sponsor automatisch kommt: überall, nur zwischen Spielzügen, nur in der Halbzeit oder nur von Hand.',
+      'Fester Sponsor: Haken setzen, dann läuft das Logo dauerhaft als kleiner Streifen "Unterstützt von" mit. Mehrere feste Sponsoren wechseln sich ab. Die Ecke und die Zeit je Logo stehen unter Automatik.',
+      'OBS wird automatisch vorbereitet: Highlight Desk legt die Quelle "Highlight-Sponsor" in der Spiel- und der Halbzeit-Szene an. Mit "OBS vorbereiten" lässt sich das jederzeit nachholen.',
+      'Automatik: American Football blendet nach jedem beendeten Spielzug (Tagger) einen Sponsor ein, mit Mindestabstand. Fußball wechselt in der Halbzeit alle paar Sekunden. Zusätzlich optional alle X Minuten während das Spiel läuft. Es kommt immer der Sponsor dran, der bisher am seltensten gezeigt wurde.',
+      'Szenen: Unter "Szenen" mehrere Sponsoren als Timeline anlegen. Schritte per Ziehen oder Pfeilen sortieren, je Schritt Dauer und Pause einstellen. Eine Szene lässt sich abspielen oder in der Automatik für Spielzug, Halbzeit oder feste Abstände auswählen.',
+      'Halbzeit: Setzt du im Tagger die Halbzeit, springt OBS automatisch in die Szene Halbzeit, der feste Sponsoren Streifen verschwindet und die Halbzeit Sponsoren laufen. In der 2. Halbzeit geht es automatisch zurück in die Spiel Szene.',
+      '"Zeigen" blendet einen Sponsor sofort ein. Bei jedem Sponsor steht, wie oft und wie lange er gezeigt wurde, als Nachweis für den Sponsor. Während eines Replays wird nichts eingeblendet.']},
+  {g:'Unterwegs', t:'Kommentator-Panel (Tablet)', k:'kommentator kommentar panel tablet kader spieler notizen livestream',
+   b:['Menü, Kommentator (Adresse /kommentator). Gedacht für das Tablet des Livestream-Kommentators, im selben WLAN (config.json "lan": true) oder am Laptop.',
+      'Oben stehen Teams, Spielstand und Uhr. Links der Kader beider Mannschaften mit Nummer und Position, mit Suche und Filter nach Position. Die Position steht im Kader hinter einem Komma, zum Beispiel "12 Max Muster, QB".',
+      'Auf jeder Spielerkarte stehen die aktuellen Werte aus dem Spiel (Tore, Touchdowns, Sacks, Karten und so weiter), sie füllen sich von selbst, sobald im Tagger Spieler zu Ereignissen gewählt werden.',
+      'Spieler antippen: Alle Aktionen mit Spielzeit, ein Notizfeld und der Stern "In den Fokus". Fokus Spieler stehen rechts oben, damit man sie sofort findet.',
+      'Oben rechts das Live-Bild: "Kameras suchen" antippen, Kamera erlauben und zum Beispiel die OBS Virtuelle Kamera oder Highlight-Desk Cam wählen. Die Wahl wird gemerkt. Größe und Vollbild lassen sich einstellen. Die Kamera braucht eine sichere Verbindung (https mit installiertem Zertifikat, Seite /zertifikat), am Laptop selbst über localhost.',
+      'Rechts außerdem: letzte Ereignisse, Notizen je Mannschaft und ein freies Feld für Spielnotizen. Alles wird auf dem Laptop gespeichert, mehrere Tablets sehen dieselben Notizen.']},
+  {g:'Unterwegs', t:'Trainer-Analyse (Tablet)', k:'trainer analyse tablet zeitlupe zeichnen schleife notiz vollbild',
+   b:['Adresse: Rechner-Adresse plus /trainer (Menü, Analyse). Ohne Anmeldung erreichbar, solange "trainer_open" in config.json an ist. Sonst Login mit der Rolle Trainer.',
+      'Clips filtern nach Team, Ereignis und Spieler. Der Clip startet kurz vor dem Ereignis, "Zum Ereignis" springt zum Moment.',
+      'Werkzeuge: Zeitlupe (0,25x, 0,5x), Bild für Bild, Schleife A bis B, Zoom, Zeichnen (Stift, Linie, Pfeil, Kreis), Bild speichern, Merkliste und Notizen (auf dem Gerät gespeichert).',
+      'Vollbild: iPad Teilen, Zum Home-Bildschirm. Android Browser-Menü, Zum Startbildschirm. Der Knopf oben rechts im Video macht das Video groß.']},
+  {g:'System', t:'Sicherung und Ausfallschutz', k:'sicherung backup wiederherstellen absturz speicherplatz warnung',
+   b:['Der Spielstand mit allen Markierungen wird etwa jede Minute gesichert und sofort, bevor Markierungen verloren gehen würden (zum Beispiel beim Zurücksetzen). Es bleiben die letzten 80 Sicherungen.',
+      'Menü, Sicherung: alten Stand wiederherstellen (der aktuelle wird vorher selbst gesichert), herunterladen oder jederzeit "Jetzt sichern". Offene Tagger Fenster laden danach automatisch neu.',
+      'Die Warnleiste oben meldet wenig Speicherplatz (unter 15 GB gelb, unter 5 GB rot), OBS nimmt nicht auf oder OBS ist nicht verbunden.',
+      'Nach Absturz oder Stromausfall zeigt ein blauer Hinweis, dass die Markierungen wiederhergestellt sind.']},
+  {g:'System', t:'Einstellungen, Module und OBS Verbindung', k:'einstellungen module obs passwort websocket kamera anleitung virtuelle kamera',
+   b:['Menü, Einstellungen mit vier Reitern: Spiel, Replay, Anzeige, System. Der zuletzt offene Reiter wird gemerkt.',
+      'System, Module (nur Admin): Seiten und OBS Funktionen einzeln abschalten (Replay-Editor, Highlight-Editor, Export, Trainer-Analyse, Handy, Vereine, Replay-Puffer, Virtuelle Kamera, Info-Szenen, OBS Autostart, Kamera Anleitung). Für schwache Rechner sinnvoll.',
+      'OBS Passwort ändern: System, "OBS Verbindung (WebSocket)". Danach in OBS unter Werkzeuge, WebSocket Servereinstellungen dasselbe Passwort eintragen.',
+      'OBS Vorschau im Tagger: Quelle "OBS Virtual Camera" wählen (Kameras suchen, Zugriff erlauben). Die Kamera darf nur von einer Anwendung gleichzeitig genutzt werden.',
+      'Die Kamera Anleitung in den OBS Szenen ist ein gesperrtes Bild und kann in OBS gelöscht werden.']},
+  {g:'System', t:'Programm beenden und Ordner', k:'beenden ordner videos daten config update log',
+   b:['Menü, Programm beenden: warnt, wenn die Uhr läuft oder OBS noch aufnimmt, und sichert den Stand. Schließt du alle Fenster am PC, beendet sich das Programm nach etwa 12 Sekunden selbst (während einer Aufnahme erst danach).',
+      'Clips und Replays: Videos\\Highlight Desk. Daten, Sicherungen und Protokoll (server.log): Ordner daten im Programmordner. Einstellungen für Fortgeschrittene: config.json.',
+      'Update: Neue Setup Datei starten, sie erkennt die vorhandene Installation und aktualisiert. Die Versionen stehen in Update_Log.txt.']},
+  {g:'Hilfe', t:'Wenn etwas nicht geht', k:'problem fehler hilfe standbild schwarz kamera obs verbindung',
+   b:['Tagger zeigt OBS nicht verbunden: OBS läuft? WebSocket aktiv? Passwort in config.json gleich wie in OBS?',
+      'Kein Replay gespeichert: Replay-Puffer in OBS an? Erst nach dem Clip-Fenster und der Spielerabfrage wird gespeichert.',
+      'Reel oder Export bleibt hängen oder zeigt ein Standbild: Fenster offen und sichtbar lassen, kein anderes Programm in den Vordergrund holen, Chrome oder Edge nutzen. Der Clip muss im Browser abspielbar sein (MP4 mit H.264).',
+      'Schwarze Balken im OBS Bild der Capture Card: Kamera auf Vollbild-HDMI stellen und in der Capture Software die EDID Einstellung auf Standard setzen.',
+      'Browser warnt "Nicht sicher": Zertifikat am Handy über /zertifikat installieren. Firefox hat einen eigenen Speicher, dort einmal "Erweitert" und "Weiter".',
+      'Etwas anderes: server.log im Ordner daten ansehen und die Datei schicken.']}
+  ];
+
+  var IMG = {
+    'Tagger: Ereignisse markieren': [['tagger','Der Tagger: links die OBS Vorschau mit Szenenwahl, rechts Spielstand, Videozeit, Anpfiff Tasten und darunter alle Ereignisse.'],['tagger-team','Nach dem Tipp auf ein Ereignis fragt der Tagger nach dem Team (Heim links, Gast rechts).'],['tagger-standards','Weiter unten: Tabelle Spielzeiten und das Protokoll. Jeder Eintrag lässt sich aufklappen und ändern.']],
+    'Vorbereitung: Spiel einrichten': [['vorbereitung','Die Vorbereitung beim Start: aktuelles Spiel beibehalten oder neues Spiel einrichten.'],['einst-vorb','Im Reiter Vorbereitung in den Einstellungen steht dieselbe Maske.']],
+    'Mannschaften und Kader (Vereinsprofile)': [['vereine','Oben Heim und Gast wählen, dann "Beide übernehmen". Links "+ Neue Mannschaft" und "Aus aktuellem Spiel".']],
+    'Replay-Editor': [['replays','Links die Replays, in der Mitte die Vorschau mit Zeitleiste, rechts der Block "Auf Sendung" mit den Knöpfen für den Stream.']],
+    'Highlight-Editor: Clips für Instagram (9:16)': [['hl-design','Reiter Design: Vorlage, Bildaufbau, Zoom und Ausschnitt.'],['hl-hintergrund','Reiter Hintergrund: Design, eigenes Bild, gespeicherte Hintergründe und Standard pro Team.'],['hl-einblendungen','Reiter Einblendungen: Ergebnis, Banner, Logo oben und unten.'],['hl-export','Reiter Exportieren: Qualität und Erstellen.']],
+    'Reel aus mehreren Clips': [['reel','Die Reel Ansicht: links die Clips, in der Mitte die Vorschau, rechts alle Einstellungen.']],
+    'Export: Clips zuschneiden (zum Beispiel für CapCut)': [['export','Die Export Seite mit Clipliste und Schnitt Player.']],
+    'Handy-Tagger': [['handy','Der Handy-Tagger: große Tasten für Heim und Gast.']],
+    'Trainer-Analyse (Tablet)': [['trainer','Die Trainer-Analyse mit Filter links, Video in der Mitte und Werkzeugen darunter.']],
+    'Sicherung und Ausfallschutz': [['sicherung','Die Sicherungsseite mit allen Ständen zum Wiederherstellen.']],
+    'Anmelden, Benutzer und Rollen': [['benutzer','Menü, Benutzer (nur Admin): Leute anlegen, Rolle ändern, Passwort zurücksetzen.']]
+  };
+  S.forEach(function(x){ if(IMG[x.t]) x.img = IMG[x.t]; });
+  function after(title, obj){ for(var i = 0; i < S.length; i++){ if(S[i].t === title){ S.splice(i + 1, 0, obj); return; } } S.push(obj); }
+
+  after('Spielzeiten, Uhr und Aufnahme', {g:'Tagger', t:'Der Tagger Bildschirm im Überblick', k:'bildschirm aufbau ueberblick vorschau szene knoepfe',
+    b:['Links: OBS Vorschau. Darüber stehen die Anzeigen AUFNAHME und LIVESTREAM, die Quelle (OBS Standbilder oder eine Kamera) und der Regler Größe. Darunter wechselst du die OBS Szene: Szene, Pause, Halbzeit, Spiel, Replay.',
+       'Rechts oben: Menü, darunter der Kopf mit Spielinfo, Teamnamen und Spielstand. Danach die Videozeit (Aufnahme Uhr) und die Spielzeit.',
+       'Es folgen die Tasten für Aufnahme, Anpfiff, Halbzeitpfiff, Anpfiff 2. Halbzeit, Abpfiff, Livestream sowie "Replay in den Stream" und "Letztes nochmal". Mit "Uhr -5 s", "Uhr +5 s" und "Uhr setzen" gleichst du die Videozeit ab, mit "Spielzeit +10 s" und "-10 s" die Spielminute.',
+       'Danach die Ereignis Tasten in Gruppen: Tore und Torchancen, Karten und Strafen, Standards und so weiter. Ganz unten die Tabelle Spielzeiten und das Protokoll.',
+       'Größe der Vorschau: Regler über dem Bild oder die senkrechte Linie zwischen Vorschau und Funktionen ziehen. "Standard" (oder Doppelklick auf die Linie) stellt die normale Größe wieder her.'],
+    img:[['tagger','Beispiel mit Testdaten.']]});
+
+  after('Der Tagger Bildschirm im Überblick', {g:'Tagger', t:'Protokoll bearbeiten und CSV', k:'protokoll bearbeiten loeschen csv zuruecksetzen clip fenster zuschlag notiz torschuetze vorlage',
+    b:['Jede Markierung steht im Protokoll mit Videozeit, Ereignis und Spielstand. Ein Klick öffnet den Eintrag: Team ändern, Notiz eintragen, Torschütze und Vorlage eintragen oder ändern. Das X löscht den Eintrag.',
+       '"Letzten löschen" nimmt die letzte Markierung weg. "CSV speichern" lädt alle Markierungen mit Videozeit, Uhrzeit und Spielzeit herunter, zum Beispiel für den Schnitt in einem anderen Programm.',
+       '"Alles zurücksetzen" beginnt ein neues Spiel mit leerem Protokoll. Der alte Stand wird vorher automatisch gesichert (Seite Sicherung).',
+       'Clip-Fenster Zuschlag (vorher und nachher in Sekunden): macht die Clips für alle Markierungen länger. Leer oder 0 heißt Standardwerte.',
+       'Der Name des Torschützen steht danach auch im Dateinamen des Replays, in der Einblendung, und in den Highlights.']});
+
+  after('Protokoll bearbeiten und CSV', {g:'Tagger', t:'Zeitstempel und Kapitel in der Aufnahme', k:'zeitstempel kapitel kapitelmarken chapter youtube beschreibung aufnahme obs ffmpeg',
+    b:['Im Tagger unter Protokoll gibt es zwei Knöpfe: "Zeitstempel kopieren" und "Kapitel in Aufnahme".',
+       'Zeitstempel kopieren: legt eine Liste in die Zwischenablage, zum Beispiel "0:00 Start der Aufnahme", "10:42 Tor 1:0 (Max Mustermann, Heim, 11.)". Die Liste passt direkt in die YouTube Beschreibung, dort entstehen daraus Kapitel.',
+       'Kapitel in Aufnahme: Du wählst eine OBS Aufnahme aus dem Aufnahme Ordner. Highlight Desk schreibt alle Zeitstempel als Kapitelmarken mit Beschriftung in eine Kopie "... mit Kapiteln". Das Original bleibt unverändert, das Video wird nicht neu berechnet (dauert nur Sekunden bis wenige Minuten).',
+       'Aufbau der Kapitel: Standardnamen sind "Vor dem Spiel", "1. Halbzeit", "Halbzeitpause", "2. Halbzeit" und "Nach dem Spiel" (bei Football die Viertel). Nur der Bereich eines Tor Clips (von bis, wie in der CSV) heißt nach dem Tor, zum Beispiel "Tor 1:0 (Max, Heim, 11.)". Danach gilt wieder der Standardname.',
+       'Anzeige: VLC und viele Player zeigen die Kapitel in der Leiste und springen per Klick oder Taste hin. YouTube liest Kapitel nur aus der Beschreibung, nicht aus der Datei, dafür ist die Textliste gedacht.',
+       'Dateiname: Die Kopie heißt wie das Spiel, zum Beispiel "FT Groß Midlum II gegen SV Concordia Suurhusen II 2026-10-25 mit Kapiteln.mp4", und der Titel in den Dateiinformationen ist ebenfalls der Spielname. Neue OBS Aufnahmen, die du über den Tagger startest, heißen außerdem schon beim Aufnehmen "Datum Uhrzeit Heim gegen Gast".',
+       'Marker für Schnittprogramm (SRT): erzeugt eine Untertitel Datei (.srt) mit allen Zeitstempeln. Importierst du sie in Filmora (Titel, Untertitel, Datei importieren, die Benennung unterscheidet sich je nach Version), liegen die Ereignisse beschriftet an der richtigen Stelle auf der Timeline, jeweils 5 Sekunden lang. Es sind Untertitel Blöcke, keine echten Marker. Die Untertitel kannst du anschließend löschen oder als Orientierung nutzen.',
+       'Voraussetzung: ffmpeg im Programmordner (das Setup kann es installieren). Die Videozeit der Markierungen gilt ab Start der OBS Aufnahme. Wähle deshalb die passende Aufnahme, Zeitstempel hinter dem Ende der Datei werden ausgelassen.']});
+
+  after('Einstellungen, Module und OBS Verbindung', {g:'System', t:'Einstellungen: Reiter Spiel und Anzeige', k:'einstellungen spiel anzeige sportart design tor einblendung vorschau qualitaet',
+    b:['Spiel: Sportart (Fußball, Handball, American Football), Minuten pro Halbzeit beziehungsweise Viertel und die Spielinfo Zeile über dem Spielstand (zum Beispiel "Herren, 3. Kreisklasse | So, 25.10.2026, 10:30"). Die Sportart bitte nur vor dem Spiel ändern.',
+       'Anzeige, Tor-Einblendung: Haken zum Ein- und Ausschalten und die Anzeigedauer in Sekunden. Gilt auch für Karten und Wechsel.',
+       'Anzeige, Design: Tagger und Scoreboard getrennt auf Schwarz (dunkel) oder Weiß (hell). Die Wahl für den Tagger gilt nur für dieses Gerät, Handy und Laptop können also verschieden sein.',
+       'Anzeige, Vorschau im Tagger: Qualität der OBS Standbilder (niedrig spart Rechenleistung). Eine ausgewählte Kamera wie "OBS Virtual Camera" zeigt dagegen flüssiges Video ohne Ton.'],
+    img:[['einst-spiel','Reiter Spiel.'],['einst-anzeige','Reiter Anzeige.']]});
+
+  after('Einstellungen: Reiter Spiel und Anzeige', {g:'System', t:'Einstellungen: Reiter Replay', k:'replay einstellungen spielerabfrage speichern zeitpunkt sekunden davor danach reaktionszeit stream laenge geschwindigkeit football spielzug',
+    b:['Spielerabfrage: Nach jeder Markierung den Spieler abfragen (der Name kommt in den Clip Namen). Optional zusätzlich den zweiten Spieler (Vorlage, Gefoulter, Passgeber). Beim Wechsel werden immer beide gefragt.',
+       'Replay speichern: Haken "Bei jeder Markierung ein Replay speichern". Zeitpunkt: nach einigen Sekunden (empfohlen, die Szene ist ganz im Clip) oder sofort beim Tippen (nur der Moment davor).',
+       'Replay Länge je Ereignisart: Sekunden davor und danach für Tore, Karten und Standards. Leer bedeutet Standardwerte. Davor plus danach darf nicht länger sein als der Replay-Puffer in OBS.',
+       'Reaktionszeit in Sekunden: Wenn du meist zu spät antippst, wird sie von der angezeigten Spielminute abgezogen. Der Replay Ausschnitt ändert sich dadurch nicht.',
+       'Replay im Stream: zeigen nur per Knopf, automatisch nach Toren, automatisch bei jeder Markierung oder aus. Länge: letzte 8 bis 45 Sekunden oder ganzer Clip. Geschwindigkeit: normal, Zeitlupe 50 oder 25 Prozent.',
+       'American Football: Haken, ob der Clip erst mit "Spielzug vorbei" gespeichert wird, dazu Sekunden vor dem Start und nach dem Ende.',
+       '"Replay jetzt speichern" löst von Hand ein Replay aus.'],
+    img:[['einst-replay','Reiter Replay.']]});
+
+  after('Einstellungen: Reiter Replay', {g:'System', t:'Zielordner für Clips und Aufnahmen', k:'zielordner ordner pfad videos clips aufnahme verschieben speichern festplatte',
+    b:['Einstellungen, Reiter System, Kasten Zielordner. Hier legst du fest, wohin Highlight Desk die Replay Clips und die Spielaufnahmen schreibt.',
+       'Gib den kompletten Pfad an, zum Beispiel D:\\Videos\\Highlight Desk. {Videos} steht für den Ordner Videos deines Benutzers. Die Zeile "Ergibt" zeigt den fertigen Pfad.',
+       '"Auswählen" öffnet den Ordner Dialog. Der Haken "Vorhandene Replay Clips in den neuen Ordner verschieben" nimmt die alten Clips mit. Danach "Speichern".',
+       'Der Aufnahme Ordner wird in OBS gesetzt, sobald OBS verbunden ist (ab OBS 30.2). Der neue Clip Ordner gilt sofort für neue Replays.',
+       'Tipp: Wähle eine Platte mit genug Platz. Ein Spiel mit Aufnahme braucht schnell mehrere GB.'],
+    img:[['einst-system','Reiter System mit Zielordner, OBS Verbindung und Modulen.']]});
+
+  after('Zeitstempel und Kapitel in der Aufnahme', {g:'Unterwegs', t:'Spiel für den Viewer weitergeben', k:'viewer paket hdspiel weitergeben verschicken zip video trainer verein',
+    b:['Einstellungen, Reiter System, Bereich "Spiel für den Viewer". Hier erstellst du ein fertiges Paket für den Highlight Desk Viewer, das du verschicken kannst.',
+       'Wähle die Aufnahme des Spiels und klicke auf "Paket mit Video herunterladen (ZIP)". Im ZIP liegt ein Ordner mit dem Spielvideo und der Datei .hdspiel. Beide heißen wie das Spiel, zum Beispiel "FT Groß Midlum II gegen SV Concordia Suurhusen II 2026-10-25".',
+       'Die Datei .hdspiel enthält Teams mit Farben, Datum, Liga, Endstand, die Halbzeiten (für die Spielminute) und alle Markierungen aus dem Tagger mit Videozeit, Team, Spielstand, Spieler und Notiz.',
+       'Videoqualität: "Ausgewogen" (Standard) rechnet das Video auf 1080p mit 30 Bildern pro Sekunde um und macht es deutlich kleiner, bei guter Bildqualität zum Analysieren. "Klein" nimmt 720p und ist am kleinsten. "Original" packt die Datei unverändert ein (sehr groß, kein Warten). Das Umrechnen läuft im Hintergrund mit Fortschrittsbalken, danach startet der Download automatisch. Es braucht ffmpeg im Programmordner.',
+       'Dauer: Eine ganze Spielaufnahme umzurechnen dauert je nach Rechner länger als eine halbe Stunde. Mit dem Haken "Mit der Grafikkarte berechnen" (erscheint, wenn eine NVIDIA oder AMD Grafikkarte erkannt wird) geht es deutlich schneller, die Datei wird dann etwas größer. Das Notebook darf dabei am Strom hängen bleiben.',
+       '"Nur Spieldatei (.hdspiel)" lädt nur die kleine Datei ohne Video. Dann legst du das Video selbst in denselben Ordner. Der Viewer findet es über den Dateinamen.',
+       'Das Komplettpaket ist eine ZIP mit drei Teilen: dem Viewer Programm (.exe), der Anleitung (PDF) und einer zweiten ZIP mit dem Spiel (endet auf Viewer-Paket.zip). Die zweite ZIP wird nicht entpackt, der Viewer öffnet sie direkt.',
+       'Viewer Programm und Anleitung kommen aus dem Ordner viewer im Programmordner. Unter "Dateien im Komplettpaket" kannst du dort Dateien hinzufügen, ersetzen oder entfernen, oder du änderst den Ordner von Hand (neue Viewer Version einfach hineinlegen, alte löschen). Dateien mit _ am Anfang werden nicht eingepackt.',
+       'Der Empfänger entpackt das ZIP, startet den Viewer und öffnet die Datei .hdspiel. Hinweis: Eine ganze Spielaufnahme ist mehrere GB groß, das Herunterladen dauert und braucht entsprechend Speicherplatz.',
+       'Passt die Aufnahme zeitlich nicht zu den Markierungen (zum Beispiel später gestartet), kann der Empfänger im Viewer unter Spielinfos alle Szenen um X Sekunden verschieben.']});
+
+  after('Zielordner für Clips und Aufnahmen', {g:'System', t:'Tastenkürzel', k:'tastenkuerzel tasten shortcuts leertaste pfeil i o komma punkt esc enter',
+    b:['<table class="tbl"><tr><td>Replay-Editor</td><td>I setzt den Start, O das Ende, Leertaste spielt ab und hält an.</td></tr><tr><td>Analyse live</td><td>Pfeil links und rechts springen. Mit Strg ein Bild, mit Umschalt eine Sekunde. Komma und Punkt gehen Bild für Bild.</td></tr><tr><td>Export</td><td>I Start, O Ende, Leertaste Abspielen, Pfeile 0,1 Sekunden, mit Umschalt 1 Sekunde.</td></tr><tr><td>Team Abfrage</td><td>1 Heim, 2 Gast, Esc bricht ab.</td></tr><tr><td>Spielerabfrage</td><td>Nummer oder Name tippen, Enter bestätigt.</td></tr></table>']});
+
+  after('Highlight-Editor: Clips für Instagram (9:16)', {g:'Editoren', t:'Eigene Vorlagen, Hintergründe und Logos', k:'vorlage template hintergrund eigenes bild logo team logo ersetzen raster png',
+    b:['Eigene Vorlage: Im Reiter Design "+ Eigenes Template". Name, Grundstil, Tafel, Schrift und Akzentfarbe wählen, optional ein eigenes PNG (1080 x 1920, transparent) als Rahmen. Ein Raster zum Gestalten lässt sich laden (Oben und unten verdeckt die App).',
+       'Hintergründe: Im Reiter Hintergrund ein Bild wählen (am besten 1080 x 1920), einen Namen eingeben und speichern. Gespeicherte Hintergründe stehen auf allen Geräten bereit und lassen sich umbenennen oder löschen.',
+       'Standard Hintergrund pro Team: Für Heim und Gast je einen Hintergrund wählen. Jeder Clip des Teams nimmt ihn automatisch (zum Beispiel Groß-Midlum immer Rot). Die Zuordnung gilt über den Teamnamen.',
+       'Team-Logo ersetzen (im Reel Fenster, rechts): Heim und Gast ein anderes Logo geben. Das gilt auch im Tagger und im Stream.',
+       'Logo oben: Highlight Desk, Teamlogos, nur Heim, nur Gast, eigenes Logo oder keins. Logo unten: "Produziert durch" ein oder aus.']});
+
+  after('Reel aus mehreren Clips', {g:'Editoren', t:'Stream vorbereiten (Titel, Beschreibung, Thumbnail)', k:'stream titel beschreibung thumbnail youtube facebook livestream hintergrund wappen hashtags',
+   b:['Menü, Stream. Die Seite holt Mannschaften, Liga und Datum aus dem aktuellen Spiel. Mit "Aus aktuellem Spiel übernehmen" liest du sie neu ein. Alle Felder lassen sich ändern.',
+      'Text: Stil (locker, sachlich, kurz) und Plattform wählen, Häkchen setzen und "Texte erzeugen" drücken. Du bekommst drei Titelvorschläge (YouTube bis 100 Zeichen) und eine Beschreibung mit Hashtags. Jeder Text lässt sich ändern und kopieren.',
+      'Thumbnail: 1280 x 720 mit beiden Wappen (aus Mannschaften), VS, Teamnamen und Unterzeile. Unter "1. Layout" wählst du per Vorschaukachel eines von vier Layouts: Duell, Scoreboard, Highlight Desk (wie die Oberfläche) oder Plakat. Dazu LIVE Markierung, Datum und Akzentfarbe.',
+      'Kommentar und Vermerke: Im Feld "Kommentar" wählst du "Ohne Live-Kommentar", "Mit Kommentator" oder "Nicht erwähnen". Bei "Ohne Live-Kommentar" steht im Thumbnail ein Hinweis und in der Beschreibung die Zeile "Hinweis: Dieser Stream läuft ohne Live-Kommentar." Dazu kannst du einen eigenen Vermerk schreiben (zum Beispiel zur Bildqualität). Die Vermerke im Thumbnail lassen sich ausschalten.',
+      'Produziert durch: unten im Thumbnail steht mit Firmenlogo und Highlight Desk Logo, wer den Stream produziert. Das Firmenlogo lädst du einmal hoch (PNG mit transparentem Hintergrund, hell auf dunkel), ohne Logo steht der Name silasgrbwsk.fotografie dort. Beides lässt sich einzeln ausschalten.',
+      '2. Hintergrund: Zuerst die schlichten Hintergründe (Schwarz, Anthrazit, Nachtblau, Tannengrün, Heimfarbe, Gastfarbe, Heim und Gast, Lichtkegel). Dann die zur Sportart passenden: Fußball (Rasen, Flutlicht Abend, Taktiktafel), Handball (Hallenboden Holz oder Blau, Hallen Spot dunkel) und American Football (Feld mit Yard Linien, Endzone in Heimfarbe, Stadion Nacht). Die Auswahl richtet sich nach der gewählten Sportart.',
+      'Weitere Hintergründe: Spielfeldlinien dunkel und Heim und Gast geteilt. Eigenes Hintergrundbild: Kachel "Eigenes Bild" anklicken, Bild wählen und mit "Abdunkeln" die Lesbarkeit einstellen. Das Bild bleibt in diesem Browser gespeichert.',
+      'Download als JPG oder PNG. Hat ein Verein kein Wappen, zeigt das Thumbnail einen Kreis in der Teamfarbe mit dem Kürzel.']});
+  after('Reel aus mehreren Clips', {g:'Editoren', t:'Musik und Übergänge im Reel', k:'musik bibliothek hymne uebergang zwischentitel intro outro lautstaerke',
+    b:['Musik: Im Reel Fenster "Musik aus der Bibliothek" mit Hörprobe. Im Ordner Musik liegen 8 selbst komponierte Titel (Stadion Hymne, Hype Trap, Electro Drive, Epic Comeback, Final Whistle, Neon Counter, Chill Replay, Power Run) ohne fremde Samples.',
+       'Eigene Musik: MP3, WAV oder M4A einfach in den Ordner Musik neben start.py legen. Die Musik blendet am Anfang ein und am Ende aus.',
+       'Zwischentitel: Vor jedem Clip kommt eine Karte (mindestens 2,8 Sekunden) mit Ereignis, Titel, Spielername und Teamlogo in der Teamfarbe. Die Texte kommen aus den Feldern Titel, Zeile 2 und Zeile 3 des Clips.',
+       'Übergang: Überblenden, Wischen (Teamfarben), Schieben, Zoom, Blitz oder Harter Schnitt, Dauer bis 4 Sekunden. Bei langen Übergängen werden Intro, Outro und Zwischentitel automatisch länger.',
+       'Intro: Teams, Logos und Spielstand. Outro: Fotografie Logo mit Instagram, Webseite und E-Mail.']});
+
+  after('Scoreboard und Einblendungen in OBS', {g:'Stream', t:'Scoreboard Adresse und Zusätze', k:'scoreboard adresse parameter pos scale home away theme demo goal',
+    b:['<table class="tbl"><tr><td>?demo=1</td><td>Testet ohne Spiel. Nach 3 Sekunden fällt ein Beispieltor.</td></tr><tr><td>?pos=br</td><td>Position des Scoreboards (zum Beispiel br für unten rechts).</td></tr><tr><td>?scale=1.2</td><td>Größe des Scoreboards.</td></tr><tr><td>?home=GMI&amp;away=SUU</td><td>Kurznamen von Hand setzen.</td></tr><tr><td>&amp;theme=light</td><td>Weißes Design (dark für dunkel).</td></tr><tr><td>&amp;goal=0</td><td>Tor-Einblendung nur in dieser Szene ausschalten.</td></tr></table>',
+       'Die Zusätze hängst du in OBS an die Adresse der Browserquelle an, zum Beispiel /scoreboard?pos=br&scale=1.2&home=GMI&away=SUU.']});
+
+  var groups = [], cur = '';
+  S.forEach(function(s){ if(groups.indexOf(s.g) < 0) groups.push(s.g); });
+  function esc(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  var list = $('list'), els = [];
+  groups.forEach(function(g){
+    var h = document.createElement('h2'); h.textContent = g; h.dataset.g = g; list.appendChild(h);
+    S.filter(function(s){ return s.g === g; }).forEach(function(s, i){
+      var d = document.createElement('details'); d.className = 'card sec'; d.dataset.g = g; d.id = 'a-' + (els.length + 1);
+      d.dataset.txt = (s.t + ' ' + s.k + ' ' + s.b.join(' ').replace(/<[^>]+>/g, ' ') + ' ' + (s.img || []).map(function(m){ return m[1]; }).join(' ')).toLowerCase();
+      var html = '<summary>' + esc(s.t) + '</summary><div class="bd">';
+      s.b.forEach(function(p){ html += (p.indexOf('<table') === 0) ? p : '<p>' + esc(p) + ' Unten gibt es einen Bereich Instagram Post (Feed, Story oder Quadrat) als Werbung für den Stream, mit Hintergrund, Datum, Wappen und Aufruf wie LINK IN BIO.</p>'; });
+      (s.img || []).forEach(function(m){ html += '<figure class="shot"><img loading="lazy" src="/anleitung-bild/' + m[0] + '.jpg" alt="' + esc(m[1]) + '"><figcaption>' + esc(m[1]) + '</figcaption></figure>'; });
+      d.innerHTML = html + '</div>'; list.appendChild(d); els.push(d);
+    });
+  });
+  var ch = $('chips');
+  function chip(label, val){ var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = label; b.dataset.v = val; b.addEventListener('click', function(){ cur = val; $('q').value = ''; apply(); }); ch.appendChild(b); }
+  chip('Alle', ''); groups.forEach(function(g){ chip(g, g); });
+  function apply(){
+    var q = $('q').value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean), n = 0, shown = {};
+    els.forEach(function(d){
+      var ok = (!cur || d.dataset.g === cur) && words.every(function(w){ return d.dataset.txt.indexOf(w) >= 0; });
+      d.hidden = !ok; if(ok){ n++; shown[d.dataset.g] = 1; if(q) d.open = true; }
+    });
+    Array.prototype.forEach.call(list.querySelectorAll('h2'), function(h){ h.hidden = !shown[h.dataset.g]; });
+    Array.prototype.forEach.call(ch.children, function(b){ b.classList.toggle('on', b.dataset.v === cur); });
+    $('empty').hidden = n > 0;
+  }
+  $('q').addEventListener('input', function(){ cur = ''; apply(); });
+  $('all').addEventListener('click', function(){ els.forEach(function(d){ if(!d.hidden) d.open = true; }); });
+  $('none').addEventListener('click', function(){ els.forEach(function(d){ d.open = false; }); });
+  $('prt').addEventListener('click', function(){ els.forEach(function(d){ if(!d.hidden) d.open = true; }); window.print(); });
+  if(location.hash){ var t = document.querySelector(location.hash); if(t && t.tagName === 'DETAILS') t.open = true; }
+  list.addEventListener('click', function(e){ var t = e.target; if(t.tagName === 'IMG' && t.closest('figure')){ $('lb').querySelector('img').src = t.src; $('lb').classList.add('on'); } });
+  $('lb').addEventListener('click', function(){ $('lb').classList.remove('on'); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') $('lb').classList.remove('on'); });
+  apply();
+  fetch('/api/auth', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(a){
+    $('ver').textContent = a.version || ''; $('authbar').hidden = false; $('authname').textContent = a.user || ''; if(a.role === 'admin') $('authusers').hidden = false;
+  }).catch(function(){ $('authbar').hidden = false; });
+  $('authout').addEventListener('click', function(ev){ ev.preventDefault(); fetch('/api/logout', {method:'POST'}).then(function(){ location.replace('/login'); }); });
+})();
+</script>
+<script>(function(){var b=document.getElementById('navbtn'),m=document.getElementById('navmenu');if(!b||!m)return;
+function c(){m.hidden=true;b.setAttribute('aria-expanded','false')}
+b.addEventListener('click',function(e){e.stopPropagation();m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))});
+document.addEventListener('click',function(e){if(!m.contains(e.target))c()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')c()});
+fetch('/api/modules',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var ms=j.modules||{},map={replays:'/replays',highlights:'/highlights',export:'/export',trainer:'/trainer',statistik:'/statistik',handy:'/handy',kommentar:'/kommentator',sponsoren:'/sponsoren',technik:'/technik',vereine:'/vereine'};
+Object.keys(map).forEach(function(k){if(ms[k]===false){var a=m.querySelector('a[href="'+map[k]+'"]');if(a)a.remove();}});
+m.querySelectorAll('.mgrp').forEach(function(g){if(!g.querySelector('a'))g.remove();});
+if(ms.replaybuffer===false)document.documentElement.classList.add('no-rpl');}).catch(function(){});})();</script>
+</body>
+</html>

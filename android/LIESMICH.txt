@@ -1,0 +1,34 @@
+HIGHLIGHT DESK TRAINING (Android App, Version 0.1.0)
+
+Version 0.2.2
+Aufnahme und Markierungen (Offense, Defense, Allgemein).
+Analyse (Knopf oben rechts): Video von der SSD abspielen, Zeitleiste mit Markierungen,
+Filter, Zeitlupe, Einzelbild, Zeichnen (Stift, Linie, Pfeil, Kreis), Standbild speichern.
+
+APK MIT ANDROID STUDIO BAUEN
+1. Android Studio installieren und diesen Ordner über "Open" öffnen.
+2. Den Gradle Sync abwarten (beim ersten Mal einige Minuten).
+3. Tablet per USB anschließen (USB Debugging an) und oben das Tablet wählen, dann "Run".
+4. Alternativ: Build, Build APK(s). Die Datei liegt danach in app/build/outputs/apk/debug/app-debug.apk.
+
+APK ONLINE BAUEN (GitHub)
+1. Auf github.com ein neues, privates Repository anlegen (zum Beispiel "highlight-desk-training").
+2. Den kompletten Inhalt dieses Ordners hochladen (Add file, Upload files). Wichtig: Auch den versteckten Ordner .github mitnehmen.
+3. Im Repository oben auf "Actions" gehen. Der Lauf "APK bauen" startet von selbst. Wenn nicht: links "APK bauen", rechts "Run workflow".
+4. Nach etwa 5 Minuten: Auf den Lauf klicken, unten bei "Artifacts" die Datei "Highlight-Desk-Training-APK" laden und entpacken.
+5. Die Datei app-debug.apk aufs Tablet kopieren und installieren (Installation aus unbekannten Quellen erlauben).
+Meldet der Lauf einen Fehler: Die Fehlermeldung kopieren und mir schicken.
+
+BEDIENUNG
+1. App starten, Kamera und Mikrofon erlauben.
+2. Oben rechts die Kamera wählen (die Capture Card erscheint, falls das Tablet sie als Kamera erkennt, als "Extern (USB)").
+3. "Ordner (SSD) wählen": Die angeschlossene SSD und einen Ordner auswählen.
+4. Namen des Trainings eingeben und "AUFNAHME STARTEN" tippen.
+5. Während der Aufnahme auf Offense, Defense oder Allgemein tippen. Die Markierung bekommt die Videozeit.
+6. "AUFNAHME BEENDEN" tippen. Auf der SSD liegen das Video (.mp4) und die Markierungen (_Markierungen.csv).
+
+WICHTIG
+- Wenn die Aufnahme direkt auf die SSD Fehler macht: Den Haken "Direkt auf SSD aufnehmen" ausschalten. Dann wird erst intern aufgenommen und danach auf die SSD kopiert.
+- Der Ton kommt vom Mikrofon des Tablets, nicht von der Capture Card.
+- Die Markierungszeit kann gegenüber dem Video etwa eine halbe Sekunde abweichen.
+- Nicht auf einem echten Tablet getestet. Der erste Test sollte eine kurze Aufnahme sein.

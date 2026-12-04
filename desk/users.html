@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Highlight Desk | Benutzer</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22512%22%20height%3D%22512%22%20viewBox%3D%220%200%20512%20512%22%20xmlns%3Ac2pa%3D%22http%3A%2F%2Fc2pa.org%2Fmanifest%22%3E%3Cmetadata%3E%3Cc2pa%3Amanifest%3EAAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmOTVmZTgwMi05NTMxLTRiOTAtOWZjYi1jOTc3NWViNmJmOTQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaLD0DWh5i3vNiB461l9PS5sAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo4OGUyZjFiYy0yOWU5LTQ1YmQtYjFjZS0xMDM5MDRhN2JiN2VscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo0psWL3%2BYzILdbrP3pqrBaAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggMAFX7u1XhK2vcTnZkmdtR9kEZyzUpBt9THwssKDUpbOkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaB2BMCxOGMDsYQrHqZ6B7ToAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRNAAAAAAAAAAAAAAAAAGRoYXNoWCBjaShrLgM9mAl36CGMjjVU9kADPETONfD22WaYAjxhr2RuYW1lbmp1bWJmIG1hbmlmZXN0amV4Y2x1c2lvbnOBomVzdGFydBiWZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmY5NWZlODAyLTk1MzEtNGI5MC05ZmNiLWM5Nzc1ZWI2YmY5NC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjEyYTY0MjQ1LTNkMzktNDYyMi1iN2YxLTlhNzQ5YTgxN2FlOXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAwAVfu7VeEra9xOdmSZ21H2QRnLNSkG31MfCywoNSls6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggDUtVfE8tIEgheDvKYT4cXcnx2cXvqSN5ln6AqPBjOhiiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggY4n1acad%2Fo7Ebzqkt%2FkxpKbp0WtZ5Q9d5Sc5Ve46yhd0Y2xhaW1fZ2VuZXJhdG9yX2luZm%2BjZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g%2FoGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd%2F3cyjxFA3Qo5S46fX0%2FihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB%2FwQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB%2FwQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj%2BOPEz5o%2BnMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn%2FaArXyTwFAZfKrPzxF2vPoJNf1%2BUCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9%2B1rdDwSPLMOPOjKuiXjoU%2FpUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQPmxQ9Jc9qnkZgkWfJywo3CV%2BdNUShjvPI7KdQJS0frjyQ7UXFhvgGahWVhGodSoPzv5YzHnkHUywoSMxOG7Luw%3D%3C%2Fc2pa%3Amanifest%3E%3C%2Fmetadata%3E%3Cg%3E%0A%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%230d1310%22%20stroke%3D%22%2333423a%22%20stroke-width%3D%226%22%2F%3E%0A%3Crect%20x%3D%22118%22%20y%3D%22112%22%20width%3D%2286%22%20height%3D%22288%22%20rx%3D%2222%22%20fill%3D%22%23c8202f%22%2F%3E%0A%3Crect%20x%3D%22308%22%20y%3D%22112%22%20width%3D%2286%22%20height%3D%22288%22%20rx%3D%2222%22%20fill%3D%22%231470b8%22%2F%3E%0A%3Crect%20x%3D%22150%22%20y%3D%22218%22%20width%3D%22212%22%20height%3D%2276%22%20rx%3D%2238%22%20fill%3D%22%2319b45a%22%2F%3E%0A%3Cpath%20d%3D%22M228%20238%20L228%20274%20L270%20256%20Z%22%20fill%3D%22%23fff%22%2F%3E%0A%3C%2Fg%3E%3C%2Fsvg%3E">
+<style>
+:root{color-scheme:dark;--bg:#0a0e0c;--surface:#131a16;--surface2:#1a231e;--line:#26322b;--line2:#33423a;--text:#eef4f0;--muted:#8c9d94;--goal:#19b45a;--goal2:#0f8a43;--red:#e5384a;--home:#c8202f;--away:#1470b8;--shadow:rgba(0,0,0,.45);
+ --font:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f3f6f4;--surface:#fff;--surface2:#eef2ef;--line:#d9e1dc;--line2:#c3cfc8;--text:#0f1a14;--muted:#5d6d65;--shadow:rgba(20,40,30,.14)}}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--text);font-family:var(--font);line-height:1.4;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(800px 380px at 10% -8%,color-mix(in srgb,var(--home) 22%,transparent),transparent 70%),radial-gradient(800px 380px at 92% -8%,color-mix(in srgb,var(--away) 22%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
+button,input,select{font:inherit;color:inherit}
+input,select{width:100%;background:var(--surface2);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;min-height:46px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin:14px 0 6px}
+.btn{border:0;cursor:pointer;border-radius:12px;min-height:46px;padding:0 18px;font-weight:700;background:var(--surface2);border:1px solid var(--line2)}
+.btn:hover{border-color:var(--text)}
+.btn.primary{background:linear-gradient(180deg,var(--goal),var(--goal2));border-color:transparent;color:#fff}
+.btn.danger{color:var(--red)}
+.err{min-height:1.3em;margin:12px 0 0;color:var(--red);font-size:.88rem}
+.ok{color:var(--goal)}
+</style>
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:18px 14px 60px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.top h1{font-size:1.3rem;margin:0;flex:1}
+.card{background:var(--surface);border:1px solid var(--line2);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 10px 26px var(--shadow)}
+.card h2{font-size:1rem;margin:0 0 4px}
+.row{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.row:first-of-type{border-top:0}
+.who{flex:1;min-width:140px;font-weight:700}
+.who small{display:block;color:var(--muted);font-weight:500}
+.row select{width:auto;min-height:40px;padding:6px 10px}
+.row .btn{min-height:40px;padding:0 12px;font-size:.85rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><svg  width="34" height="34" viewBox="0 0 512 512" aria-hidden="true"><g>
+<rect width="512" height="512" rx="112" fill="#0d1310" stroke="#33423a" stroke-width="6"/>
+<rect x="118" y="112" width="86" height="288" rx="22" fill="#c8202f"/>
+<rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/>
+<rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/>
+<path d="M228 238 L228 274 L270 256 Z" fill="#fff"/>
+</g></svg><h1>Benutzer</h1><a class="btn" href="/">Zurück zum Tagger</a></div>
+  <div class="card" id="listCard"><h2>Alle Benutzer</h2><div id="list"></div><p class="err" id="e1"></p></div>
+  <form class="card" id="add" autocomplete="off">
+    <h2>Benutzer anlegen</h2>
+    <div class="grid">
+      <div><label for="n">Name</label><input id="n" required></div>
+      <div><label for="r">Rolle</label><select id="r"><option value="operator">Bediener (Tagger nutzen)</option><option value="trainer">Trainer (nur Analyse ansehen)</option><option value="admin">Admin (auch Benutzer verwalten)</option></select></div>
+    </div>
+    <label for="pw">Passwort (mindestens 8 Zeichen)</label><input id="pw" type="password" autocomplete="new-password" required>
+    <p class="err" id="e2"></p>
+    <button class="btn primary" type="submit">Anlegen</button>
+  </form>
+  <form class="card" id="own" autocomplete="off">
+    <h2>Mein Passwort ändern</h2>
+    <div class="grid">
+      <div><label for="o1">Altes Passwort</label><input id="o1" type="password" autocomplete="current-password" required></div>
+      <div><label for="o2">Neues Passwort</label><input id="o2" type="password" autocomplete="new-password" required></div>
+    </div>
+    <p class="err" id="e3"></p>
+    <button class="btn" type="submit">Ändern</button>
+  </form>
+</div>
+<script>
+(function(){
+  function $(i){ return document.getElementById(i); }
+  var ME = null;
+  function api(path, data, method){
+    return fetch(path, {method: method || 'POST', headers:{'Content-Type':'application/json'}, body: data ? JSON.stringify(data) : undefined})
+      .then(function(r){ if(r.status === 401){ location.replace('/login'); throw new Error('login'); } return r.json(); });
+  }
+  function msg(id, text, good){ var e = $(id); e.textContent = text || ''; e.className = 'err' + (good ? ' ok' : ''); }
+  function load(){
+    api('/api/users', null, 'GET').then(function(l){
+      if(l.ok === false){ msg('e1', l.error); return; }
+      var box = $('list'); box.innerHTML = '';
+      l.sort(function(a,b){ return a.name.localeCompare(b.name); }).forEach(function(u){
+        var r = document.createElement('div'); r.className = 'row';
+        var w = document.createElement('div'); w.className = 'who'; w.textContent = u.name;
+        var sm = document.createElement('small'); sm.textContent = (u.name.toLowerCase() === ME.toLowerCase() ? 'Das bist du' : (u.role === 'admin' ? 'Admin' : u.role === 'trainer' ? 'Trainer' : 'Bediener')); w.appendChild(sm);
+        var sel = document.createElement('select');
+        [['operator','Bediener'],['trainer','Trainer'],['admin','Admin']].forEach(function(o){ var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; if(o[0] === u.role) op.selected = true; sel.appendChild(op); });
+        sel.addEventListener('change', function(){ api('/api/users/update', {name:u.name, role:sel.value}).then(function(j){ if(!j.ok){ msg('e1', j.error); } else { msg('e1'); } load(); }); });
+        var pw = document.createElement('button'); pw.className = 'btn'; pw.type = 'button'; pw.textContent = 'Neues Passwort';
+        pw.addEventListener('click', function(){
+          var p = prompt('Neues Passwort für ' + u.name + ' (mindestens 8 Zeichen):');
+          if(p) api('/api/users/update', {name:u.name, password:p}).then(function(j){ msg('e1', j.ok ? 'Passwort geändert.' : j.error, j.ok); });
+        });
+        var del = document.createElement('button'); del.className = 'btn danger'; del.type = 'button'; del.textContent = 'Löschen';
+        del.addEventListener('click', function(){
+          if(confirm(u.name + ' wirklich löschen?')) api('/api/users/delete', {name:u.name}).then(function(j){ msg('e1', j.ok ? '' : j.error); load(); });
+        });
+        r.appendChild(w); r.appendChild(sel); r.appendChild(pw); r.appendChild(del); box.appendChild(r);
+      });
+    });
+  }
+  $('add').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    api('/api/users', {name:$('n').value.trim(), password:$('pw').value, role:$('r').value}).then(function(j){
+      if(j.ok){ msg('e2', 'Angelegt.', true); $('n').value = ''; $('pw').value = ''; load(); } else { msg('e2', j.error); }
+    });
+  });
+  $('own').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    api('/api/password', {old:$('o1').value, new:$('o2').value}).then(function(j){
+      if(j.ok){ msg('e3', 'Passwort geändert.', true); $('o1').value = ''; $('o2').value = ''; } else { msg('e3', j.error); }
+    });
+  });
+  fetch('/api/auth', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(a){
+    if(!a.user){ location.replace('/login'); return; }
+    ME = a.user;
+    if(a.role !== 'admin'){ $('listCard').hidden = true; $('add').hidden = true; }
+    else load();
+  });
+})();
+</script>
+</body>
+</html>

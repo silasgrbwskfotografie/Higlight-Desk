@@ -1,0 +1,3 @@
+#!/bin/sh
+export HOME=/tmp/claude-0/wine WINEPREFIX=/tmp/claude-0/wine/.wine WINEDEBUG=-all
+exec wine /home/claude/dl/ff/ffmpeg-master-latest-win64-gpl/bin/ffmpeg.exe "$@"

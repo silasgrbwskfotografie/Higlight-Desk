@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Highlight Desk | Aufnahme, Livestream und Highlights für Vereinsspiele</title>
+<meta name="description" content="Highlight Desk begleitet euer Vereinsspiel: Aufnahme, markierte Szenen, Highlight Reel, Analyse für Trainer und auf Wunsch Livestream mit Scoreboard und Replays. Aus Emden.">
+<meta name="theme-color" content="#0a0e0c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Highlight Desk | Aufnahme, Livestream und Highlights für Vereinsspiele">
+<meta property="og:description" content="Highlight Desk begleitet euer Vereinsspiel: Aufnahme, markierte Szenen, Highlight Reel, Analyse für Trainer und auf Wunsch Livestream mit Scoreboard und Replays. Aus Emden.">
+<meta property="og:image" content="assets/img/og.png">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Highlight Desk, Startseite"><svg width="34" height="34" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0d1310" stroke="#33423a" stroke-width="6"/><rect x="118" y="112" width="86" height="288" rx="22" fill="#c8202f"/><rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/><rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/><path d="M228 238 L228 274 L270 256 Z" fill="#fff"/></svg> Highlight Desk</a>
+    <nav class="links" aria-label="Hauptmenü">
+      <div class="dd"><button type="button" aria-expanded="false" aria-haspopup="true">Funktionen</button><div class="dd-menu"><a href="tagger.html"><b>Tagger & Handy-Tagger</b><span>Jede Szene markieren</span></a><a href="livestream.html"><b>Livestream</b><span>Scoreboard, Einblendungen, Sponsoren</span></a><a href="replays.html"><b>Replays</b><span>Wiederholung und Zeitlupe</span></a><a href="highlights.html"><b>Clips & Highlight Reel</b><span>Fertig für Instagram</span></a><a href="trainer.html"><b>Trainer-Analyse</b><span>Szenen live am Spielfeldrand</span></a><a href="kommentator.html"><b>Kommentator-Panel</b><span>Alles für den Live-Kommentar</span></a><a href="cam.html"><b>Highlight-Desk Cam</b><span>Sender und Empfänger</span></a><a href="viewer.html"><b>Viewer</b><span>Das ganze Spiel zur Analyse</span></a></div></div>
+      <a href="technik.html">Technik</a>
+      <a href="lieferung.html">Lieferung</a>
+      <a href="index.html#pakete">Pakete</a>
+      <a href="index.html#fragen">Fragen</a>
+    </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav">Menü</button>
+    <a class="btn primary" href="index.html#anfrage">Spiel anfragen</a>
+  </div>
+  <div class="mnav" id="mnav" hidden>
+    <div class="wrap">
+      <a href="index.html">Startseite</a><a href="index.html#pakete">Pakete</a>
+      <span class="mh">Funktionen</span><a href="tagger.html">Tagger & Handy-Tagger</a><a href="livestream.html">Livestream</a><a href="replays.html">Replays</a><a href="highlights.html">Clips & Highlight Reel</a><a href="trainer.html">Trainer-Analyse</a><a href="kommentator.html">Kommentator-Panel</a><a href="cam.html">Highlight-Desk Cam</a><a href="viewer.html">Viewer</a>
+      <span class="mh">Mehr</span><a href="technik.html">Aufbau & Technik</a><a href="lieferung.html">Lieferung & Datenschutz</a><a href="index.html#fragen">Fragen</a><a href="index.html#anfrage">Anfrage</a>
+    </div>
+  </div>
+</header>
+<main id="start">
+<section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Tag · Clip · Stream</span>
+        <h1 style="margin-top:14px">Euer Vereinsspiel, mit <span class="g">Highlights</span> direkt nach dem Abpfiff.</h1>
+        <p class="lead">Ich komme mit dem Highlight Desk an euren Platz. Ich nehme euer Spiel auf, markiere jede wichtige Szene und liefere Clips, ein fertiges Highlight Reel und das ganze Spiel zur Analyse. Wenn ihr wollt, auch als Livestream mit Scoreboard und Replays.</p>
+        <div class="ctas">
+          <a class="btn primary" href="#anfrage">Termin und Preis anfragen</a>
+          <a class="btn" href="#funktionen">Funktionen ansehen</a>
+        </div>
+        <div class="tags" aria-label="Geeignet für">
+          <span class="tag">Fußball</span><span class="tag">American Football</span><span class="tag">Heimspiele &amp; Turniere</span><span class="tag">Ostfriesland &amp; Umgebung</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="board" aria-label="Beispiel: Spielstand-Karte aus dem Highlight Desk">
+          <div class="meta"><span>Herren · Kreisliga · Sa 15:00</span><span class="rec"><i class="dot"></i>Live</span></div>
+          <div class="row">
+            <div class="team"><b>Heim</b><small>HEIM</small></div>
+            <div class="score" id="score">2 : 1</div>
+            <div class="team g"><b>Gast</b><small>GAST</small></div>
+          </div>
+          <div class="bar"><i></i><i></i></div>
+          <div class="clock">
+            <div><div class="t" id="vt">01:12:40</div><div class="l">Videozeit</div></div>
+            <div><div class="min" id="gm">67.</div><div class="l" style="text-align:right">Spielminute</div></div>
+          </div>
+          <div class="pad" aria-hidden="true">
+            <span class="tor" id="torbtn">Tor<small>Treffer</small></span>
+            <span>Schuss aufs Tor<small>Abschluss</small></span>
+            <span>Replay<small>in den Stream</small></span>
+          </div>
+          <div class="lower show" id="lower" aria-live="polite">
+            <div class="s" id="lowcol"></div>
+            <div class="c"><b id="lowt">TOR 2 : 1</b><small id="lows">Nr. 9 · 64. Minute · Heim</small></div>
+          </div>
+        </div>
+        <p class="boardnote">Nachgebaut aus dem Tagger. So sieht das Scoreboard im Stream aus.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="system" style="padding-top:20px">
+    <div class="wrap">
+      <div class="shead">
+        <span class="eyebrow">Das System</span>
+        <h2>Ein Rechner am Spielfeld, alles andere hängt dran</h2>
+        <p>Kamera rein, Stream, Trainer, Kommentator und Dateien raus. Wie die Teile zusammenhängen, steht unter <a href="technik.html">Aufbau &amp; Technik</a>.</p>
+      </div>
+<div class="sys" role="img" aria-label="Aufbau: Kamera und Capture-Karte liefern das Bild an den Highlight Desk Rechner. Von dort gehen Livestream, das WLAN am Spielfeld mit Handy-Tagger, Trainer-Tablet und Kommentator sowie die Dateien nach dem Spiel aus.">
+  <div class="sys-col">
+    <span class="sys-h">Am Spielfeld</span>
+    <div class="node"><b>Kamera</b><span>Systemkamera auf erhöhtem Platz</span></div>
+    <div class="node"><b>Capture-Karte</b><span>Bild per HDMI in den Rechner</span></div>
+  </div>
+  <div class="sys-arrow" aria-hidden="true"></div>
+  <div class="sys-col sys-hub">
+    <span class="sys-h">Zentrale</span>
+    <div class="node hub">
+      <svg width="44" height="44" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0d1310" stroke="#33423a" stroke-width="6"/><rect x="118" y="112" width="86" height="288" rx="22" fill="#c8202f"/><rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/><rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/><path d="M228 238 L228 274 L270 256 Z" fill="#fff"/></svg>
+      <b>Highlight Desk</b>
+      <span>Aufnahme, Tagger, Scoreboard, Replays und Clips auf einem Rechner</span>
+    </div>
+  </div>
+  <div class="sys-arrow" aria-hidden="true"></div>
+  <div class="sys-col">
+    <span class="sys-h">Raus geht</span>
+    <a class="node out live" href="livestream.html"><b>Livestream</b><span>nur wenn ihr wollt, z. B. YouTube über LTE</span></a>
+    <a class="node out" href="technik.html#wlan"><b>WLAN am Spielfeld</b><span>Handy-Tagger, Trainer-Tablet, Kommentator</span></a>
+    <a class="node out" href="lieferung.html"><b>Nach dem Spiel</b><span>Clips, Reel und Viewer-Paket per Link</span></a>
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <section class="s" id="funktionen" style="padding-top:20px">
+    <div class="wrap">
+      <div class="shead">
+        <span class="eyebrow">Funktionen</span>
+        <h2>Jede Funktion auf einer eigenen Seite erklärt</h2>
+        <p>Klickt euch durch. Viewer und Highlight-Desk Cam könnt ihr direkt im Browser ausprobieren.</p>
+      </div>
+      <div class="fgrid big2"><a class="fcard big" href="cam.html"><svg width="36" height="36" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0d1310" stroke="#33423a" stroke-width="6"/><rect x="118" y="112" width="86" height="288" rx="22" fill="#c8202f"/><rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/><rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/><path d="M228 238 L228 274 L270 256 Z" fill="#fff"/></svg><b>Highlight-Desk Cam: Sender und Empfänger</b><span>Wie das Streambild ohne Kabel und fast ohne Verzögerung zum Kommentator kommt. Mit interaktiver Demo beider Programme.</span><em>Demo ausprobieren →</em></a><a class="fcard big" href="viewer.html"><svg width="36" height="36" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0d1310" stroke="#33423a" stroke-width="6"/><rect x="118" y="112" width="86" height="288" rx="22" fill="#c8202f"/><rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/><rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/><path d="M228 238 L228 274 L270 256 Z" fill="#fff"/></svg><b>Viewer: das ganze Spiel zur Analyse</b><span>Alle Szenen in einer Zeitleiste, Zeitlupe, Bild für Bild und Zeichenwerkzeuge. Als Demo direkt im Browser.</span><em>Demo ausprobieren →</em></a></div>
+      <div class="fgrid"><a class="fcard" href="tagger.html"><i style="background:var(--goal)">T</i><b>Tagger &amp; Handy-Tagger</b><span>Jedes Tor, jede Chance, jede Karte wird im Moment markiert. Daraus entsteht alles andere.</span><em>Mehr erfahren →</em></a><a class="fcard" href="livestream.html"><i style="background:var(--live)">L</i><b>Livestream</b><span>Scoreboard, Tor-Einblendungen, Halbzeit-Ansicht und eure Sponsoren. Nur wenn ihr wollt.</span><em>Mehr erfahren →</em></a><a class="fcard" href="replays.html"><i style="background:var(--home)">R</i><b>Replays</b><span>Die Szene nochmal im Stream, mit Zeitlupe und Bild für Bild.</span><em>Mehr erfahren →</em></a><a class="fcard" href="highlights.html"><i style="background:var(--goal2)">H</i><b>Clips &amp; Highlight Reel</b><span>Fertige Videos im Hochformat für Instagram, Story und TikTok.</span><em>Mehr erfahren →</em></a><a class="fcard" href="trainer.html"><i style="background:var(--away)">A</i><b>Trainer-Analyse</b><span>Die Szene von eben auf dem Tablet am Spielfeldrand. Ohne Login.</span><em>Mehr erfahren →</em></a><a class="fcard" href="kommentator.html"><i style="background:var(--live)">K</i><b>Kommentator-Panel</b><span>Kader, Spielerwerte, Notizen und Live-Bild für den Kommentar.</span><em>Mehr erfahren →</em></a></div>
+    </div>
+  </section>
+
+  <section class="s" id="ablauf">
+    <div class="wrap">
+      <div class="shead">
+        <span class="eyebrow">Ein Spieltag mit dem Highlight Desk</span>
+        <h2>Vom Aufbau bis zum Clip auf eurem Kanal</h2>
+        <p>Ihr stellt Strom und einen Platz mit Blick aufs Feld. Kamera, Rechner, Netz und Bedienung bringe ich mit.</p>
+      </div>
+      <div class="flow">
+        <div class="step"><span class="when">Vor dem Anpfiff</span><h3>Aufbau am Platz</h3><p>Kamera, Highlight Desk und eigenes WLAN fürs Spielfeld. Teamnamen, Farben, Logos und Sponsoren sind vorher eingepflegt.</p></div>
+        <div class="step"><span class="when">Während des Spiels</span><h3>Live und getaggt</h3><p>Jedes Tor, jede Chance und jede Karte wird markiert. Beim Livestream laufen Scoreboard, Tor-Einblendung und Replays direkt mit.</p></div>
+        <div class="step"><span class="when">Nach dem Abpfiff</span><h3>Highlight Reel</h3><p>Die markierten Szenen werden zu einem Reel im Hochformat mit euren Teamfarben, bereit für Instagram und Story.</p></div>
+        <div class="step"><span class="when">In den Tagen danach</span><h3>Alles zum Abrufen</h3><p>Ganzes Spiel, Clips und Reel per Download-Link. Dazu ein Viewer, in dem euer Trainerteam jede Szene anspringen kann.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="pakete" style="padding-top:30px">
+    <div class="wrap">
+      <div class="shead">
+        <span class="eyebrow">Pakete</span>
+        <h2>Aufnahme oder live, ihr entscheidet</h2>
+        <p>Viele Vereine brauchen keinen Stream, sondern gutes Material für die Analyse und den Vereinskanal. Beides geht.</p>
+      </div>
+      <div class="pk">
+        <div class="p">
+          <span class="chip b">Aufnahme &amp; Analyse</span>
+          <h3>Spiel aufnehmen und auswerten</h3>
+          <p class="for">Für Trainerteams und Vereine, die nach dem Spiel arbeiten wollen.</p>
+          <ul>
+            <li>Komplette Spielaufnahme</li>
+            <li>Jede wichtige Szene markiert</li>
+            <li>Analyse-Seite für Trainer am Spielfeldrand</li>
+            <li>Ganzes Spiel im Highlight Desk Viewer</li>
+            <li>Einzelclips und Highlight Reel im Hochformat</li>
+          </ul>
+          <div class="price"><span>Preis auf Anfrage</span><a class="btn" href="#anfrage">Anfragen</a></div>
+        </div>
+        <div class="p hot">
+          <span class="badge">Mit Livestream</span>
+          <span class="chip v">Live</span>
+          <h3>Alles aus Aufnahme &amp; Analyse, plus Stream</h3>
+          <p class="for">Für Heimspiele, Spitzenspiele und Fans, die nicht vor Ort sein können.</p>
+          <ul>
+            <li>Livestream mit Scoreboard und Spielzeit</li>
+            <li>Tor-Einblendung mit Torschütze und Minute</li>
+            <li>Replays und Zeitlupe im Stream</li>
+            <li>Sponsoren-Einblendungen</li>
+            <li class="plus">Optional mit Live-Kommentar</li>
+          </ul>
+          <div class="price"><span>Preis auf Anfrage</span><a class="btn primary" href="#anfrage">Anfragen</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="lieferung" style="padding-top:30px">
+    <div class="wrap">
+      <div class="shead">
+        <span class="eyebrow">Lieferung</span>
+        <h2>Das bekommt ihr nach dem Spiel</h2>
+      </div>
+      <div class="deliver">
+        <div class="card"><div class="k">1<small>Link</small></div><h3>Alle Dateien an einem Ort</h3><p>Ganzes Spiel, Einzelclips und Reel liegen in einem Download-Link. Er ist mindestens 30 Tage gültig.</p></div>
+        <div class="card"><div class="k">9:16</div><h3>Highlight Reel</h3><p>Fertig geschnitten im Hochformat, direkt zum Hochladen auf euren Vereinskanal.</p></div>
+        <div class="card"><div class="k">90<small>min +</small></div><h3>Komplettes Spiel</h3><p>Die volle Aufnahme mit allen Markierungen, zum Öffnen im Highlight Desk Viewer.</p></div>
+      </div>
+      <p class="muted" style="margin-top:16px">Alles zu Download-Link, Viewer-Paket und Nutzungshinweis steht unter <a href="lieferung.html">Lieferung &amp; Datenschutz</a>.</p>
+    </div>
+  </section>
+
+  <section class="s" id="fragen" style="padding-top:20px">
+    <div class="wrap">
+      <div class="shead">
+        <span class="eyebrow">Fragen</span>
+        <h2>Häufige Fragen</h2>
+      </div>
+      <div class="faq">
+        <details><summary>Was kostet ein Spieltag?</summary><p>Das hängt vom Paket ab und davon, wie weit die Anfahrt ist. Schreibt mir eine DM mit Datum, Ort und Sportart, dann bekommt ihr ein konkretes Angebot.</p></details>
+        <details><summary>Für welche Sportarten eignet sich das Highlight Desk?</summary><p>Das Highlight Desk kennt Fußball, Handball und American Football mit den passenden Ereignissen, Karten, Strafen und Punkten. Für andere Sportarten fragt einfach an.</p></details>
+        <details><summary>Muss es ein Livestream sein?</summary><p>Nein. Ihr könnt das Spiel auch nur aufnehmen lassen. Dann bekommt ihr nach dem Spiel alles zur Analyse und für euren Kanal. Der Livestream kommt nur dazu, wenn ihr ihn wollt.</p></details>
+        <details><summary>Wie sieht es mit Datenschutz und Einwilligungen aus?</summary><p>Für jeden Auftrag gibt es eine schriftliche Einwilligungs- und Nutzungsvereinbarung. Darin steht, was aufgenommen wird, ob gestreamt wird und wie ihr die Aufnahmen nutzen dürft.</p></details>
+        <details><summary>Wie lange kann ich die Dateien herunterladen?</summary><p>Der Download-Link ist mindestens 30 Tage gültig. Ladet die Dateien in dieser Zeit herunter und sichert sie bei euch.</p></details>
+        <details><summary>Wie früh sollten wir anfragen?</summary><p>Am besten zwei bis drei Wochen vor dem Spiel. Kurzfristige Termine gehen, wenn noch frei ist.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="anfrage" style="padding-top:20px">
+    <div class="wrap">
+      <div class="cta">
+        <div>
+          <span class="eyebrow">Anfrage</span>
+          <h2 style="margin-top:10px">Euer nächstes Heimspiel mit Highlight Desk?</h2>
+          <p>Anfragen und Preise per DM auf Instagram. Schickt mir Datum, Ort, Sportart und ob ihr einen Livestream wollt. Ich melde mich mit einem Angebot.</p>
+          <div class="ctas" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:24px">
+            <a class="btn primary" href="https://www.instagram.com/silasgrbwsk.fotografie/" target="_blank" rel="noopener">DM auf Instagram schreiben</a>
+          </div>
+        </div>
+        <div class="contact">
+          <a class="cline" href="https://www.instagram.com/silasgrbwsk.fotografie/" target="_blank" rel="noopener"><div class="grow"><div class="lbl">Instagram</div><div class="val">@silasgrbwsk.fotografie</div></div></a>
+          <a class="cline" href="mailto:info@silasgrbwskfotografie.de"><div class="grow"><div class="lbl">E-Mail</div><div class="val">info@silasgrbwskfotografie.de</div></div></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="fcols">
+      <div class="fb">
+        <a class="brand" href="index.html"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0d1310" stroke="#33423a" stroke-width="6"/><rect x="118" y="112" width="86" height="288" rx="22" fill="#c8202f"/><rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/><rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/><path d="M228 238 L228 274 L270 256 Z" fill="#fff"/></svg> Highlight Desk</a>
+        <p>Aufnahme, Highlights, Analyse und Livestream für Vereinsspiele. Aus Emden, für Ostfriesland und Umgebung.</p>
+      </div>
+      <div><h4>Funktionen</h4><ul><li><a href="tagger.html">Tagger & Handy-Tagger</a></li><li><a href="livestream.html">Livestream</a></li><li><a href="replays.html">Replays</a></li><li><a href="highlights.html">Clips & Highlight Reel</a></li><li><a href="trainer.html">Trainer-Analyse</a></li><li><a href="kommentator.html">Kommentator-Panel</a></li><li><a href="cam.html">Highlight-Desk Cam</a></li><li><a href="viewer.html">Viewer</a></li></ul></div>
+      <div><h4>Mehr</h4><ul><li><a href="technik.html">Aufbau &amp; Technik</a></li><li><a href="lieferung.html">Lieferung &amp; Datenschutz</a></li><li><a href="index.html#pakete">Pakete</a></li><li><a href="index.html#fragen">Häufige Fragen</a></li></ul></div>
+      <div><h4>Kontakt</h4><ul><li><a href="https://www.instagram.com/silasgrbwsk.fotografie/" target="_blank" rel="noopener">Instagram</a></li><li><a href="mailto:info@silasgrbwskfotografie.de">info@silasgrbwskfotografie.de</a></li><li><a href="https://silasgrbwskfotografie.de/impressum/">Impressum</a></li><li><a href="https://silasgrbwskfotografie.de/datenschutz/">Datenschutz</a></li></ul></div>
+    </div>
+    <div class="bottom">
+      <div class="prod"><span>Produziert durch</span><img class="on-dark" src="assets/img/fotografie-dark.png" alt="silasgrbwsk. Fotografie"><img class="on-light" src="assets/img/fotografie-light.png" alt="silasgrbwsk. Fotografie"></div>
+      <span class="muted" style="font-size:.82rem">© <span id="year">2026</span> Silas Grabowski</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/main.js" defer></script>
+</body>
+</html>

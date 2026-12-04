@@ -1,0 +1,21 @@
+Highlight Desk Musikbibliothek
+
+Alle Titel in diesem Ordner wurden neu komponiert und selbst synthetisiert.
+Es sind keine fremden Samples, Loops oder Aufnahmen enthalten. Dadurch gibt es keine
+Ansprüche Dritter und keine Content ID Treffer durch bekannte Titel.
+
+Die Titel:
+01 Stadion Hymne    126 BPM  Rock Stil, Stadion Stimmung, für Tore und Siege
+02 Hype Trap        140 BPM  Hart, Bass lastig, für Zeitlupen und Aktionen
+03 Electro Drive    128 BPM  Elektro, treibend, für schnelle Reels
+04 Epic Comeback     92 BPM  Episch, Streicher, für Spannung und Comebacks
+05 Final Whistle     94 BPM  Hip Hop, ruhiger Groove, für Spielzusammenfassungen
+06 Neon Counter     112 BPM  Synthwave, Retro, für Kontersituationen
+07 Chill Replay      82 BPM  Ruhig, für Replays und Rückblicke
+08 Power Run        150 BPM  Dance, sehr schnell, für Sprints und Highlights
+
+Eigene Musik: Einfach weitere MP3, WAV oder M4A Dateien in diesen Ordner legen.
+Sie erscheinen nach einem Neuladen der Seite im Reel Fenster in der Liste.
+Wichtig: Bei fremden Titeln (Charts, Streaming) kann Instagram das Video stummschalten.
+
+Hinweis: Die Titel sind synthetisch erzeugt. Wenn du einen Titel nicht magst, lösche die Datei einfach.

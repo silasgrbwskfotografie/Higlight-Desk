@@ -1,0 +1,745 @@
+HIGHLIGHT DESK
+TIPP: Die Installation (Desktop Symbol, Startmenue, ohne schwarzes Fenster) steht in INSTALLATION.txt.
+Zentrale Software fuer Spielhighlights, Scoreboard und Livestream mit OBS Studio
+
+EINMALIGE EINRICHTUNG
+1. Python installieren (falls noch nicht vorhanden):
+   Microsoft Store, Suche "Python 3.12", Installieren.
+   Oder von python.org mit Haken bei "Add python.exe to PATH".
+2. OBS Studio öffnen, Menü Werkzeuge, "WebSocket-Servereinstellungen":
+   - "WebSocket-Server aktivieren" anhaken
+   - Serverpasswort anzeigen oder festlegen und kopieren
+3. Das Passwort in die Datei config.json bei "password" eintragen
+   (zwischen die Anführungszeichen). Danach speichern.
+
+REPLAY-PUFFER (EINMALIG IN OBS)
+1. OBS, Einstellungen, Ausgabe.
+2. Ausgabemodus Einfach: Haken bei "Replay-Puffer aktivieren". Ausgabemodus Erweitert: Reiter "Replay-Puffer".
+3. "Maximale Replay-Zeit" auf etwa 40 Sekunden stellen und mit OK bestätigen.
+   Jedes gespeicherte Replay ist so lang wie diese Zeit.
+
+AM SPIELTAG
+1. OBS starten.
+2. Die Datei "Highlight Desk.bat" doppelklicken. Ein schwarzes Fenster bleibt offen, solange alles läuft.
+3. Der Tagger öffnet sich im Browser. Im schwarzen Fenster steht auch die Adresse für das Handy.
+4. Der Rest passiert automatisch:
+   - In OBS entsteht die Szene "Spiel" mit der Quelle "Scoreboard" (Spielstand und Spielzeit).
+   - Du musst nur noch deine Kamera oder Capture-Karte als Quelle zur Szene "Spiel" hinzufügen
+     und sie unter dem Scoreboard anordnen.
+5. Im Tagger auf "Aufnahme in OBS starten" tippen. OBS beginnt die Aufnahme und die Videozeit
+   im Tagger läuft exakt mit. Auch wenn du die Aufnahme direkt in OBS startest, folgt der Tagger.
+6. Dann nacheinander: Anpfiff 1. Halbzeit, Halbzeitpfiff, Anpfiff 2. Halbzeit, Abpfiff.
+   Tore, Karten und alle anderen Situationen tippst du wie gewohnt an.
+   Anpfiff, Halbzeitpfiff, Anpfiff 2. Halbzeit und Abpfiff stehen mit Videozeit, Uhrzeit und Spielzeit
+   in der Tabelle "Spielzeiten" und im CSV-Export.
+7. Mannschaften, Kurznamen, Vereinsfarben und Kader stellst du im Tagger unter "Einstellungen" ein.
+   Das Scoreboard in OBS übernimmt Namen und Farben automatisch.
+
+REPLAYS
+- Beim Start des Programms schaltet es den Replay-Puffer in OBS selbst ein.
+- Jede Markierung im Tagger speichert automatisch ein Replay. Standardmäßig geschieht das erst nach dem
+  Clip-Fenster des Ereignisses (bei einem Tor nach 25 Sekunden), damit die Szene komplett im Replay ist.
+  In der Box "OBS, Replay und Scoreboard" im Tagger kannst du auf "sofort" umstellen, Replays ausschalten
+  oder mit dem Knopf "Replay jetzt speichern" von Hand eins auslösen.
+- Für Notiz und Spielpause wird kein Replay gespeichert.
+- Die Dateien liegen im Aufnahmeordner von OBS und heißen zum Beispiel "Replay 00-23-41 Tor Heim".
+  Eine Liste aller Replays steht in daten/replays.csv.
+
+LAYOUT
+- Auf Laptop und großen Bildschirmen (ab etwa 900 Pixel Breite) ist die Vorschau links fest und füllt zwei
+  Drittel der Fläche. Rechts liegt ein Drittel mit allen Funktionen, das für sich scrollt. Die Vorschau
+  bleibt also immer sichtbar, auch beim Scrollen durch Ereignisse und Protokoll.
+- Über dem Vorschaubild stehen Videozeit und Spielminute.
+- Auf dem Handy stehen Vorschau und Funktionen untereinander.
+
+OBS-VORSCHAU, KAMERAAUSWAHL UND SZENENWAHL IM TAGGER
+- Unter der Uhr zeigt der Tagger eine Vorschau. Darunter wechselst du per Knopf die OBS-Szene.
+  So brauchst du nur einen Bildschirm.
+- Vorschauquelle: Auswahlfeld über dem Bild. Beim ersten Mal auf "Kameras suchen" klicken und den
+  Kamerazugriff im Browser erlauben. Danach erscheint "OBS Virtual Camera" in der Liste. Sie wird beim ersten
+  Mal automatisch gewählt. Das Bild ist dann flüssiges Live-Video ohne Ton.
+- Die virtuelle Kamera startet das Programm in OBS selbst, sobald es sich verbindet (in config.json mit
+  "virtualcam_autostart" abschaltbar). Mit dem Knopf "Virtuelle Kamera starten/stoppen" steuerst du sie im Tagger.
+- Wichtig: Kamerazugriff erlaubt der Browser nur über http://localhost. Auf dem Handy über die WLAN-Adresse
+  geht das nicht, dort bleibt es bei "OBS Standbilder" (etwa 2 bis 3 Bilder pro Sekunde).
+- Die Kamera darf nur von einer Anwendung gleichzeitig benutzt werden. Zeigt die Vorschau "wird von einer
+  anderen Anwendung benutzt", schließe die andere Anwendung.
+- Vorschau aus- und einschalten: Knopf "Vorschau aus/an". Qualität der Standbilder: Einstellungen, "Vorschau".
+  Alles gilt pro Gerät.
+
+DESIGN SCHWARZ ODER WEISS
+- Beides stellst du im Tagger unter "Einstellungen", "Design" ein.
+- Tagger: Die Wahl gilt pro Gerät, Handy und Laptop können also unterschiedlich sein.
+- Scoreboard in OBS: Auswahl "Scoreboard in OBS". Alternativ in der Scoreboard-Adresse
+  &theme=light oder &theme=dark anhängen.
+
+TOR-EINBLENDUNG
+- Sobald du im Tagger ein Tor markierst, erscheint unter dem Scoreboard in OBS eine Einblendung mit
+  Team, Torschütze, Minute und neuem Spielstand. Sie verschwindet nach einigen Sekunden von selbst.
+- Den Torschützen trägst du im Protokoll beim Tor ein. Die Einblendung aktualisiert sich dann live.
+- Ein- und ausschalten und die Dauer ändern: Tagger, Einstellungen, "Tor-Einblendung in OBS".
+- Zum Testen ohne Spiel: http://localhost:8765/scoreboard?demo=1 (nach 3 Sekunden fällt ein Beispieltor).
+- Nur für eine Szene abschalten: an die Scoreboard-Adresse &goal=0 anhängen.
+
+HINWEISE
+- Alles wird laufend im Ordner "daten" gespeichert (state.json). Nach einem Neustart geht nichts verloren.
+- Handy und Laptop zeigen immer denselben Stand. Das Handy muss im selben WLAN sein.
+  Beim ersten Start fragt die Windows-Firewall eventuell nach. Erlaube den Zugriff für private Netzwerke.
+- Jede OBS-Aufnahme beginnt bei 00:00. Beginnst du eine neue Aufnahmedatei, startet auch die Videozeit neu.
+- Läuft OBS nicht oder ist das Passwort falsch, funktioniert der Tagger trotzdem. Dann läuft die Uhr
+  lokal und du startest sie mit dem Knopf selbst. Die Meldung im schwarzen Fenster nennt den Grund.
+- Das Scoreboard anpassen: in OBS die Quelle "Scoreboard" öffnen und an die Adresse anhängen, zum Beispiel
+  http://localhost:8765/scoreboard?pos=br&scale=1.2&home=GMI&away=SUU
+  Zum Testen ohne Spiel: ...scoreboard?demo=1
+- Andere Szene oder Quellennamen, Port oder Auflösung stehen in config.json.
+- Mac oder Linux: im Ordner "python3 start.py" ausführen.
+
+Logo
+----
+Oben rechts im Tagger steht dein Logo. Im dunklen Design wird das weisse Logo genutzt, im hellen Design das dunkle.
+
+Spielerabfrage
+--------------
+Nach jeder Markierung (Tor, Karten, Foul, Chance usw.) erscheint rechts der Kader des Teams. Antippen oder Nummer/Name tippen und Enter. Bei Tor, Chance, Foul und Elfmeter folgt danach Vorlage bzw. Gefoulter. Der Name steht im Dateinamen des Replays und in replays.csv.
+Der Replay wird gespeichert, sobald das Clip-Fenster vorbei UND die Abfrage beantwortet ist. Abschalten unter Einstellungen, OBS und Replay.
+
+Info-Szenen
+-----------
+Beim Start legt das Programm drei Szenen an: "Vor dem Spiel", "Halbzeit" und "Nach dem Spiel". Jede enthaelt ein Info-Overlay (Browserquelle, transparent).
+Vor dem Spiel: Mannschaften mit VS, darunter "Anpfiff" mit dem Countdown bis zum angesetzten Spielbeginn (Datum und Uhrzeit aus der Spielinfo) und dem Datum. Halbzeit: Halbzeitstand, Torschuetzen, Karten. Nach dem Spiel: Endstand, Torschuetzen, Karten. Alles kommt live aus dem Tagger (Farben, Namen, Design hell oder dunkel).
+Kamera: In OBS die Szene waehlen, Quelle hinzufuegen (Videoaufnahmegeraet o.ae.) und in der Quellenliste UNTER das Info-Overlay ziehen. Die Szenen wechselst du im Tagger.
+Namen der Szenen aenderst du in config.json (scene_pre, scene_half, scene_post), abschalten mit "info_scenes": false.
+Vorschau im Browser: http://localhost:8765/info?mode=pre (oder half, post, mit &demo=1 fuer Testdaten).
+
+Auswechslung und Karten
+-----------------------
+Unter Standards gibt es "Auswechslung". Danach fragt der Tagger erst den ausgewechselten, dann den eingewechselten Spieler ab. In OBS erscheint die Wechsel-Einblendung (gleiche Dauer und Schalter wie die Tor-Einblendung), es wird kein Replay gespeichert.
+Gelbe, Gelb-Rote und Rote Karten werden wie ein Tor als Banner eingeblendet (Teamfarbe, Kartenfarbe, Spieler und Minute). Dauer und Schalter wie bei der Tor-Einblendung.
+
+Livestream
+----------
+Unter den Anpfiff-Buttons gibt es "Livestream starten". Zur Sicherheit musst du zweimal tippen (erster Tipp scharf, zweiter bestaetigt). Waehrend des Streams steht in der OBS-Vorschau ein rotes LIVE.
+Einmalig in OBS einstellen: Einstellungen, Stream, Dienst (z. B. YouTube oder Twitch) und Stream-Schluessel. Ohne das lehnt OBS den Start ab, der Tagger zeigt dann eine Meldung.
+
+Viele Tore: Ab 10 Toren eines Teams laufen die Tore in der Halbzeit- und Endstand-Ansicht in einer zweiten Spalte daneben weiter.
+
+Vereinslogos
+------------
+Einstellungen, Mannschaften und Vereinsfarben: Bei jeder Mannschaft "Logo waehlen" (PNG oder JPG, am besten freigestellt). Das Logo wird verkleinert im Ordner daten gespeichert (logo-h.png, logo-a.png) und erscheint im Tagger, im OBS-Scoreboard (vor bzw. hinter dem Teamnamen) und gross in den Info-Szenen. "Entfernen" loescht es wieder.
+
+Sportarten
+----------
+Einstellungen, Spiel, Sportart: Fussball, Handball oder American Football. Dazu die Spielzeit (Minuten pro Halbzeit bzw. pro Viertel).
+- Fussball: wie bisher, Karten Gelb, Gelb-Rot, Rot.
+- Handball: 2 x 30 Minuten, Tor und 7m-Tor, Strafen Gelb, 2 Minuten, Rot, Blau (alle mit Karten-Einblendung), Auszeit.
+- American Football: 4 Viertel a 12 Minuten (einstellbar). Punkte wie im Spiel: Touchdown 6, Field Goal 3, Extrapunkt 1, 2-Punkte 2, Safety 2. Das Scoreboard zeigt Viertel und die Restzeit des Viertels. Ereignisse wie Interception, Fumble, Sack, Penalty Flag, Kickoff, Punt, Return.
+Die Buttons Anpfiff und Abpfiff heissen je nach Sportart Anwurf bzw. Kickoff und Spielende. Die Uhr laeuft durchgehend mit der Aufnahme. Bei American Football steht die Spieluhr im echten Spiel oft still: mit "Spielzeit +10 s / -10 s" und "Uhr setzen" gleichst du sie ab.
+Bitte die Sportart vor dem Spiel einstellen, nicht waehrend der Aufnahme.
+
+American Football im Stream: Das Scoreboard zeigt nur Teams und Punkte, keine Uhr. Auch die Touchdown- und Strafen-Banner nennen keine Zeit. Die Info-Szenen nennen nur das Viertel (Q1 bis Q4).
+
+Spielzug-Clip (American Football): Direkt unter dem Livestream-Button steht "Spielzug clippen" mit Run und Pass. Danach waehlst du das Team (Heim oder Gegner mit Vereinsnamen). Der Clip wird sofort gespeichert und heisst z. B. "Replay 00:12:30 Pass Heim". Es gibt keine Spielerabfrage, damit es schnell geht.
+
+
+ANMELDUNG UND BENUTZER
+----------------------
+Der Tagger ist durch eine Anmeldung geschuetzt. Beim ersten Start oeffnest du
+http://localhost:8765/ am Laptop (nicht am Handy). Dort legst du den ersten Admin
+an (Name und Passwort mit mindestens 8 Zeichen).
+Danach meldest du dich auf jedem Geraet mit Benutzer und Passwort an. Die
+Anmeldung bleibt 7 Tage gueltig. Oben beim Tagger stehen dein Name, "Benutzer"
+(nur Admins) und "Abmelden".
+Unter "Benutzer" legt der Admin weitere Leute an, aendert Rollen (Bediener oder
+Admin), setzt Passwoerter zurueck und loescht Benutzer. Es bleibt immer
+mindestens ein Admin. Jeder kann sein eigenes Passwort aendern.
+Nach 5 falschen Anmeldungen gibt es 5 Minuten Pause.
+Ohne Anmeldung erreichbar sind nur die Overlays fuer OBS (/scoreboard und /info),
+damit OBS sie laden kann. Alles andere (Tagger, Steuerung von OBS) braucht die
+Anmeldung. Die Benutzer liegen in daten/users.json (Passwoerter nur als Hash).
+Passwort des Admins vergessen: Datei daten/users.json loeschen und neu starten,
+dann den Admin neu anlegen.
+Im OBS-Dock musst du dich einmal anmelden, danach merkt es sich das.
+
+
+PROGRAMM STARTEN UND VERKNUEPFUNG
+---------------------------------
+Gestartet wird Highlight Desk ueber "Highlight Desk.bat". Beim ersten Start legt sie
+im Ordner die Verknuepfung "Highlight Desk.lnk" mit dem Highlight-Desk-Logo an.
+Diese kannst du auf den Desktop ziehen oder an die Taskleiste anheften.
+Eine .bat-Datei selbst kann in Windows kein eigenes Icon haben, deshalb der Umweg
+ueber die Verknuepfung.
+
+
+VORSCHAU-GROESSE
+----------------
+Der Regler "Groesse" ueber der Vorschau aendert die Groesse. Am Computer kannst du auch
+die senkrechte Linie zwischen Vorschau und Funktionen ziehen. Mit dem Button "Standard"
+(oder Doppelklick auf die Linie) stellst du die normale Groesse wieder her.
+Am Handy aendert der Regler die Breite der Vorschau. Die Einstellung wird im Browser gemerkt.
+
+
+REPLAY IM STREAM MIT UEBERGANG
+------------------------------
+Voraussetzung: Der Replay-Puffer in OBS ist an (Einstellungen, Ausgabe, Wiedergabepuffer,
+Laenge zum Beispiel 20 Sekunden). Highlight Desk startet ihn beim Verbinden selbst, wenn
+er aus ist.
+
+Was Highlight Desk in OBS anlegt:
+- Szene "Replay" mit der Medienquelle "Replay-Clip" (fuellt das Bild), dem Scoreboard
+  und dem Overlay "Highlight-FX".
+- Das Overlay "Highlight-FX" (Browserquelle) liegt zusaetzlich oben in den Szenen Spiel,
+  Vor dem Spiel, Halbzeit und Nach dem Spiel. Es zeichnet den animierten Uebergang (knapp 2 Sekunden,
+  vier schraege Farbflaechen in Heim- und Gastfarbe, Gruen und Schwarz mit dem Highlight-Desk-Logo) und das Replay-Banner
+  (oben rechts, Ereignis unten links).
+  Eigene Szenen: Quelle hinzufuegen, Vorhandene, "Highlight-FX", ganz nach oben.
+  Ohne dieses Overlay gibt es in der Szene nur einen harten Schnitt.
+
+Ablauf: Uebergang, Szene "Replay" spielt den gespeicherten Clip (mit Banner REPLAY, Zeitlupe
+und Ereignis), kurz vor Ende kommt der Uebergang zurueck in die vorherige Szene.
+
+Bedienung im Tagger (unter dem Livestream-Button):
+- "Replay in den Stream": speichert den Moment und spielt ihn gleich ein.
+- "Letztes nochmal": spielt den letzten Clip noch einmal.
+- "Replay abbrechen": beendet das Replay sofort, mit Uebergang zurueck.
+Einstellungen, OBS und Replay:
+- "Replay im Stream zeigen": Nur per Knopf (Standard), Automatisch nach Toren,
+  Automatisch bei jeder Markierung oder Aus.
+- "Laenge des Replays": nur die letzten 8, 12 oder 15 Sekunden des gespeicherten Clips (Standard 12)
+  oder der ganze Clip.
+- "Abspielgeschwindigkeit": Normal, Zeitlupe 50 % oder 25 %. In Zeitlupe wird der Clip-Ton stumm geschaltet.
+Die Automatik braucht "Bei jeder Markierung ein Replay speichern" und kommt erst nach dem
+eingestellten Clip-Fenster, damit die ganze Szene im Clip ist.
+Erst mit der Taste ausprobieren, dann auf "Nach Toren" stellen.
+
+Leinwandgroesse: Highlight Desk liest die Aufloesung deiner OBS-Leinwand aus (zum Beispiel 3840x2160)
+und streckt Scoreboard, Info-Overlays, Replay-Clip und Uebergang automatisch auf die ganze Leinwand.
+
+SPIELERABFRAGE
+Bei Ereignissen wie Tor wird nur der ausfuehrende Spieler abgefragt. Die zweite Frage (Vorlage, Gefoulter, Passgeber) laesst sich in den Einstellungen zuschalten. Bei der Auswechslung werden immer beide Spieler abgefragt.
+
+REPLAY SPEICHERN
+Das Replay wird standardmaessig 15 Sekunden nach dem Ereignis gespeichert. Aenderbar unter Einstellungen, Sekunden bis zum Speichern. Der Replay-Puffer in OBS sollte mindestens 40 Sekunden lang sein.
+
+CLIP UND REPLAY LAENGE
+Die Clip Laenge bestimmt der Replay-Puffer in OBS (Einstellungen, Ausgabe, Replay-Puffer, maximale Zeit, z.B. 60 Sekunden). Im Stream zeigt Highlight Desk nur die letzten 8 bis 45 Sekunden davon (Einstellung Laenge des Replays).
+
+TOR ERST NACH DER AUSWAHL
+Bei Ereignissen mit Spielerabfrage erscheint das Tor erst im Spielstand und als Einblendung, wenn du einen Spieler gewaehlt oder Ohne Spieler gedrueckt hast.
+
+REAKTIONSZEIT
+Wenn du Ereignisse meist ein paar Sekunden nach dem Geschehen antippst, trage unter Einstellungen die Reaktionszeit ein (z.B. 10). Sie wird von der Spielzeit abgezogen. Der Dateiname des Replays enthaelt die Spielminute (Min 9).
+
+REPLAYS IM PROTOKOLL
+Im Protokoll erscheint bei jeder Markierung mit gespeichertem Replay ein Knopf Replay. Er zeigt den Clip erneut im Stream (Geschwindigkeit und Laenge wie in den Einstellungen).
+
+REPLAY AUSSCHNITT
+Standard: 20 Sekunden vor dem Tor und 10 Sekunden danach. Einstellbar unter Replay: Sekunden vor und nach dem Tor. Die Reaktionszeit wird beruecksichtigt. Der Replay-Puffer in OBS sollte mindestens 40 Sekunden lang sein, die gespeicherte Datei ist so lang wie der Puffer, im Stream laeuft nur der Ausschnitt.
+
+GENAUER AUSSCHNITT
+Das System rechnet aus, wann das Tor im gespeicherten Clip lag (Zeit seit dem Antippen plus Reaktionszeit) und zeigt genau von X Sekunden vor bis Y Sekunden nach dem Tor.
+
+REPLAY-EDITOR
+Unter Replay-Editor (oben im Tagger, oder Adresse /replays) siehst du alle gespeicherten Replays. Du kannst den Clip ansehen, Start und Ende setzen (Tasten I und O, Leertaste spielt ab) und ihn auf Sendung schicken. Waehrend er laeuft, steuerst du ihn wie einen Mediaplayer: Pause, 5 Sekunden vor und zurueck, Springen per Klick in die Leiste, Tempo 1x, 0,5x, 0,25x, am Ende anhalten und Zurueck zum Spiel. Fuer die Vorschau im Browser sollte OBS im MP4 Format aufnehmen.
+
+ANALYSE LIVE
+Im Replay-Editor blendet der Knopf Analyse live den Clip in OBS ein (Szene Replay). OBS zeigt dann genau das Bild deiner Vorschau: in die Leiste klicken oder ziehen, Abspielen und Pause, Pfeil links und rechts (Strg dazu: ein Bild, Umschalt: eine Sekunde), Komma und Punkt: Bild fuer Bild. Mit Zurueck zum Spiel endet die Analyse.
+
+ANALYSE LIVE NEU
+Analyse live nutzt jetzt eine eigene Browserquelle (Replay-Analyse) in der Szene Replay. Sie zeigt dasselbe Video wie deine Vorschau und folgt ihr bildgenau (Scrubben, Pause, Tempo, Bild fuer Bild). Die Quelle wird beim Start automatisch angelegt. Das Video muss in OBS (Browser) abspielbar sein, am besten MP4 mit H.264.
+
+LIVE AUS OBS IM EDITOR
+Im Replay-Editor zeigt der Schalter Live aus OBS anzeigen links oben das aktuelle Programmbild des Streams. Er laesst sich jederzeit aus- und einschalten und merkt sich die Einstellung.
+
+REPLAY AUSSCHNITT (AKTUELL)
+Der Ausschnitt richtet sich nach dem Moment, in dem du das Ereignis antippst: Sekunden vor dem Antippen (Standard 25) bis Sekunden nach dem Antippen (Standard 10). Die Reaktionszeit wirkt nur auf die angezeigte Spielminute. Tippst du spaeter an, stelle Sekunden vor dem Antippen hoeher.
+
+EINSTELLUNGEN ALS EIGENE SEITE
+Oben im Kopf steht der Link Einstellungen. Er oeffnet die Einstellungen als eigene Seite (/settings), mit Link zurueck zum Tagger. Im Tagger selbst sind die Einstellungen nicht mehr eingeklappt. Aenderungen gelten sofort im Tagger, wenn er im selben Browser offen ist.
+
+SPIELSTAND IM PROTOKOLL UND EDITOR
+Jeder Protokolleintrag zeigt den Spielstand nach diesem Eintrag, bei Toren hervorgehoben mit dem Torschuetzen. Der Replay-Editor zeigt bei jedem Replay den Spielstand und wer das Tor gemacht hat.
+
+DESIGN: Replay-Editor und Einstellungen zeigen jetzt denselben Kopf wie der Tagger (Teams, Logos, Stand, Spielinfo) und den Kontaktfuss.
+
+FIX: Einstellungen Seite scrollt wieder.
+
+LAYOUT: Im Replay-Editor steht der Block Auf Sendung jetzt rechts neben der Vorschau.
+
+FIX: Analyse live blendet die alte Replay Medienquelle aus und legt die Analyse Quelle direkt darueber, danach wird alles zurueckgesetzt.
+
+FIX: Analyse live sendet jetzt Einzelbilder vom Editor an OBS (kein Videocodec im OBS Browser noetig). Das Video muss im Editor abspielbar sein.
+
+FIX: Analyse live nutzt wieder die OBS Medienquelle (fluessiges Video, jeder Codec). Der Editor steuert Position, Pause und Tempo, OBS spielt selbst.
+
+BANNER: Beim Tor zeigt das Replay Banner jetzt auch den Spielstand nach dem Tor (z.B. TOR  1 : 0).
+
+STAPELN: Mehrere Einblendungen (Tor, Karte, Wechsel) stehen im Scoreboard untereinander, die zuerst gezeigte oben.
+
+STANDARDS: Bei Ereignissen aus der Gruppe Standards (Ecke, Freistoss, Einwurf, Abstoss ...) wird der Clip erst 20 s nach dem Antippen gespeichert.
+
+REPLAY JE GRUPPE: In den Einstellungen (OBS und Replay) kann pro Gruppe (z.B. Tore, Karten, Standards) Sekunden vor und nach dem Antippen eingestellt werden. Leer = globale Werte. Standards haben als Vorgabe 20 s nach dem Antippen.
+
+HIGHLIGHT-EDITOR: Neue Seite /highlights (Link in der Kopfleiste). Clip waehlen, Start und Ende setzen, 9:16 mit Vorlage (Klassisch, Teamfarben, Minimal), Bildaufbau (unscharfer Hintergrund oder fuellen), Zoom und Ausschnitt, Spielstand, Logos, Ereignis Banner und Fusszeile. Export laeuft im Browser (Chrome oder Edge, Seite sichtbar lassen) und liefert MP4 zum Herunterladen, 1080 x 1920.
+
+EIGENE TEMPLATES: Im Highlight-Editor unter Vorlage auf "+ Eigenes Template": Name, Grundstil, Tafel, Schrift und Akzentfarbe, optional eigenes PNG (1080 x 1920, transparent) als Rahmen. Ein Raster zum Gestalten kann geladen werden. Templates werden in daten/templates.json gespeichert. Klick auf das gewaehlte Template oeffnet es zum Bearbeiten.
+
+HINTERGRUND: Im Highlight-Editor liegt das 16:9 Video jetzt auf einem Design Hintergrund (dunkel mit Teamfarben Verlaeufen), nicht mehr auf dem unscharfen Clip.
+
+LOGOS: Der Design Hintergrund im Highlight-Editor zeigt oben das Highlight Desk Logo und unten "Produziert durch" mit dem Logo silasgrbwsk. Fotografie. Abschaltbar unter Einblendungen.
+
+REIHENFOLGE: Im Tagger (Fussball) steht Schuss jetzt direkt nach Tor.
+
+NAME: Das Ereignis Schuss heisst jetzt ueberall Schuss aufs Tor (Tagger, Protokoll, Banner, Clipname).
+
+ANALYSE FUER TRAINER: Neue Seite /trainer (Link Analyse in der Kopfleiste). Clips nach Team, Ereignis und Spieler filtern, mit Zeitlupe (0,25x, 0,5x), Bild fuer Bild, Schleife A bis B, Zoom, Zeichnen (Stift, Linie, Pfeil, Kreis), Bild speichern, Merkliste und Notizen (auf dem Geraet). Neue Rolle Trainer unter Benutzer: sieht nur diese Seite. Tablet im selben WLAN: Adresse des Rechners im Browser oeffnen (siehe Konsole beim Start).
+
+TRAINER OHNE LOGIN: Die Seite /trainer ist ohne Anmeldung erreichbar (Tablet im WLAN, Adresse des Rechners plus /trainer). Alles andere bleibt geschuetzt. Abschalten: in config.json "trainer_open": false, dann ist ein Login mit Rolle Trainer noetig. Der Kopfbereich mit Teams entfaellt.
+
+TRAINER LAYOUT: Die Analyse Seite fuellt genau den Bildschirm (kein Scrollen). Video passt sich der Groesse an, Bedienung liegt darunter, Zeichenwerkzeuge und Notiz als Einblendung im Bild. Nur die Clipliste scrollt.
+
+VOLLBILD TABLET: Auf der Analyse Seite gibt es den Knopf Vollbild. iPad: Teilen, Zum Home-Bildschirm, dann startet die App ohne Leiste im Vollbild. Android: Browser Menue, Zum Startbildschirm.
+
+TRAINER KOPFLEISTE: Schmale Leiste oben mit Highlight Desk Logo, Teams mit Logos, Spielstand und Logo silasgrbwsk. Fotografie.
+
+FOOTBALL: Bei Spielzug clippen gibt es jetzt auch Defensiv (Run, Pass, Defensiv), danach Team und Verteidiger.
+
+VIDEO GROSS: Der Knopf oben rechts im Video blendet Liste und Kopf aus und macht das Video gross. Ein bereits aktiver Browser Vollbildmodus bleibt dabei erhalten.
+
+
+REPLAYS IM PROGRAMMORDNER
+OBS speichert ein Replay, danach holt das Tool die Datei automatisch in den Ordner "Videos\Highlight Desk" (C:\Users\DeinName\Videos\Highlight Desk). Von dort liest das Tool alles (Replay-Editor, Highlight-Editor, Trainer-Analyse), auch nach einem Neustart.
+Dateien, die du von Hand in "Highlight Desk" (Ordner Videos) legst, erscheinen ebenfalls in der Liste.
+In config.json unter "obs":
+  "replay_folder": "{Videos}/Highlight Desk"   (anderer voller Pfad moeglich, leer = aus)
+  "replay_move": "move"        ("copy" lässt zusätzlich eine Kopie im OBS Ordner)
+Voraussetzung: Tool und OBS laufen auf demselben PC.
+Wenn du bereits gespeicherte Replays von Hand in den Clip Ordner verschiebst, erkennt das Tool sie am Dateinamen wieder und behält Minute, Spieler und Team.
+
+ZURUECKSETZEN MIT MEHREREN FENSTERN
+Beim Zurücksetzen bekommt der Spielstand eine neue Kennung. Ein älteres Tagger Fenster (z.B. auf Tablet oder zweitem Tab) kann den alten Stand danach nicht mehr zurückschreiben, es übernimmt automatisch den neuen Stand. Das verhindert, dass Spielstand und Einblendung hin und her springen.
+
+FOOTBALL: ZEIT LAEUFT NACH OBEN, VIERTEL ALS ZEITSTEMPEL
+Bei American Football gibt es keine Rückwärts Spielzeit mehr. Die Zeit läuft pro Viertel nach oben (Q1 0:32, Q2 3:10 ...).
+Tasten im Tagger: Kickoff Q1, Start Q2, Halbzeit, Kickoff Q3, Start Q4, Spielende. Das jeweilige Viertel beginnt, wenn du die Taste drückst.
+Der Zeitstempel bei Ereignissen und Replays zeigt das Viertel mit der Zeit seit Viertelbeginn, z.B. "Q2 3:10". Das Scoreboard zeigt die gleiche Uhr.
+Das Scoreboard zeigt bei Football links die Uhr mit "Quarter 1" bis "Quarter 4" darunter (Halbzeit und Endstand wie gewohnt).
+Korrektur: Im Stream (Scoreboard) steht bei Football nur das Viertel (Q1 bis Q4, HZ, END), keine Zeit. Die Zeit seit Viertelbeginn gibt es nur im Tagger und in den Zeitstempeln.
+
+HIGHLIGHT-EDITOR: BANNERGROESSE UND LOGO OBEN
+Unter "Einblendungen": "Größe Ereignis Banner" (70 bis 140 Prozent) und "Logo oben" (Highlight Desk, Logos der Teams, eigenes Logo hochladen, oder kein Logo). "Logo unten" (Produziert durch) lässt sich separat ein und ausschalten.
+"Logo oben" kennt zusätzlich "Nur Heim-Logo" und "Nur Gast-Logo" (ein großes Team-Logo in der Mitte).
+Im Highlight-Editor sind alle Einblendungen und Logos ab dem ersten Bild sofort da, ohne Übergang.
+Hintergrund im Highlight-Editor: "Design" (Standard mit Teamfarben) oder "Eigenes Bild" (Bild hochladen, am besten 1080 x 1920, wird füllend zugeschnitten und in diesem Browser gespeichert).
+
+LOGOS UND TEAMNAMEN IM STREAM
+Beim Hochladen eines Logos trägt der Server die neue Logo Adresse selbst im Spielstand ein, der Stream wechselt dadurch sofort. Ein älteres Einstellungsfenster, das nach einem Zurücksetzen noch offen war, überträgt seine Änderungen jetzt automatisch erneut statt sie zu verlieren.
+Falls ein Logo im Stream trotzdem alt aussieht: Scoreboard Quelle in OBS einmal aktualisieren (Rechtsklick, Eigenschaften, "Cache der aktuellen Seite aktualisieren").
+Highlight-Editor: Lange Teamnamen im Spielstand passen sich an (kleinere Schrift oder zwei Zeilen) und berühren den Spielstand nicht mehr.
+Umbenannte oder von Hand in den Clip Ordner gelegte Clips: Das Tool erkennt den Teamnamen am Ende des Dateinamens (Name oder Kurzname aus dem Spielstand). Dadurch stimmen Teamfarbe im Banner, Team Zeile und Zuordnung Heim/Gast.
+
+GESPEICHERTE HINTERGRUENDE (Highlight-Editor)
+Unter "Vorlage, Hintergrund" gibt es eine Liste: "Design (Teamfarben, Standard)" und deine gespeicherten Hintergründe.
+Neues Bild wählen, Namen eingeben, Speichern. Ausgewählte Hintergründe lassen sich umbenennen und löschen.
+Die Bilder liegen im Ordner "daten" (bg-....jpg, Liste in backgrounds.json) und stehen auf allen Geräten und in allen Browsern zur Verfügung.
+Highlight-Editor: Nach dem Erstellen wird das Video automatisch heruntergeladen (Haken "Nach dem Erstellen automatisch herunterladen" unter Exportieren, abschaltbar). Die Schaltfläche "Herunterladen" bleibt für einen zweiten Download.
+
+FOOTBALL: SPIELZUG VORBEI
+Run, Pass oder Defensiv antippen, Team wählen. Dann läuft eine Stoppuhr mit der Taste "Spielzug vorbei". Erst wenn du sie drückst, wird der Clip gespeichert: vom Start des Spielzugs (plus 15 Sekunden davor) bis zum Ende (plus 2 Sekunden danach). So passt der Clip genau zum Spielzug, egal wie lang er dauert.
+"Abbrechen" verwirft den Spielzug (Markierung und Clip). Drückst du nach 90 Sekunden nichts, wird er automatisch beendet.
+Einstellungen (Einstellungen, Replay): Haken zum Ein/Ausschalten (aus = Clip sofort wie früher) sowie Sekunden vor dem Start und nach dem Ende.
+Außerdem behoben: Beim Speichern eines Replays konnte kurz ein doppelter Eintrag in der Replay Liste entstehen.
+Trainer-Analyse: Der Clip startet jetzt dort, wo der Zuschnitt beginnt (Sekunden vor dem Spielzug laut Einstellung, bei Spielzügen 15 Sekunden). Ohne diese Angabe startet er wie bisher 5 Sekunden vor dem Ereignis. "Zum Ereignis" springt weiter 3 Sekunden vor den Moment.
+Trainer-Analyse: Die Clip Liste zeigt die neuesten Clips oben.
+
+EXPORT SEITE (Schnittoberflaeche, fuer CapCut)
+Menue "Export" (Adresse /export). Hat nichts mit dem Highlight-Editor zu tun.
+- Links alle Clips (neueste oben), rechts der Player zum Schneiden.
+- Schneiden: Zeitleiste mit gruenem Bereich, Anfang und Ende per Ziehen verschieben, oder mit
+  "Start hier (I)" und "Ende hier (O)" aus der Position setzen, oder Sekunden eintippen.
+  Leertaste Abspielen, Pfeil links/rechts 0,1 s (mit Shift 1 s). "Ausschnitt abspielen" zeigt den Schnitt.
+- Startwerte: Zeiten aus dem Replay-Editor, sonst das Standardfenster.
+- "Zuschneiden und exportieren" exportiert alle angehakten Clips im Hintergrund, im Original Design
+  und Format (keine Overlays, kein 9:16), und laedt sie automatisch herunter. Waehrenddessen kann man
+  weiter schneiden. Fertige Clips bekommen links einen gruenen Haken. Wird ein Clip danach geaendert,
+  verschwindet der Haken wieder.
+- Schnell: liegt ffmpeg.exe im Programmordner (neben start.py) oder ist ffmpeg installiert, schneidet
+  der Server in Sekunden (H.264 MP4). Ohne ffmpeg nimmt der Browser in Echtzeit auf
+  (Dauer = Clip Laenge, Chrome oder Edge liefern MP4). Seite dabei offen lassen.
+- Falls der Browser nachfragt, mehrere Downloads erlauben.
+
+EXPORT SEITE, ZIP
+Werden mehrere Clips exportiert, kommen sie am Ende gesammelt als eine ZIP Datei
+(Clips-Datum-Uhrzeit.zip) zum Download. Ein einzelner Clip wird direkt als Video geladen.
+Wird der Export gestoppt, bekommst du die bis dahin fertigen Clips als ZIP.
+
+MENUE
+Die Navigation oben ist jetzt ein Dropdown "Menue" (Tagger, Replay-Editor, Highlight-Editor, Export,
+Analyse, Einstellungen, Benutzer, Abmelden). Die Trainer Analyse bleibt unveraendert.
+
+MODULE ABSCHALTEN
+Im Tagger unter Einstellungen ganz unten (nur Admin) gibt es den Bereich "Module".
+Dort lassen sich einzeln ausschalten: Replay-Editor, Highlight-Editor, Export, Trainer-Analyse,
+Replay-Puffer und Clips (OBS), Virtuelle Kamera, Info-Szenen.
+- Seiten: verschwinden sofort aus dem Menue, die Adresse zeigt "Modul ist ausgeschaltet".
+- OBS Funktionen (Replay-Puffer, Virtuelle Kamera, Info-Szenen): gelten ab dem naechsten Start von
+  Highlight Desk. Bei ausgeschaltetem Replay-Puffer verschwinden auch die Replay Knoepfe im Tagger.
+- Gespeichert wird in config.json (Abschnitt "modules" und die bekannten OBS Schalter).
+Tipp fuer schwache Rechner: Replay-Puffer, Virtuelle Kamera und Info-Szenen ausschalten, wenn nicht gebraucht.
+
+HIGHLIGHT-EDITOR: "vs" UND TEAM HINTERGRUND
+- Einblendungen, "Ergebnis zeigen": ist der Haken aus, steht oben "vs" statt dem Spielstand und der Titel
+  des Banners (z. B. TOUCHDOWN) bekommt kein Ergebnis angehaengt. Der Schalter gilt fuer alle Clips.
+- Hintergrund, "Standard Hintergrund pro Team": fuer Heim und Gast (mit den Teamnamen aus dem Tagger)
+  einen Hintergrund waehlen. Jeder Clip dieses Teams nimmt ihn automatisch, z. B. Gross-Midlum immer Rot.
+  "Wie oben gewaehlt" nimmt den normalen Hintergrund. Die Zuordnung gilt ueber den Teamnamen und wird in
+  diesem Browser gespeichert. Aendert sich der Teamname im Tagger, muss sie neu gewaehlt werden.
+
+REEL (Highlight-Editor)
+Im Highlight-Editor unter der Clipliste: "Reel aus mehreren Clips erstellen". Es oeffnet sich eine Ansicht.
+- Links alle Clips (aelteste zuerst). Haken entfernt einen Clip aus dem Reel, Reihenfolge per Ziehen oder
+  mit den Pfeilen. Start und Ende pro Clip aenderbar (gilt auch im Editor).
+- Rechts: Intro mit Teams, Logos und Spielstand (bei ausgeschaltetem "Ergebnis zeigen" steht "vs"),
+  Outro mit Fotografie Logo, Originalton ein oder aus, Ueberblendung 0 bis 1,5 s (0 = harter Schnitt),
+  Musikdatei (optional) mit Lautstaerke. Die Musik blendet am Anfang ein und am Ende aus.
+- Jeder Clip erscheint im Highlight-Design mit Texten, Hintergrund (inkl. Team Hintergrund) und Logos
+  wie im Editor. "Reel erstellen" rendert in Echtzeit (Dauer gleich Reel Laenge), das Fenster dabei
+  offen und sichtbar lassen. Danach Vorschau und automatischer Download (Reel-Heim-Gast.mp4).
+
+REEL, VORSCHAU UND ANPASSEN
+In der Reel Ansicht gibt es jetzt drei Spalten:
+- Links die Clips: anklicken zum Bearbeiten, Haken, Pfeile oder Ziehen zum Sortieren, Start und Ende.
+- Mitte die Vorschau im Highlight-Design: Zeitleiste mit Anfang und Ende zum Ziehen, "Start hier",
+  "Ende hier", "Ausschnitt abspielen", Texte (Titel, Zeile 2, Zeile 3) pro Clip, "Intro ansehen",
+  "Outro ansehen". Aenderungen gelten auch im Highlight-Editor.
+- Rechts: Vorlage, Hintergrund, Standard Hintergrund pro Team, Logo oben (Highlight Desk, Team-Logos,
+  eigenes Logo), Logo unten, Ergebnis zeigen oder "vs", Team-Logo ersetzen (Heim und Gast, gilt auch
+  im Tagger und Stream), dazu Intro, Outro, Originalton, Ueberblendung, Musik und "Reel erstellen".
+
+REEL: GROSSE VORSCHAU UND 16:9
+Das Reel Fenster hat jetzt drei Spalten: schmale Clip Liste links, grosse Vorschau in der Mitte (nutzt die ganze Fensterhoehe), Einstellungen rechts.
+Oben ueber der Vorschau waehlst du das Format: 9:16 Hochformat (1080 x 1920) oder 16:9 Querformat (1920 x 1080).
+Im Querformat fuellt das Video das ganze Bild. Spielstand oben mittig, Textbanner unten links, Logo unten rechts, Highlight Desk Logo oben links.
+Der Hintergrund wirkt im Querformat nur im Intro und Outro. Die Wahl wird gespeichert.
+
+Reel Fenster: Nur die Clip Liste scrollt noch. Mitte und Einstellungen sind kompakt und scrollen bei normaler Fensterhoehe nicht.
+
+HIGHLIGHT-EDITOR OHNE SCROLLEN
+Auf grossen Fenstern (ab 1200 Pixel Breite) passt der Highlight-Editor auf einen Bildschirm. Nur die Clip Liste scrollt. Rechts gibt es Reiter: Design, Hintergrund, Einblendungen, Exportieren. Die Vorschau passt sich der Fensterhoehe an. Kopfzeile mit Spielstand und Kontakt Fusszeile sind in dieser Ansicht ausgeblendet.
+
+REEL 16:9: EINBLENDUNGEN
+Die Clips enthalten schon die Einblendungen aus OBS (Spielstand, Logo, Banner). Im Querformat gibt es neben dem Format eine Auswahl:
+- Einblendungen aus dem Clip (Standard): nichts wird darueber gelegt, es sieht sauber aus.
+- Meine Einblendungen darueber: wie vorher, aber dann doppelt, ausser du zoomst die alten weg.
+
+BANNER GROESSE
+Im Reel Fenster (rechts) und im Highlight-Editor (Reiter Einblendungen) kann die Groesse des Ereignis Banners (TOR, Spieler, Minute) von 50 bis 200 Prozent eingestellt werden. Beide Regler sind gekoppelt.
+
+REEL: UEBERGAENGE UND ZWISCHENTITEL
+Im Reel Fenster rechts:
+- Zwischentitel: vor jedem Clip kommt eine kurze Karte (1,4 s) mit dem Ereignis, z. B. TOR, Spieler, Minute, mit Team Logo und Teamfarbe. Der Text kommt aus den Textfeldern des Clips. Mit "Zwischentitel ansehen" in der Mitte siehst du ihn vorab.
+- Uebergang: Ueberblenden, Wischen (Teamfarben), Schieben, Zoom, Blitz oder Harter Schnitt. Die Dauer stellst du mit dem Regler ein.
+
+CLIPS MARKIEREN FUERS REEL
+Im Highlight-Editor hat jeder Clip rechts oben einen Stern. Ein Klick markiert den Clip (gelb). Unter der Liste steht, wie viele markiert sind, mit Button zum Loeschen.
+Im Reel Fenster sind beim Oeffnen dann automatisch nur die markierten Clips ausgewaehlt. Ist nichts markiert, bleibt alles wie vorher.
+Im Reel Fenster ueber der Liste: Alle, Nur markierte, Keine. Die Markierungen bleiben im Browser gespeichert.
+
+REEL 16:9 EINBLENDUNGEN (AKTUALISIERT)
+"Spielstand aus dem Clip" (Standard): Der Spielstand aus OBS bleibt im Clip. Dazu kommen von mir: Ereignis Banner unten links, Highlight Desk Logo oben rechts, Produziert durch unten rechts.
+"Alles von mir": eigener Spielstand oben mittig, Highlight Desk Logo oben links.
+Banner, Logo oben und Logo unten lassen sich rechts im Reel Fenster ein und ausschalten, die Banner Groesse mit dem Regler.
+
+BANNER LAENGE
+Der Ereignis Banner ist jetzt nur so lang wie sein Text (mindestens eine Grundbreite) und skaliert mit dem Groessen Regler in Breite und Hoehe. Gilt in Hochformat und Querformat, im Editor und im Reel.
+
+REEL 16:9 LOGO UNTEN
+Produziert durch steht im Querformat wieder unten mittig und ist kleiner. Der Ereignis Banner sitzt dafuer etwas hoeher, damit beides nicht zusammenstoesst.
+
+KORREKTUR LOGO UNTEN (16:9)
+Produziert durch sitzt unten rechts, klein, der Text ist mittig ueber dem Logo. Der Banner ist wieder auf der alten Hoehe.
+
+MP4 MIT ZEITLEISTE (WINDOWS MEDIEN PLAYER)
+Videos aus dem Browser hatten keine Laufzeit und Zeitleiste, deshalb liess sich im Windows Medien Player nicht spulen. Der Server schreibt jedes fertige MP4 jetzt kurz um (ohne neu zu berechnen, dauert Sekunden). Mit ffmpeg im Ordner geht es ueber ffmpeg, sonst ueber die eingebaute Datei mp4fix.py. Die Datei mp4fix.py muss im Ordner bleiben.
+
+REEL: NEUES OUTRO UND ZWISCHENTITEL
+Outro: Produziert durch, Logo, darunter Instagram, Webseite und E-Mail (ohne Telefonnummer) auf einer Karte mit Symbolen, die nacheinander einblenden. Die Texte stehen in highlights.html bei CONTACT.
+Zwischentitel: moderne Karte mit Teamfarbe, Ereigniszeile, grossem Titel und Spielername, Team Logo oben rechts, animiert.
+Wischen: schraege Kante mit Heim und Gastfarbe.
+
+ZWISCHENTITEL NEU
+Neues Design: schraeger Farbblock in der Teamfarbe mit dem Titel (z. B. TOR), Streifen in der Gegnerfarbe, Zeile mit Minute und Team darueber, Spielername darunter, Team Logo, grosse Minute als Hintergrund. Alles faehrt animiert ein. Hochformat und Querformat.
+
+TEAMFARBE ERKENNEN
+Die Farbe im Banner kommt vom Team des Clips. Der Teamname im Clip wird jetzt lockerer mit den Teams im Tagger verglichen (Gross und Kleinschreibung egal, "Emden Tigers" passt zu "AFC Emden Tigers"). Wird kein Team erkannt, bleibt der Streifen gruen. Dann den Teamnamen im Tagger anpassen.
+
+LAENGERE UEBERGAENGE
+Der Regler Dauer Uebergang geht jetzt bis 4 Sekunden. Bei langen Uebergaengen werden Intro, Outro und Zwischentitel automatisch laenger, damit der Uebergang Platz hat. Sehr kurze Clips begrenzen den Uebergang auf die Haelfte ihrer Laenge.
+
+ZWISCHENTITEL LAENGER
+Der Zwischentitel steht jetzt mindestens 2,8 Sekunden (vorher 1,4). Bei langen Uebergaengen wird er automatisch noch laenger.
+
+Übergänge flüssiger (Version 16.10.-U)
+Beim Reel aufhängen mit Übergang Schieben oder Zoom: Der Schatten beim Schieben war sehr rechenintensiv, ersetzt durch einen leichten Verlauf. Zoom ebenfalls leichter. Clips werden jetzt früher vorbereitet, damit am Übergang kein Standbild entsteht.
+
+Musikbibliothek (Version 16.10.-V)
+Im Ordner "Musik" liegen 8 selbst komponierte Titel für Sport Highlights (Stadion Hymne, Hype Trap, Electro Drive,
+Epic Comeback, Final Whistle, Neon Counter, Chill Replay, Power Run). Es sind keine fremden Samples enthalten.
+Im Reel Fenster gibt es "Musik aus der Bibliothek" mit Hörprobe. Die Auswahl wird gemerkt.
+Eigene Dateien (MP3, WAV, M4A) kannst du einfach in den Ordner "Musik" legen. Beschreibung: Musik/LIESMICH-Musik.txt
+Wichtig: Der Ordner "Musik" muss neben start.py bleiben.
+
+Spielstatistik (Version 16.10.-W)
+Neue Seite "Spielstatistik" im Menü (Adresse /statistik). Sie baut nach dem Abpfiff (oder auch zwischendurch) aus den
+Markierungen im Tagger automatisch eine Grafik für Instagram: Ergebnis mit Teamlogos und Namen, Halbzeitstand,
+Tore mit Minute, Torschütze, Vorlage und Zwischenstand, Karten bzw. Strafen und ein Vergleich (Torschüsse, Ecken, Fouls ...).
+Funktioniert für Fußball, Handball und American Football.
+Formate: Feed 4:5, Story 9:16, Quadrat 1:1 und Karussell (2 Bilder). Designs: Dunkel, Hell, Teamfarben.
+Dazu gibt es einen fertigen Beschreibungstext zum Kopieren, ohne Gedankenstriche.
+Die Daten kommen aus dem Tagger. Damit Namen erscheinen, im Tagger bei Toren und Karten den Spieler eintragen.
+Die Seite lässt sich in den Einstellungen unter Module ein und ausschalten.
+
+Spielstatistik (neue Seite, Version 16.10.-W)
+Menü, Spielstatistik. Die Seite erstellt nach dem Spiel (oder zwischendurch) automatisch eine Grafik für Instagram
+aus den Markierungen im Tagger: Ergebnis, Halbzeitstand, Torschützen mit Vorlagen und Minute, Karten und Strafen,
+dazu ein Vergleich (Torschüsse, Ecken, Fouls, Karten). Funktioniert für Fußball, Handball und American Football.
+Formate: Feed 4:5, Story 9:16, Quadrat 1:1 und Karussell (2 Bilder). Designs: Dunkel, Hell, Teamfarben.
+Dazu gibt es eine fertige Beschreibung zum Kopieren, ohne Gedankenstriche, mit Hashtags.
+Die Namen kommen aus den Feldern Torschütze und Vorlage im Tagger. Wer dort nichts einträgt, sieht nur "Tor".
+Die Seite lässt sich unter Einstellungen wie die anderen Module ausschalten.
+
+
+------------------------------------------------------------
+NEU (Version 16.10.-X): HANDY-TAGGER, AUSFALLSCHUTZ, VEREINSPROFILE
+------------------------------------------------------------
+1) HANDY-TAGGER (Seite /handy, im Menue "Handy-Tagger")
+ - Fuers Handy gebaut: links Heim, rechts Gast, grosse Tasten fuer Tor, Chance, Gelb und Rot.
+   "Mehr Ereignisse" bringt alle weiteren (Elfmeter, Foul, Ecke ...). Welche Tasten es gibt, haengt von der Sportart ab.
+ - Oben siehst du Spielstand und Spieluhr und ob der Tagger am Laptop offen ist.
+ - Optional "Spieler waehlen": nach dem Tippen kommt der Kader der Mannschaft zur Auswahl (bei Tor auch die Vorlage).
+   Der Zeitpunkt zaehlt ab dem Tippen, nicht ab der Auswahl.
+ - "Rueckgaengig" nimmt die letzte Handy-Markierung wieder weg.
+ - Bricht das WLAN kurz ab, wartet die Markierung auf dem Handy und wird nachgeschickt (nichts doppelt).
+ - Wichtig: Der Tagger am Laptop muss offen bleiben (er setzt die Markierung und loest das Replay aus).
+ - Einrichtung: in config.json "lan": true setzen. Im schwarzen Fenster steht dann "Tagger (Handy): http://IP:Port/".
+   Diese Adresse am Handy im selben WLAN oeffnen, dort anmelden und /handy aufrufen (oder ueber das Menue).
+   Tipp: Seite zum Home-Bildschirm hinzufuegen. Der Bildschirm bleibt dann an.
+
+2) AUSFALLSCHUTZ (Seite /sicherung, im Menue "Sicherung")
+ - Warnleiste oben auf allen Arbeitsseiten: wenig Speicherplatz (unter 15 GB gelb, unter 5 GB rot),
+   OBS nimmt nicht auf waehrend das Spiel laeuft, OBS nicht verbunden.
+   Die Grenzen lassen sich in config.json mit "disk_warn_gb" und "disk_crit_gb" aendern.
+ - Der Spielstand mit allen Markierungen wird etwa jede Minute gesichert, ausserdem sofort bevor Markierungen
+   verloren gehen (z. B. Zuruecksetzen). Es bleiben die letzten 80 Sicherungen im Ordner daten/backup.
+ - Auf der Seite Sicherung kannst du einen alten Stand wiederherstellen (der aktuelle wird vorher selbst gesichert),
+   herunterladen oder jederzeit manuell sichern. Offene Tagger Fenster laden danach automatisch neu.
+ - Nach einem Absturz oder Stromausfall steht oben ein blauer Hinweis, dass die Markierungen wiederhergestellt sind.
+   Der Spielstand liegt ohnehin auf der Festplatte. Der Hinweis erscheint auch, wenn das Fenster einfach zugemacht
+   wurde statt mit Strg+C beendet, das ist normal.
+
+3) MANNSCHAFTSPROFILE (Seite /vereine, im Menue "Mannschaften")
+ - Pro Verein: Name, Kuerzel, Farbe, Logo und beliebig viele Mannschaften (Herren, A-Jugend ...).
+ - Pro Mannschaft: Kader mit Nummer, Name, Position. Spieler einzeln eintragen oder einfuegen (eine Zeile pro Spieler,
+   z. B. "7 Max Mustermann") und optional eine feste Sportart.
+ - Oben bei "Heim" und "Gast" Verein und Mannschaft waehlen und "Beide uebernehmen" klicken. Name, Farbe, Logo und Kader
+   landen sofort im Tagger, im Scoreboard und im Stream. Alle offenen Tagger Fenster laden den neuen Stand selbst.
+ - "+ Neue Mannschaft" startet einen Assistenten: Sportart waehlen, dann Name, Kuerzel, Liga, Farbe und Logo (Datei oder keins).
+ - "Aus aktuellem Spiel" legt Heim und Gast aus dem laufenden Tagger als Vereine an (mit Logo und Kader).
+ - Alles wird automatisch gespeichert (Ordner daten, Datei vereine.json und club-*.png).
+
+TEAM-ABFRAGE IM TAGGER (Version 16.10.-X)
+ - Die Auswahl "Welches Team?" oben ist weg. Nach jedem Tipp auf ein Ereignis fragt der Tagger gross nach dem Team
+   (Heim links, Gast rechts, Tasten 1 und 2 gehen auch, Esc bricht ab). Erst dann wird markiert.
+ - Der Zeitpunkt zaehlt ab dem Tipp auf das Ereignis, nicht ab der Teamwahl.
+
+POSITIONEN BEIM FOOTBALL (Version 16.10.-X)
+ - In den Vereinsprofilen steht beim Kader pro Spieler eine Position (QB, RB, WR, TE, OL, DL, LB, CB, S, K, P, mit Vorschlagsliste).
+ - Bei einer Football Mannschaft (Sportart der Mannschaft oder im Tagger auf Football) kommt die Position mit in den Kader,
+   z. B. "12 Tom Quarter, QB". Sie erscheint dadurch bei der Spielerwahl, in der Tor/Touchdown Einblendung, in den
+   Highlights, im Replay-Editor und in der Spielstatistik.
+ - Im Tagger Kader (Einstellungen) kannst du sie auch von Hand anhaengen: "12 Tom Quarter, QB".
+
+VEREINE: KUERZEL OHNE LIMIT, NACH SPORTART SORTIERT (Version 16.10.-X)
+ - Das Kuerzel darf jetzt beliebig lang sein (bis 40 Zeichen).
+ - Die Vereinsliste ist nach Sportart gruppiert (Fussball, Handball, Football, Ohne Sportart) und alphabetisch sortiert.
+   Ein Verein mit Mannschaften in mehreren Sportarten steht in jeder passenden Gruppe.
+   Die Sportart stellst du pro Mannschaft ein.
+
+VEREINE: AENDERUNGEN GELTEN SOFORT (Version 16.10.-X)
+ - Aenderst du Name, Kuerzel, Farbe oder Logo eines Vereins, der gerade als Heim oder Gast gesetzt ist, wird das automatisch
+   im Overlay uebernommen. Vorher gespeicherte alte Kuerzel (frueher auf 8 Zeichen gekuerzt) einmal ueber
+   "Heim uebernehmen" bzw. "Gast uebernehmen" aktualisieren.
+
+EINSTELLUNGEN: MANNSCHAFTEN UND KADER (Version 16.10.-X)
+ - Mannschaften, Vereinsfarben, Logos und Kader sind aus den Tagger Einstellungen weg. Das gibt es nur noch auf der Seite Vereine.
+
+VORBEREITUNG (Version 16.10.-X, Seite /vorbereitung, im Menue "Vorbereitung")
+ - Die Seite fragt alles ab, was vor einem Spiel gebraucht wird: 1 Sportart, 2 Heim und Gast (Verein und Mannschaft aus den
+   Vereinen oder "Freie Eingabe"), 3 Spielinfo (Liga, Ort, Datum, Anstoss, Spiel-ID, Altersklasse), 4 Spielzeit,
+   5 Ablauf (Spielerabfrage, automatische Replays, Tor-Einblendung, neues Spiel beginnen).
+ - Die Checkliste zeigt live: Logo und Kader vorhanden, OBS verbunden, genug Speicherplatz.
+ - Ein Klick auf "Spiel einrichten" setzt alles im Tagger, Scoreboard und Stream. Bei "Neues Spiel beginnen" werden Uhr und alte
+   Markierungen zurueckgesetzt, der alte Stand wird vorher gesichert (Seite Sicherung).
+ - Die Eingaben (Liga, Ort, Spiel-ID ...) merkt sich die Seite fuer das naechste Mal.
+
+OPTIMIERUNG (Version 16.10.-X)
+ - Scoreboard und Info-Overlay fragen den Spielstand nur noch dann komplett ab, wenn sich etwas geaendert hat. Sonst kommt
+   eine leere Kurzantwort. Das spart in OBS Rechenleistung und im WLAN Datenmenge.
+ - Seiten und Daten werden komprimiert uebertragen (schneller am Handy und Tablet).
+ - Der Server kann mehr gleichzeitige Geraete bedienen (OBS, Laptop, Handys, Tablet).
+ - Die Warnleiste (Speicher, OBS) belastet den Server weniger.
+
+EINSTELLUNGEN UEBERSICHTLICHER (Version 16.10.-X)
+ - Die Einstellungen sind in vier Reiter gegliedert, in Kaesten mit Ueberschrift:
+   Spiel (Sportart, Spielzeit, Spielinfo, Hinweis auf Vorbereitung und Vereine),
+   Replay (Spielerabfrage, Replay speichern, Replay im Stream, Football Spielzug),
+   Anzeige (Tor-Einblendung, Design, Vorschau),
+   System (Schnelllinks zu den Seiten, Module, Hinweise).
+ - Der zuletzt offene Reiter wird gemerkt. Alle bisherigen Werte bleiben unveraendert.
+
+EINSTELLUNGEN OHNE TAGGER TASTEN (Version 16.10.-X)
+ - Auf der Einstellungsseite werden die Ereignis Tasten (Tor, Karten, Standards) nicht mehr angezeigt. Sie sind nur im Tagger.
+
+PROGRAMM ORDNUNGSGEMAESS BEENDEN (Version 16.10.-X)
+ - Im Menue (oben rechts) gibt es "Programm beenden", im Tagger auch unter Einstellungen, System.
+ - Es erscheint eine Abfrage. Sie warnt, wenn die Spieluhr noch laeuft oder OBS noch aufnimmt, und kann die OBS Aufnahme vorher beenden.
+ - "Sichern und beenden" sichert den Spielstand mit allen Markierungen (Seite Sicherung, Eintrag "beim-beenden"), beendet
+   das Programm sauber und zeigt eine Abschlussseite. Das schwarze Fenster schliesst sich oder zeigt "ordnungsgemaess beendet".
+ - Nur Admins oder direkt am Laptop koennen beenden. Beim naechsten Start gibt es dann auch keinen Absturz Hinweis.
+ - Zum Starten wieder "Highlight Desk.bat" oeffnen.
+
+VORBEREITUNG IN DEN EINSTELLUNGEN UND BEIM START (Version 16.10.-X)
+ - "Vorbereitung" steht nicht mehr im Menue, sondern als Reiter in den Einstellungen.
+ - Nach dem Start des Programms und der ersten Anmeldung am Laptop oeffnet sich automatisch die Vorbereitung. Du siehst das aktuell
+   eingerichtete Spiel und waehlst "Aktuelles Spiel beibehalten" (weiter zum Tagger) oder "Neues Spiel einrichten".
+ - Das kommt nur einmal pro Programmstart. Weitere Anmeldungen und Handys loesen es nicht aus.
+
+
+INSTALLATION UND ANWENDUNG (Version 16.10.-X)
+ - Neu: Installieren.bat, Deinstallieren.bat, INSTALLATION.txt. Installation ohne Admin nach %LOCALAPPDATA%\Highlight Desk, Desktop
+   Verknuepfung, Startmenue, Eintrag unter Apps und Features, Python und ffmpeg auf Wunsch automatisch, Update ueber erneutes Installieren.
+ - Das Programm startet ohne schwarzes Fenster und oeffnet sich als eigenes App Fenster (Edge oder Chrome). Ein zweiter Start oeffnet nur das Fenster.
+ - Protokoll: daten\server.log. Beenden ueber das Menue "Programm beenden".
+
+
+Speicherort der Clips
+---------------------
+Alle Highlight Clips und Replays liegen jetzt unter C:\Users\DeinName\Videos\Highlight Desk.
+Der Ordner wird automatisch angelegt. Clips aus dem alten Ordner "Replays" neben dem Programm werden beim ersten Start dorthin verschoben.
+Anderen Ort waehlen: in config.json bei "replay_folder" einen vollen Pfad eintragen, z.B. "D:/Spiele/Clips".
+
+Installation mit Setup Fenster
+------------------------------
+Highlight-Desk-Setup.exe ist ein normales Programmfenster mit eigenem Design (kein CMD Fenster). Es fragt nach Programmordner, Clip Ordner und Aufnahme Ordner und installiert nach C:\Program Files\Highlight Desk.
+Windows fragt einmal nach Administratorrechten. Eine fruehere Installation unter AppData wird uebernommen.
+Deinstallieren: Einstellungen, Apps, Highlight Desk. Mehr in INSTALLATION.txt.
+
+
+Spieldaten von Fussball.de laden
+--------------------------------
+In der Vorbereitung (Einstellungen, Reiter Vorbereitung, oder beim ersten Anmelden) erscheint bei der Sportart Fußball die Karte "Von Fussball.de laden".
+1. Auf fussball.de das Spiel oeffnen und den Link kopieren (Adresse beginnt mit https://www.fussball.de/spiel/ ...).
+2. Link einfuegen und auf "Laden" klicken.
+3. Eingetragen werden: Heim und Gast, Datum, Anstoss, Liga, Ort, Spiel-ID und Altersklasse. Alles laesst sich danach aendern.
+Ist ein Verein in der Vereinsverwaltung angelegt (Name stimmt mit dem Anfang des Fussball.de Namens ueberein, z.B. "FT Gross Midlum" bei "FT Gross Midlum II"), werden Logo, Farbe und Kader automatisch gewaehlt, die Mannschaft ("II") wird ueber den Namen zugeordnet. Sonst steht "Freie Eingabe" mit dem gelesenen Namen.
+Klappt der Link nicht (Seite nicht erreichbar oder geaendert): auf der Spielseite Strg+U druecken, alles kopieren und unter "Quelltext der Seite einfuegen" einfuegen.
+Hinweis: Fussball.de bietet keine offizielle Schnittstelle. Es wird nur die eine Spielseite abgerufen, genau wie in deinem Browser. Aendert Fussball.de den Aufbau der Seite, kann das Lesen ausfallen. Die Seite wird dann in daten/fussballde-letzte-seite.html gespeichert, damit die Auswertung angepasst werden kann.
+
+
+Update erkennen, Browser und Adresse
+------------------------------------
+- Das Setup erkennt selbst, ob Highlight Desk schon installiert ist. Dann zeigt es "Update verfuegbar" mit alter und neuer Version, nutzt den vorhandenen Programmordner und behaelt Spielstaende, Vereine, Clips und Einstellungen.
+- Die Setup Datei heisst immer Highlight-Desk-Setup-VERSION.exe, z.B. Highlight-Desk-Setup-1.0.5.exe.
+- Highlight Desk oeffnet sich wieder im normalen Standard Browser, nicht mehr als eigenes Edge Fenster ("app_window": false in config.json).
+- Die Adresse im Browser ist jetzt die IP des Geraets (z.B. http://192.168.1.20:8765/) statt localhost. So ist es dieselbe Adresse wie fuers Handy. Ohne Netzwerk wird localhost genutzt.
+
+
+Versionsnummern
+---------------
+Grosse Spruenge (2.0.0, 3.0.0) gibt es nur bei neuen Funktionen, die du als Benutzer siehst.
+Aenderungen im Hintergrund (Sicherheit, Beenden, Technik) und kleine Anpassungen aendern nur die hinteren Zahlen (1.0.1, 1.0.2).
+Stand: 1.0.0 Grundversion mit Installer und Fussball.de Import, 1.0.1 HTTPS, 1.0.2 automatisches Beenden, 1.0.3 Fussball.de Import besser (Gast Name ohne "Ergebnis", Liga, Anstoss, Ort).
+Die frueher genannten Nummern 2.0.0 und 3.0.0 waren ein Irrtum und sind durch 1.0.1 und 1.0.2 ersetzt.
+Die Bezeichnung "16.10.-X" in dieser Datei entspricht dem Stand vor 1.0.0.
+
+
+Sichere Verbindung (HTTPS) - Version 1.0.1
+------------------------------------------
+Highlight Desk laeuft jetzt verschluesselt (https://...). Der Browser zeigt kein "Nicht sicher" mehr, sondern das Schloss.
+- Das Setup erzeugt ein eigenes Zertifikat nur fuer diesen PC (Programm hd-tls.exe, Ordner daten\tls) und traegt die zugehoerige "Highlight Desk Lokale CA" in Windows ein. Edge und Chrome vertrauen ihr dann.
+- Die CA darf nur Adressen im Heimnetz (192.168.x.x, 10.x.x.x, 172.16 bis 172.31) und localhost bestaetigen, nichts im Internet.
+- Aendert sich die IP des PCs, wird das Zertifikat beim Start automatisch erneuert.
+- OBS und der PC selbst koennen weiter http://localhost:8765/scoreboard nutzen (unverschluesselt, nur vom eigenen PC). Alles andere im Netzwerk wird automatisch auf https umgeleitet.
+- Die Kamera Funktion im Tagger geht jetzt auch ueber die IP Adresse, weil die Verbindung sicher ist.
+- Firefox nutzt einen eigenen Zertifikatsspeicher und zeigt weiter eine Warnung. Dort einmal "Erweitert" und "Weiter" waehlen oder Edge/Chrome nutzen.
+- Handy: Auf dem Handy http://IP-DES-PCS:8765/zertifikat aufrufen (auch ueber den Link unter dem Login). Die Seite erklaert Schritt fuer Schritt, wie das Zertifikat auf Android und iPhone installiert wird. Danach kommt keine Warnung "Nicht sicher" mehr. Ohne das funktioniert alles trotzdem, der Browser warnt nur.
+
+EIGENE DOMAIN (highlight-desk.silasgrbwskfotografie.de)
+- In config.json steht "domain": "highlight-desk.silasgrbwskfotografie.de". Das Zertifikat gilt dann auch fuer diese Adresse, und Highlight Desk oeffnet sich ueber die Domain, sobald sie im DNS auf den PC zeigt. Sonst wird wie bisher die IP genutzt.
+- Bei deinem Domain Anbieter einen A-Record anlegen: Name "highlight-desk", Ziel = die Heimnetz IP des PCs (z. B. 192.168.x.x). Die IP des PCs im Router fest reservieren (DHCP Reservierung), damit sie sich nicht aendert.
+- Die Adresse funktioniert nur im eigenen WLAN oder LAN (wegen der Heimnetz IP), nicht von aussen. Aufruf: https://highlight-desk.silasgrbwskfotografie.de (ohne Portnummer, auch http:// leitet automatisch auf https um).
+- Ohne Portnummer: Highlight Desk lauscht zusaetzlich auf Port 443 (https) und 80 (http). Ist einer der Ports von einem anderen Programm belegt (z. B. ein anderer Webserver), zeigt die Konsole das an und die Adresse braucht dann weiter :8765. Abschalten mit "short_url": false in config.json.
+- Nach dem ersten Update auf diese Version wird das Zertifikat einmal neu erstellt. Das Setup traegt es am PC automatisch ein. Auf dem Handy die Seite /zertifikat noch einmal aufrufen und das neue Zertifikat installieren.
+- Zeigt der Router die Domain nicht an (DNS Rebind Schutz), in den Router Einstellungen die Domain als Ausnahme eintragen oder weiter die IP nutzen.
+- Domain aendern oder abschalten: "domain" in config.json aendern bzw. leer lassen ("").
+- Ausschalten: in config.json "https": false.
+- Deinstallation entfernt die CA wieder aus Windows.
+
+
+Automatisch beenden, wenn alle Fenster zu sind - Version 1.0.2
+--------------------------------------------------------------
+Schliesst du alle Highlight Desk Fenster im Browser am PC, beendet sich das Programm nach etwa 12 Sekunden von selbst, genau wie "Programm beenden": der Stand wird vorher gesichert.
+- Ein Seitenwechsel oder Neuladen beendet nichts, nur wenn wirklich kein Fenster mehr offen ist.
+- Laeuft in OBS eine Aufnahme oder ein Stream, bleibt Highlight Desk an und beendet sich erst, wenn die Aufnahme zu Ende ist und noch immer kein Fenster offen ist.
+- Fenster auf dem Handy zaehlen nicht mit. Ist nur noch das Handy offen, beendet sich das Programm.
+- Wird ein Browser abgeschossen (Absturz), ohne sich abzumelden, dauert es bis zu 2,5 Minuten.
+- Ausschalten: in config.json "auto_quit": false.
+- Das OBS Scoreboard (Browserquelle) zaehlt nicht als Fenster.
+
+
+Fussball.de Import verbessert (Version 1.0.3)
+---------------------------------------------
+Gast Name ohne den Zusatz "Ergebnis: ...", die Liga wird aus dem Seitentitel gelesen, der Anstoss auch ohne "Uhr" und "Umgebung:" wird nicht mehr als Ort genommen.
+Die zuletzt gelesene Seite liegt zur Kontrolle in daten\fussballde-letzte-seite.html. Stimmt etwas noch nicht, diese Datei schicken, dann wird die Auswertung genau darauf angepasst.
+
+
+Update Log (Version 1.0.4)
+--------------------------
+Die Datei Update_Log.txt im Programmordner listet alle Versionen und was sich geaendert hat. Sie liegt bei jeder neuen Version dabei.
+
+
+Version auf der Anmeldeseite (1.0.5)
+------------------------------------
+Unter "Highlight Desk" steht auf der Anmeldeseite die installierte Version.
+
+
+OBS WEBSOCKET PASSWORT
+ - Standard: highlight-desk (Port 4455). Das Setup schaltet den WebSocket Server in OBS selbst ein.
+ - Aendern: Einstellungen, Reiter System, "OBS Verbindung (WebSocket)" (nur Admin). Neues Passwort eintragen, Speichern.
+ - Danach in OBS: Werkzeuge, WebSocket Servereinstellungen, Server aktivieren, Authentifizierung aktivieren, dasselbe Passwort eintragen, OK.
+ - Ist OBS beim Speichern geschlossen, wird das Passwort auch direkt in OBS eingetragen.
+ - Das Passwort steht ausserdem in config.json (obs, password). Bei Aenderung von Hand Highlight Desk neu starten.
+
+OBS AUTOMATISCH STARTEN
+ - Beim Start von Highlight Desk startet OBS Studio automatisch mit, wenn es nicht schon laeuft.
+ - Abschalten: Einstellungen, Reiter System, Module, Haken bei "OBS beim Start automatisch mitstarten" entfernen.
+
+KAMERA ANLEITUNG IN OBS
+ - In den Szenen Spiel, Vor dem Spiel, Halbzeit und Nach dem Spiel liegt ganz unten das Bild "Anleitung Kamera" (anleitung-kamera.png im Programmordner). Es zeigt in 4 Schritten, wie man eine Kamera hinzufuegt.
+ - Die Kamera wird in OBS im Feld Quellen mit Plus (+), Videoaufnahmegeraet hinzugefuegt und liegt dann ueber dem Bild. Das Scoreboard bleibt ueber der Kamera.
+ - Das Bild ist gesperrt und kann in OBS jederzeit geloescht werden. Es wird nicht neu eingefuegt, wenn in der Szene schon eine Kamera ist.
+ - Abschalten: Einstellungen, Reiter System, Module, "Kamera Anleitung als Hintergrundbild in OBS".
+
+
+ANLEITUNG (Version 2.11.0)
+--------------------------
+Menue, Anleitung (Adresse /anleitung): Alle Funktionen mit Schritt fuer Schritt Erklaerung, Suche, Gruppen und Drucken.
+
+
+KAPITEL UND ZEITSTEMPEL (Version 2.12.0)
+----------------------------------------
+Tagger, Protokoll: "Zeitstempel kopieren" (Textliste) und "Kapitel in Aufnahme" (Kopie der OBS Aufnahme mit Kapitelmarken, braucht ffmpeg).
+
+
+VIEWER PAKET (Version 2.13.0)
+-----------------------------
+Einstellungen, System, Spiel fuer den Viewer: Paket (ZIP) mit Spielvideo und .hdspiel oder nur die .hdspiel Datei fuer den Highlight Desk Viewer.

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Viewer mit Demo | Highlight Desk</title>
+<meta name="description" content="Der Highlight Desk Viewer: das ganze Spiel mit allen Szenen, Zeitleiste, Zeitlupe und Zeichenwerkzeugen. Zum Ausprobieren als Demo im Browser.">
+<meta name="theme-color" content="#0a0e0c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Viewer mit Demo | Highlight Desk">
+<meta property="og:description" content="Der Highlight Desk Viewer: das ganze Spiel mit allen Szenen, Zeitleiste, Zeitlupe und Zeichenwerkzeugen. Zum Ausprobieren als Demo im Browser.">
+<meta property="og:image" content="assets/img/og.png">
+<link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Highlight Desk, Startseite"><svg width="34" height="34" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0d1310" stroke="#33423a" stroke-width="6"/><rect x="118" y="112" width="86" height="288" rx="22" fill="#c8202f"/><rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/><rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/><path d="M228 238 L228 274 L270 256 Z" fill="#fff"/></svg> Highlight Desk</a>
+    <nav class="links" aria-label="Hauptmenü">
+      <div class="dd"><button type="button" aria-expanded="false" aria-haspopup="true">Funktionen</button><div class="dd-menu"><a href="tagger.html"><b>Tagger & Handy-Tagger</b><span>Jede Szene markieren</span></a><a href="livestream.html"><b>Livestream</b><span>Scoreboard, Einblendungen, Sponsoren</span></a><a href="replays.html"><b>Replays</b><span>Wiederholung und Zeitlupe</span></a><a href="highlights.html"><b>Clips & Highlight Reel</b><span>Fertig für Instagram</span></a><a href="trainer.html"><b>Trainer-Analyse</b><span>Szenen live am Spielfeldrand</span></a><a href="kommentator.html"><b>Kommentator-Panel</b><span>Alles für den Live-Kommentar</span></a><a href="cam.html"><b>Highlight-Desk Cam</b><span>Sender und Empfänger</span></a><a href="viewer.html" class="cur"><b>Viewer</b><span>Das ganze Spiel zur Analyse</span></a></div></div>
+      <a href="technik.html">Technik</a>
+      <a href="lieferung.html">Lieferung</a>
+      <a href="index.html#pakete">Pakete</a>
+      <a href="index.html#fragen">Fragen</a>
+    </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav">Menü</button>
+    <a class="btn primary" href="index.html#anfrage">Spiel anfragen</a>
+  </div>
+  <div class="mnav" id="mnav" hidden>
+    <div class="wrap">
+      <a href="index.html">Startseite</a><a href="index.html#pakete">Pakete</a>
+      <span class="mh">Funktionen</span><a href="tagger.html">Tagger & Handy-Tagger</a><a href="livestream.html">Livestream</a><a href="replays.html">Replays</a><a href="highlights.html">Clips & Highlight Reel</a><a href="trainer.html">Trainer-Analyse</a><a href="kommentator.html">Kommentator-Panel</a><a href="cam.html">Highlight-Desk Cam</a><a href="viewer.html">Viewer</a>
+      <span class="mh">Mehr</span><a href="technik.html">Aufbau & Technik</a><a href="lieferung.html">Lieferung & Datenschutz</a><a href="index.html#fragen">Fragen</a><a href="index.html#anfrage">Anfrage</a>
+    </div>
+  </div>
+</header>
+<main id="start">
+<section class="phero solo"><div class="wrap"><div><div class="crumb"><a href="index.html">Start</a> / Viewer</div><span class="eyebrow">Viewer</span><h1>Das ganze Spiel zur Analyse. Probiert es direkt hier aus.</h1><p class="lead">Nach dem Spiel bekommt ihr die komplette Aufnahme mit allen markierten Szenen. Geöffnet wird sie im Highlight Desk Viewer, einem eigenen Programm für Windows. Die Demo unten funktioniert genauso, nur mit einem animierten Testspiel.</p><div class="facts"><div class="fact"><b>Alle Szenen</b><span>in Liste und Zeitleiste</span></div><div class="fact"><b>7 Werkzeuge</b><span>zum Zeichnen ins Bild</span></div><div class="fact"><b>Windows</b><span>mit Setup oder ohne Installation</span></div></div></div></div></section><section class="blk" id="demo" style="border-top:0;padding-top:10px"><div class="wrap">
+<div class="demo-help"><span class="demo-tag">Interaktive Demo</span><span>Szene in der Liste anklicken, abspielen, oben links ein Werkzeug wählen und ins Bild zeichnen. Nach einem Klick in den Viewer gehen auch die Tastenkürzel.</span></div>
+<div class="dv" id="dv" tabindex="0" aria-label="Demo des Highlight Desk Viewers">
+  <div class="dv-bar"><svg class="lg" width="22" height="22" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0d1310" stroke="#33423a" stroke-width="6"/><rect x="118" y="112" width="86" height="288" rx="22" fill="#c8202f"/><rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/><rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/><path d="M228 238 L228 274 L270 256 Z" fill="#fff"/></svg><b>Highlight Desk Viewer</b><span class="file">Demo: Heim gegen Gast</span><span class="dv-score">Heim 0 : 0 Gast</span><button type="button" data-a="notice">§ Nutzungshinweis</button><button type="button" data-a="full">Vollbild</button></div>
+  <div class="dv-main">
+    <div class="dv-stage">
+      <div class="dv-zoom"><canvas class="dv-video"></canvas><canvas class="dv-ink"></canvas></div>
+      <div class="dv-tools"><div class="grp"><button type="button" class="dv-tool" data-t="free" title="Freihand" aria-label="Freihand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 17c3-6 6 2 9-4s5-5 9-7"/></svg></button><button type="button" class="dv-tool" data-t="arrow" title="Pfeil" aria-label="Pfeil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L19 5M11 5h8v8"/></svg></button><button type="button" class="dv-tool" data-t="run" title="Laufweg" aria-label="Laufweg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 4"><path d="M4 20C8 10 14 14 19 5"/></svg></button><button type="button" class="dv-tool" data-t="line" title="Linie" aria-label="Linie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20L20 4"/></svg></button><button type="button" class="dv-tool" data-t="ring" title="Spielerkreis" aria-label="Spielerkreis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="15" rx="9" ry="4"/><circle cx="12" cy="7" r="3"/></svg></button><button type="button" class="dv-tool" data-t="zone" title="Zone" aria-label="Zone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 2"><rect x="3" y="5" width="18" height="14" rx="1"/></svg></button><button type="button" class="dv-tool" data-t="spot" title="Spotlight" aria-label="Spotlight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div><div class="grp c"><button type="button" class="dv-color on" data-c="#f2c200" aria-label="Farbe Gelb"></button><button type="button" class="dv-color" data-c="#e5384a" aria-label="Farbe Rot"></button><button type="button" class="dv-color" data-c="#ffffff" aria-label="Farbe Weiß"></button><button type="button" class="dv-color" data-c="#19b45a" aria-label="Farbe Grün"></button><button type="button" class="dv-color" data-c="#38a8ff" aria-label="Farbe Blau"></button></div><div class="grp"><button type="button" data-a="undo" title="Rückgängig" aria-label="Rückgängig">↶</button><button type="button" data-a="clear" title="Zeichnungen löschen" aria-label="Zeichnungen löschen">✕</button><button type="button" data-a="save" title="Standbild speichern" aria-label="Standbild speichern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg></button></div></div>
+      <div class="dv-banner"></div>
+      <div class="dv-flash"></div>
+    </div>
+    <aside class="dv-side"><div class="dv-sidein">
+      <div class="dv-filter" role="group" aria-label="Filter"><button type="button" data-f="all" class="on">Alle</button><button type="button" data-f="h">Heim</button><button type="button" data-f="a">Gast</button><button type="button" data-f="goal">Tore</button><button type="button" data-f="card">Karten</button></div>
+      <div class="dv-list"></div>
+    </div></aside>
+  </div>
+      <div class="dv-consent" hidden>
+        <div class="box">
+          <h4>Nutzungshinweis zu diesen Aufnahmen</h4>
+          <p>Bevor das Spiel startet, bestätigt ihr einmal, wofür die Aufnahmen gedacht sind. So steht es auch im echten Viewer.</p>
+          <ul><li>Nur für die interne Spielanalyse und das Training eurer Mannschaft</li><li>Keine Weitergabe oder Veröffentlichung ohne Absprache</li><li>Persönlichkeitsrechte aller Abgebildeten respektieren</li><li>Löschen spätestens zum Ende der Saison</li></ul>
+          <label><input type="checkbox" id="dv-agree"> Ich habe den Nutzungshinweis gelesen und halte mich daran.</label>
+          <button type="button" class="go" data-a="accept" disabled>Akzeptieren und Spiel starten</button>
+        </div>
+      </div>
+  <div class="dv-timeline"><div class="dv-track" role="slider" aria-label="Zeitleiste"><div class="dv-head"></div></div></div>
+  <div class="dv-ctrl">
+    <button type="button" data-a="sprev" title="Vorherige Szene (Pfeil hoch)">⏮</button>
+    <button type="button" data-a="back" title="5 Sekunden zurück (Pfeil links)">−5 s</button>
+    <button type="button" data-a="fprev" class="opt" title="Ein Bild zurück (Komma)">◀ Bild</button>
+    <button type="button" class="dv-play">▶ Abspielen</button>
+    <button type="button" data-a="fnext" class="opt" title="Ein Bild vor (Punkt)">Bild ▶</button>
+    <button type="button" data-a="fwd" title="5 Sekunden vor (Pfeil rechts)">+5 s</button>
+    <button type="button" data-a="snext" title="Nächste Szene (Pfeil runter)">⏭</button>
+    <span class="dv-speed" role="group" aria-label="Tempo"><button type="button" data-s="0.25">0,25x</button><button type="button" data-s="0.5">0,5x</button><button type="button" data-s="1">1x</button><button type="button" data-s="2">2x</button></span>
+    <button type="button" data-a="loop" title="Szene in Schleife (Q)">Schleife</button>
+    <button type="button" data-a="event" class="opt" title="Zum Ereignis springen">Zum Ereignis</button>
+    <button type="button" data-a="zoomreset" hidden>Zoom zurück</button>
+    <span class="dv-time"></span>
+  </div>
+</div>
+<p class="simcap">Demo mit animiertem Testspiel statt echter Aufnahme. Der echte Viewer ist ein Windows-Programm und spielt eure Spielaufnahme ab.</p>
+</div></section><section class="blk" id="funktionen"><div class="wrap"><div class="shead"><span class="eyebrow">Funktionen</span><h2>Was der Viewer kann</h2></div><div class="cols3"><div class="card"><h3>Szenen finden</h3><p>Alle markierten Szenen auf einen Blick.</p><ul class="ticks"><li>Liste rechts mit Spielminute, Ereignis und Spieler</li><li>Filter nach Team und Ereignis</li><li>Zeitleiste unten: Heim oben, Gast unten</li><li>Ein Klick springt direkt zur Szene</li><li>Eigene Szenen ergänzen (Taste M)</li></ul></div><div class="card"><h3>Genau hinsehen</h3><p>Für jede strittige Situation.</p><ul class="ticks"><li>Zeitlupe und schneller Vorlauf</li><li>Bild für Bild vor und zurück</li><li>Szene in Schleife</li><li>Zoom mit dem Mausrad</li><li>Szenentitel wird im Bild eingeblendet</li></ul></div><div class="card"><h3>Erklären</h3><p>Wie in der Sportschau.</p><ul class="ticks"><li>Freihand, Pfeil, Laufweg, Linie</li><li>Spielerkreis, Zone, Spotlight, Text</li><li>5 Farben und 3 Strichstärken</li><li>Zeichnungen an der Szene speichern</li><li>Standbild mit Zeichnung als PNG</li></ul></div></div><div class="hint"><b>Gut zu wissen</b>Beim Zeichnen hält das Video automatisch an. Hängt ihr eine Zeichnung an eine Szene, stoppt der Viewer beim Abspielen an genau dieser Stelle. Ideal für die Mannschaftsbesprechung.</div></div></section><section class="blk" id="tasten"><div class="wrap"><div class="shead"><span class="eyebrow">Tastenkürzel</span><h2>Schneller mit der Tastatur</h2><p>Die meisten funktionieren auch in der Demo oben, nachdem ihr einmal in den Viewer geklickt habt.</p></div><div class="tbl"><table><thead><tr><th>Taste</th><th>Funktion</th></tr></thead><tbody><tr><td><kbd>Leertaste</kbd></td><td>Abspielen und Pause</td></tr><tr><td><kbd>Pfeil links</kbd> / <kbd>rechts</kbd></td><td>5 Sekunden zurück oder vor, mit Umschalt 10 Sekunden</td></tr><tr><td><kbd>Komma</kbd> / <kbd>Punkt</kbd></td><td>Ein Bild zurück oder vor</td></tr><tr><td><kbd>Pfeil hoch</kbd> / <kbd>runter</kbd></td><td>Vorherige oder nächste Szene</td></tr><tr><td><kbd>J</kbd> / <kbd>L</kbd></td><td>Langsamer oder schneller</td></tr><tr><td><kbd>Q</kbd></td><td>Szene in Schleife</td></tr><tr><td><kbd>M</kbd></td><td>Neue Szene an dieser Stelle</td></tr><tr><td><kbd>F</kbd></td><td>Vollbild</td></tr><tr><td><kbd>Mausrad</kbd></td><td>Zoom ins Bild</td></tr></tbody></table></div></div></section><section class="blk" id="oeffnen"><div class="wrap"><div class="shead"><span class="eyebrow">So öffnet ihr das Spiel</span><h2>Vier Schritte, keine Technik-Kenntnisse nötig</h2><p>Ihr bekommt per Download-Link zwei ZIP-Dateien.</p></div><div class="two"><ol class="flow-n"><li><b>Viewer-ZIP entpacken</b><span>Darin liegt das Programm. Es läuft ohne Installation. Wer es fest installieren will, bekommt auf Wunsch ein Setup.</span></li><li><b>Viewer starten</b><span>Doppelklick auf das Programm.</span></li><li><b>„Spiel öffnen“</b><span>Die Spiel-ZIP auswählen. Nicht entpacken, das macht der Viewer selbst, auch bei sehr großen Dateien über 4 GB.</span></li><li><b>Nutzungshinweis bestätigen</b><span>Einmal pro Spiel. Danach startet das Spiel mit allen Szenen.</span></li></ol><div><div class="hint warn"><b>Windows-Warnung</b>Beim ersten Start kann Windows „Der Computer wurde durch Windows geschützt“ melden. Dann auf „Weitere Informationen“ und „Trotzdem ausführen“ klicken.</div><div class="hint"><b>Speicherplatz</b>Ein ganzes Spiel ist mehrere Gigabyte groß. Vor dem Entpacken prüfen, ob genug Platz frei ist.</div><div class="hint"><b>Weitergeben im Trainerteam</b>Spiel-ZIP und Viewer zusammen weitergeben, zum Beispiel per USB-Stick. Bitte nur im Trainerteam, so steht es im Nutzungshinweis.</div></div></div></div></section><section class="blk" id="hinweis"><div class="wrap"><div class="shead"><span class="eyebrow">Nutzungshinweis</span><h2>Wofür die Aufnahmen gedacht sind</h2><p>Auf den Aufnahmen sind Spieler beider Teams, Schiedsrichter und Zuschauer zu sehen. Deshalb gilt für jedes Spiel ein Nutzungshinweis, den ihr im Viewer bestätigt.</p></div><div class="cols2"><div class="card"><h3>Erlaubt</h3><p>Für die interne Arbeit eurer Mannschaft.</p><ul class="ticks"><li>Ansehen im Trainerteam</li><li>Zeigen in der Mannschaftsbesprechung</li><li>Szenen zuschneiden und markieren für die Analyse</li></ul></div><div class="card"><h3>Nur nach Absprache</h3><p>Alles, was nach außen geht.</p><ul class="ticks"><li>Instagram, Facebook, TikTok, YouTube</li><li>WhatsApp-Status und Gruppen außerhalb des Trainerteams</li><li>Vereinswebseite, auch einzelne Clips oder Standbilder</li></ul></div></div><p class="muted" style="margin-top:16px">Mehr dazu auf der Seite <a href="lieferung.html">Lieferung &amp; Datenschutz</a>. Für Instagram und euren Kanal gibt es ohnehin die fertigen <a href="highlights.html">Clips und das Highlight Reel</a>.</p></div></section><div class="wrap"><nav class="pager" aria-label="Weitere Seiten"><a href="cam.html"><small>Zurück</small><b>Highlight-Desk Cam</b></a><a class="nx" href="technik.html"><small>Weiter</small><b>Aufbau & Technik</b></a></nav></div><section class="s" id="anfrage" style="padding-top:40px">
+  <div class="wrap">
+    <div class="cta">
+      <div>
+        <span class="eyebrow">Anfrage</span>
+        <h2 style="margin-top:10px">Euer Spiel im Viewer?</h2>
+        <p>Anfragen und Preise per DM auf Instagram. Schickt mir Datum, Ort, Sportart und ob ihr einen Livestream wollt. Ich melde mich mit einem Angebot.</p>
+        <div class="ctas" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:24px">
+          <a class="btn primary" href="https://www.instagram.com/silasgrbwsk.fotografie/" target="_blank" rel="noopener">DM auf Instagram schreiben</a>
+          <a class="btn" href="index.html#pakete">Pakete ansehen</a>
+        </div>
+      </div>
+      <div class="contact">
+        <a class="cline" href="https://www.instagram.com/silasgrbwsk.fotografie/" target="_blank" rel="noopener"><div class="grow"><div class="lbl">Instagram</div><div class="val">@silasgrbwsk.fotografie</div></div></a>
+        <a class="cline" href="mailto:info@silasgrbwskfotografie.de"><div class="grow"><div class="lbl">E-Mail</div><div class="val">info@silasgrbwskfotografie.de</div></div></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="fcols">
+      <div class="fb">
+        <a class="brand" href="index.html"><svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0d1310" stroke="#33423a" stroke-width="6"/><rect x="118" y="112" width="86" height="288" rx="22" fill="#c8202f"/><rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/><rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/><path d="M228 238 L228 274 L270 256 Z" fill="#fff"/></svg> Highlight Desk</a>
+        <p>Aufnahme, Highlights, Analyse und Livestream für Vereinsspiele. Aus Emden, für Ostfriesland und Umgebung.</p>
+      </div>
+      <div><h4>Funktionen</h4><ul><li><a href="tagger.html">Tagger & Handy-Tagger</a></li><li><a href="livestream.html">Livestream</a></li><li><a href="replays.html">Replays</a></li><li><a href="highlights.html">Clips & Highlight Reel</a></li><li><a href="trainer.html">Trainer-Analyse</a></li><li><a href="kommentator.html">Kommentator-Panel</a></li><li><a href="cam.html">Highlight-Desk Cam</a></li><li><a href="viewer.html">Viewer</a></li></ul></div>
+      <div><h4>Mehr</h4><ul><li><a href="technik.html">Aufbau &amp; Technik</a></li><li><a href="lieferung.html">Lieferung &amp; Datenschutz</a></li><li><a href="index.html#pakete">Pakete</a></li><li><a href="index.html#fragen">Häufige Fragen</a></li></ul></div>
+      <div><h4>Kontakt</h4><ul><li><a href="https://www.instagram.com/silasgrbwsk.fotografie/" target="_blank" rel="noopener">Instagram</a></li><li><a href="mailto:info@silasgrbwskfotografie.de">info@silasgrbwskfotografie.de</a></li><li><a href="https://silasgrbwskfotografie.de/impressum/">Impressum</a></li><li><a href="https://silasgrbwskfotografie.de/datenschutz/">Datenschutz</a></li></ul></div>
+    </div>
+    <div class="bottom">
+      <div class="prod"><span>Produziert durch</span><img class="on-dark" src="assets/img/fotografie-dark.png" alt="silasgrbwsk. Fotografie"><img class="on-light" src="assets/img/fotografie-light.png" alt="silasgrbwsk. Fotografie"></div>
+      <span class="muted" style="font-size:.82rem">© <span id="year">2026</span> Silas Grabowski</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/sim.js" defer></script>
+<script src="assets/viewer-demo.js" defer></script>
+<script src="assets/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e0c">
+<title>Export | Highlight Desk</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0e0c;--surface:#131a16;--surface2:#1a231e;--line:#26322b;--line2:#33423a;--text:#eef4f0;--muted:#8c9d94;--goal:#19b45a;--red:#e5384a;--warn:#f2b705;--font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.4}
+body{display:flex;flex-direction:column;padding:8px 14px 12px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line2);background:var(--surface2);border-radius:10px;padding:8px 12px;font-weight:700}
+button:hover{border-color:var(--muted)}
+button.go{background:var(--goal);border-color:var(--goal);color:#04140a}
+button:disabled{opacity:.45;cursor:default}
+#authbar:not([hidden]){display:flex;align-items:center}
+#authbar a{text-decoration:none}#authbar a.cur{color:var(--text)!important;font-weight:800}
+.live{display:none}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 8px}
+.top h1{font-size:1.1rem;margin:0 8px 0 0}
+.top .sp{flex:1}
+.msg{color:var(--muted);font-size:.85rem}
+.pbar{height:5px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-bottom:8px}.pbar i{display:block;height:100%;width:0;background:var(--goal);transition:width .3s}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:12px}
+.left{overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+.right{overflow:auto;display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line2);border-radius:14px;padding:12px}
+.row{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer}
+.row:hover{border-color:var(--line2)}
+.row.sel{border-color:var(--goal);background:var(--surface2)}
+.row .t{min-width:0;flex:1}.row .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .t span{color:var(--muted);font-size:.78rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .len{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.82rem;white-space:nowrap}
+.st{width:26px;height:26px;border-radius:50%;border:2px solid var(--line2);flex:none;display:grid;place-items:center;font-weight:900;font-size:.85rem;color:#04140a}
+.row.work .st{border-color:var(--warn);border-top-color:transparent;animation:sp 1s linear infinite}
+.row.done .st{background:var(--goal);border-color:var(--goal)}
+.row.fail .st{background:var(--red);border-color:var(--red)}
+.row .stx{font-size:.72rem;color:var(--muted)}
+@keyframes sp{to{transform:rotate(360deg)}}
+.stage{background:#000;border-radius:10px;display:flex;justify-content:center;min-height:0}
+.stage video{width:100%;max-height:52vh;display:block}
+.tl{position:relative;height:46px;background:var(--bg);border:1px solid var(--line2);border-radius:10px;touch-action:none;cursor:pointer}
+.tl .rg{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--goal) 35%,transparent);border-left:3px solid var(--goal);border-right:3px solid var(--goal)}
+.tl .ph{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff}
+.tl .hd{position:absolute;top:0;bottom:0;width:14px;margin-left:-7px;cursor:ew-resize}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctl label{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted)}
+.ctl input[type=number]{width:90px;background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:6px 8px}
+.info{display:flex;gap:14px;font-variant-numeric:tabular-nums;font-size:.85rem;color:var(--muted)}.info b{color:var(--text)}
+.empty{color:var(--muted);padding:30px;text-align:center}
+@media(max-width:800px){body{height:auto}.main{grid-template-columns:1fr}.left{max-height:40vh}}
+
+#authbar{position:relative;z-index:60}
+#authbar .navw{position:relative}
+#navbtn{font:inherit;font-weight:700;color:var(--text,#eef4f0);background:var(--surface2,#1a231e);border:1px solid var(--line2,#33423a);border-radius:10px;padding:6px 12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+#navbtn:hover{border-color:var(--muted,#8c9d94)}
+#navmenu{position:absolute;right:0;top:calc(100% + 6px);min-width:210px;background:var(--surface,#131a16);border:1px solid var(--line2,#33423a);border-radius:12px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.55);display:flex;flex-direction:column}
+#navmenu[hidden]{display:none}
+#navmenu a{display:block;padding:10px 12px;border-radius:8px;color:var(--text,#eef4f0)!important;text-decoration:none!important;font-size:.92rem;font-weight:600;white-space:nowrap}
+#navmenu a:hover{background:var(--surface2,#1a231e)}
+#navmenu a.cur{background:var(--surface2,#1a231e);color:var(--goal,#19b45a)!important;font-weight:800}
+#navmenu a[hidden]{display:none}
+#navmenu hr{border:0;border-top:1px solid var(--line2,#33423a);margin:4px 2px}
+#navmenu .mg{display:block;padding:8px 12px 3px;font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted,#8c9d94)}
+#navmenu .mgrp+.mgrp{border-top:1px solid var(--line2,#33423a);margin-top:4px;padding-top:2px}
+#navmenu .mgrp a{padding:8px 12px 8px 18px}
+#navmenu .acc a{padding:8px 12px;font-size:.86rem;font-weight:600;color:var(--muted,#8c9d94)!important}
+#navmenu .acc a:hover{color:var(--text,#eef4f0)!important}
+#navmenu{min-width:230px}
+</style>
+</head>
+<body>
+<div id="authbar" hidden style="justify-content:flex-end;gap:8px;padding:2px 2px 8px;font-size:.8rem;color:var(--muted)"><span style="display:flex;align-items:center;gap:8px;margin-right:auto;font-weight:800;color:var(--text);letter-spacing:-.01em"><svg  width="22" height="22" viewBox="0 0 512 512" aria-hidden="true"><g>
+<rect width="512" height="512" rx="112" fill="#0d1310" stroke="#33423a" stroke-width="6"/>
+<rect x="118" y="112" width="86" height="288" rx="22" fill="#c8202f"/>
+<rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/>
+<rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/>
+<path d="M228 238 L228 274 L270 256 Z" fill="#fff"/>
+</g></svg>Highlight Desk</span><span class="live" id="live"><i></i>AUF SENDUNG</span><span id="authname"></span><div class="navw"><button type="button" id="navbtn" aria-haspopup="true" aria-expanded="false">Menü <span aria-hidden="true">&#9662;</span></button><div id="navmenu" hidden><div class="mgrp"><span class="mg">Live</span><a href="/">Tagger</a><a href="/handy">Handy-Tagger</a><a href="/kommentator">Kommentator</a><a href="/sponsoren">Sponsoren</a></div><div class="mgrp"><span class="mg">Clips</span><a href="/replays">Replay-Editor</a><a href="/highlights">Highlight-Editor</a></div><div class="mgrp"><span class="mg">Stream und Social</span><a href="/stream">Stream</a></div><div class="mgrp"><span class="mg">Spiel und Team</span><a href="/trainer">Analyse</a><a href="/vereine">Mannschaften</a></div><div class="mgrp"><span class="mg">System</span><a href="/technik">Technik</a><a href="/sicherung">Sicherung</a><a href="/anleitung">Anleitung</a></div><div class="mgrp acc"><a href="/settings" id="authset">Einstellungen</a><a id="authusers" href="/users" hidden>Benutzer</a><a href="#" id="authout">Abmelden</a><a href="#" id="authquit" data-quit>Programm beenden</a></div></div></div></div>
+<div class="top">
+  <h1>Export</h1>
+  <button id="all">Alle wählen</button><button id="none">Keine</button><button id="def">Alle auf Standard</button>
+  <span class="sp"></span><span class="msg" id="sum"></span>
+  <button class="go" id="go">Zuschneiden und exportieren</button><button id="stop" hidden>Export stoppen</button>
+</div>
+<div class="pbar" id="pb" hidden><i id="pbi"></i></div>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 8px">
+  <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="tcOn" checked> Nutzungsbedingungen für Social Media in die ZIP legen</label>
+  <input type="text" id="tcFor" placeholder="Für (Verein), z. B. FT Groß-Midlum" title="Für welchen Verein die Freigabe gilt" style="min-width:240px">
+</div>
+<p class="msg" id="mode" style="margin:0 0 8px"></p>
+<div class="main">
+  <div class="left" id="list"><div class="empty">Lade Clips ...</div></div>
+  <div class="right" id="right">
+    <div class="stage"><video id="v" controls playsinline preload="metadata"></video></div>
+    <div class="tl" id="tl"><div class="rg" id="rg"></div><div class="hd" id="hi"></div><div class="hd" id="ho"></div><div class="ph" id="ph"></div></div>
+    <div class="info"><span>Start <b id="tin">0.0</b></span><span>Ende <b id="tout">0.0</b></span><span>Länge <b id="tlen">0.0 s</b></span><span>Position <b id="tcur">0.0</b></span><span id="ttl" style="margin-left:auto"></span></div>
+    <div class="ctl">
+      <button id="bS">Start hier (I)</button><button id="bE">Ende hier (O)</button><button id="bP">Ausschnitt abspielen</button>
+      <button id="bB">-1 s</button><button id="bF">+1 s</button>
+      <label>Start <input type="number" id="nS" step="0.1" min="0"></label>
+      <label>Ende <input type="number" id="nE" step="0.1" min="0"></label>
+      <button id="bD">Standard</button><button id="bA">Ganzer Clip</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  function $(id){ return document.getElementById(id); }
+  var v = $('v'), rows = [], cur = null, loopEnd = null;
+  function num(x){ x = parseFloat(x); return isNaN(x) ? 0 : x; }
+  function r1(x){ return Math.round(x * 10) / 10; }
+  function load(uid){ var ks = ['hl-ex-', 'hl-rp-']; for(var k = 0; k < ks.length; k++){ try{ var o = JSON.parse(localStorage.getItem(ks[k] + uid) || 'null'); if(o && o.o > o.i) return o; }catch(e){} } return null; }
+  function save(R){ try{ localStorage.setItem('hl-ex-' + R.c.uid, JSON.stringify({i:R.i, o:R.o})); }catch(e){} if(R.state === 'done'){ R.state = ''; paintRow(R); } }
+  function defWin(R){
+    var f = R.c.info || {}, d = R.dur, b = parseFloat(f.back), bf = parseFloat(f.before), af = parseFloat(f.after);
+    if(!isNaN(b) && !isNaN(bf)){
+      var i = Math.max(0, d - (b + bf)), o = d - Math.max(0, b - (isNaN(af) ? 0 : af));
+      if(o - i >= 3) return {i:i, o:Math.min(o, d)};
+    }
+    return {i:Math.max(0, d - 30), o:d};
+  }
+  function paintRow(R){
+    R.len.textContent = Math.max(0, R.o - R.i).toFixed(1) + ' s';
+    R.el.className = 'row' + (cur === R ? ' sel' : '') + (R.state ? ' ' + R.state : '');
+    R.st.textContent = R.state === 'done' ? '\u2713' : R.state === 'fail' ? '!' : '';
+    R.stx.textContent = R.msg || '';
+    sum();
+  }
+  function sum(){
+    var n = 0, t = 0; rows.forEach(function(R){ if(R.chk.checked){ n++; t += Math.max(0, R.o - R.i); } });
+    $('sum').textContent = n + ' Clips gewählt, zusammen ' + Math.round(t) + ' s';
+    $('go').disabled = !n || !!qs;
+  }
+  function tl(){
+    if(!cur) return; var d = cur.dur || 1;
+    $('rg').style.left = (cur.i / d * 100) + '%'; $('rg').style.width = (Math.max(0, cur.o - cur.i) / d * 100) + '%';
+    $('hi').style.left = (cur.i / d * 100) + '%'; $('ho').style.left = (cur.o / d * 100) + '%';
+    $('ph').style.left = ((v.currentTime || 0) / d * 100) + '%';
+    $('tin').textContent = cur.i.toFixed(1); $('tout').textContent = cur.o.toFixed(1); $('tlen').textContent = Math.max(0, cur.o - cur.i).toFixed(1) + ' s';
+    $('tcur').textContent = (v.currentTime || 0).toFixed(1);
+    if(document.activeElement !== $('nS')) $('nS').value = r1(cur.i); if(document.activeElement !== $('nE')) $('nE').value = r1(cur.o);
+  }
+  function set(R, i, o){ R.i = Math.max(0, i); R.o = Math.min(R.dur || 1e9, o); save(R); paintRow(R); tl(); }
+  function select(R){
+    cur = R; rows.forEach(function(x){ paintRow(x); });
+    loopEnd = null; v.pause();
+    $('ttl').textContent = R.title;
+    v.src = '/api/clip?uid=' + encodeURIComponent(R.c.uid);
+    v.onloadedmetadata = function(){ v.currentTime = Math.min(R.dur || v.duration, R.i); tl(); };
+    tl();
+    R.el.scrollIntoView({block:'nearest'});
+  }
+  v.addEventListener('timeupdate', function(){ tl(); if(loopEnd !== null && v.currentTime >= loopEnd){ v.pause(); loopEnd = null; } });
+  $('bS').onclick = function(){ if(cur) set(cur, Math.min(r1(v.currentTime), cur.o - 0.5), cur.o); };
+  $('bE').onclick = function(){ if(cur) set(cur, cur.i, Math.max(r1(v.currentTime), cur.i + 0.5)); };
+  $('bP').onclick = function(){ if(!cur) return; v.currentTime = cur.i; loopEnd = cur.o; v.play().catch(function(){}); };
+  $('bB').onclick = function(){ v.currentTime = Math.max(0, v.currentTime - 1); };
+  $('bF').onclick = function(){ v.currentTime = Math.min(v.duration || 0, v.currentTime + 1); };
+  $('bD').onclick = function(){ if(cur){ var d = defWin(cur); set(cur, d.i, d.o); } };
+  $('bA').onclick = function(){ if(cur) set(cur, 0, cur.dur); };
+  $('nS').onchange = function(){ if(cur) set(cur, Math.min(num(this.value), cur.o - 0.5), cur.o); };
+  $('nE').onchange = function(){ if(cur) set(cur, cur.i, Math.max(num(this.value), cur.i + 0.5)); };
+  document.addEventListener('keydown', function(ev){
+    if(/INPUT|TEXTAREA/.test(ev.target.tagName || '') && ev.target.type !== 'checkbox') return;
+    if(ev.key === 'i' || ev.key === 'I') $('bS').click(); else if(ev.key === 'o' || ev.key === 'O') $('bE').click();
+    else if(ev.key === ' '){ ev.preventDefault(); if(v.paused) v.play().catch(function(){}); else v.pause(); }
+    else if(ev.key === 'ArrowLeft') v.currentTime = Math.max(0, v.currentTime - (ev.shiftKey ? 1 : 0.1));
+    else if(ev.key === 'ArrowRight') v.currentTime = Math.min(v.duration || 0, v.currentTime + (ev.shiftKey ? 1 : 0.1));
+  });
+  // Zeitleiste: ziehen
+  var drag = null, bar = $('tl');
+  function pos(ev){ var r = bar.getBoundingClientRect(); return Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * (cur ? cur.dur : 0); }
+  bar.addEventListener('pointerdown', function(ev){
+    if(!cur || !cur.dur) return; bar.setPointerCapture(ev.pointerId);
+    drag = ev.target.id === 'hi' ? 'i' : ev.target.id === 'ho' ? 'o' : 'p'; if(drag === 'p') v.currentTime = pos(ev);
+  });
+  bar.addEventListener('pointermove', function(ev){
+    if(!drag || !cur) return; var t = r1(pos(ev));
+    if(drag === 'p') v.currentTime = t; else if(drag === 'i'){ set(cur, Math.min(t, cur.o - 0.5), cur.o); v.currentTime = cur.i; } else { set(cur, cur.i, Math.max(t, cur.i + 0.5)); v.currentTime = cur.o; }
+  });
+  bar.addEventListener('pointerup', function(){ drag = null; });
+
+  function build(a){
+    var box = $('list'); box.innerHTML = '';
+    if(!a.length){ box.innerHTML = '<div class="empty">Noch keine Replays gespeichert.</div>'; sum(); return; }
+    a.forEach(function(c){
+      var f = c.info || {}, R = {c:c, i:0, o:0, dur:0, title:'', state:'', msg:''};
+      var el = document.createElement('div'); el.className = 'row'; R.el = el;
+      R.chk = document.createElement('input'); R.chk.type = 'checkbox'; R.chk.checked = true; R.chk.onchange = sum; R.chk.onclick = function(e){ e.stopPropagation(); };
+      var t = document.createElement('div'); t.className = 't';
+      var m = f.minute && f.minute !== '-' ? f.minute : '';
+      R.title = [m, f.ereignis || 'Replay', f.spieler, f.team].filter(Boolean).join(' | ');
+      t.innerHTML = '<b></b><span></span><span class="stx"></span>';
+      t.children[0].textContent = (m ? m + '  ' : '') + (f.ereignis || 'Replay'); t.children[1].textContent = [f.spieler, f.team, f.zeit].filter(Boolean).join(' | ') || c.file;
+      R.stx = t.children[2];
+      R.len = document.createElement('div'); R.len.className = 'len';
+      R.st = document.createElement('div'); R.st.className = 'st';
+      [R.chk, t, R.len, R.st].forEach(function(x){ el.appendChild(x); });
+      el.onclick = function(){ select(R); };
+      box.appendChild(el); rows.push(R);
+      var pv = document.createElement('video'); pv.preload = 'metadata'; pv.muted = true;
+      pv.onloadedmetadata = function(){
+        R.dur = pv.duration || 0; var s = load(c.uid), d = defWin(R);
+        R.i = s ? Math.min(s.i, R.dur) : d.i; R.o = s ? Math.min(s.o, R.dur) : d.o; paintRow(R); if(cur === R) tl();
+        pv.removeAttribute('src'); pv.load();
+        if(!cur) select(R);
+      };
+      pv.onerror = function(){ R.len.textContent = 'Fehler'; R.chk.checked = false; sum(); };
+      pv.src = '/api/clip?uid=' + encodeURIComponent(c.uid);
+    });
+    sum();
+  }
+  $('all').onclick = function(){ rows.forEach(function(R){ R.chk.checked = true; }); sum(); };
+  $('none').onclick = function(){ rows.forEach(function(R){ R.chk.checked = false; }); sum(); };
+  $('def').onclick = function(){ rows.forEach(function(R){ if(!R.dur) return; var d = defWin(R); R.i = d.i; R.o = d.o; save(R); paintRow(R); }); tl(); };
+
+  (function(){
+    var on = $('tcOn'), fo = $('tcFor');
+    try{ if(localStorage.getItem('hl-bx-terms') === '0') on.checked = false; }catch(e){}
+    function vis(){ fo.style.display = on.checked ? '' : 'none'; }
+    on.addEventListener('change', function(){ vis(); try{ localStorage.setItem('hl-bx-terms', on.checked ? '1' : '0'); }catch(e){} });
+    fetch('/api/viewer/terms?info=1', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ if(!fo.value) fo.value = j.fuer || ''; }).catch(function(){}); vis();
+  })();
+  // ---------- Export im Hintergrund ----------
+  var qs = null, ffOk = false;
+  fetch('/api/trim/ok', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ ffOk = !!j.ffmpeg; $('mode').textContent = ffOk ? 'Schneller Export mit ffmpeg, Original Auflösung und Format.' : 'Export läuft im Browser in Echtzeit (Original Auflösung und Format). Mit ffmpeg im Programmordner geht es viel schneller.'; }).catch(function(){});
+  function pickMime(){
+    var c = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+    for(var i = 0; i < c.length; i++){ if(window.MediaRecorder && MediaRecorder.isTypeSupported(c[i])) return c[i]; }
+    return '';
+  }
+  function fname(R, ext){
+    var f = R.c.info || {}, m = f.minute && f.minute !== '-' ? f.minute : '';
+    return [f.ereignis || 'Clip', m.replace(/[^0-9a-z]/gi, ''), (f.spieler || '').replace(/^\d+\s+/, ''), f.team].filter(Boolean).join(' ').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '-') + '.' + ext;
+  }
+  function dl(blob, name){
+    var url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+  }
+  function finishItem(R, blob, name){
+    if(qs && qs.multi){
+      var base = name, n = 2; while(qs.names[name]){ name = base.replace(/(\.[a-z0-9]+)$/i, '-' + (n++) + '$1'); } qs.names[name] = 1;
+      qs.files.push({name:name, blob:blob}); R.msg = name + ' (kommt ins ZIP)';
+    } else { dl(blob, name); R.msg = name; }
+    R.state = 'done'; paintRow(R);
+  }
+  // Einfacher ZIP Schreiber (ohne Kompression, Videos sind schon komprimiert)
+  var CT = null;
+  function crc32(u8){
+    if(!CT){ CT = new Uint32Array(256); for(var n = 0; n < 256; n++){ var c = n; for(var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CT[n] = c >>> 0; } }
+    var crc = 0xFFFFFFFF; for(var i = 0; i < u8.length; i++) crc = CT[(crc ^ u8[i]) & 255] ^ (crc >>> 8); return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function fixBlob(blob){
+    if(!blob || String(blob.type).indexOf('mp4') < 0) return Promise.resolve(blob);
+    var ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(function(){ ac.abort(); }, 90000) : 0;
+    return fetch('/api/fix', {method:'POST', headers:{'Content-Type':'application/octet-stream'}, body:blob, signal:ac ? ac.signal : undefined}).then(function(r){
+      if(!r.ok || r.headers.get('X-Fixed') !== '1') return blob; return r.blob();
+    }).then(function(b){ clearTimeout(tm); return (b && b.size > 1000) ? new Blob([b], {type:'video/mp4'}) : blob; }).catch(function(){ clearTimeout(tm); return blob; });
+  }
+  function makeZip(files){
+    var parts = [], cen = [], off = 0, enc = new TextEncoder(), d = new Date();
+    var dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+    return files.reduce(function(p, f){
+      return p.then(function(){ return f.blob.arrayBuffer(); }).then(function(buf){
+        var u8 = new Uint8Array(buf), nm = enc.encode(f.name), crc = crc32(u8);
+        var h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+        h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true); h.setUint32(18, u8.length, true); h.setUint32(22, u8.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+        parts.push(h.buffer, nm, u8);
+        var c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+        c.setUint16(12, dt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true); c.setUint32(20, u8.length, true); c.setUint32(24, u8.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+        cen.push(c.buffer, nm); off += 30 + nm.length + u8.length;
+      });
+    }, Promise.resolve()).then(function(){
+      var cs = 0; cen.forEach(function(x){ cs += x.byteLength; });
+      var e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+      return new Blob(parts.concat(cen, [e.buffer]), {type:'application/zip'});
+    });
+  }
+  function trimServer(R, i, o){
+    return fetch('/api/trim?uid=' + encodeURIComponent(R.c.uid) + '&i=' + i + '&o=' + o).then(function(r){
+      if(!r.ok) return r.text().then(function(t){ throw new Error(t || 'Fehler'); });
+      return r.blob();
+    }).then(function(b){ finishItem(R, b, fname(R, 'mp4')); });
+  }
+  function trimBrowser(R, i, o){
+    return new Promise(function(res, rej){
+      var mime = pickMime(); if(!mime){ rej(new Error('Browser kann nicht aufnehmen')); return; }
+      var ev = document.createElement('video'); ev.src = '/api/clip?uid=' + encodeURIComponent(R.c.uid); ev.preload = 'auto'; ev.playsInline = true;
+      var actx = null, rec = null, chunks = [], stopped = false;
+      function clean(){ try{ ev.pause(); }catch(e){} if(actx){ try{ actx.close(); }catch(e){} } }
+      qs.abort = function(){ stopped = true; clean(); if(rec && rec.state !== 'inactive'){ try{ rec.stop(); }catch(e){} } else rej(new Error('Abgebrochen')); };
+      ev.onerror = function(){ clean(); rej(new Error('Video nicht ladbar')); };
+      var pre = Math.min(0.6, i);  // Anlauf vor dem Start der Aufnahme, damit der Clip nicht am Anfang ruckelt
+      ev.onloadedmetadata = function(){ ev.currentTime = Math.max(0.001, i - pre); };
+      ev.onseeked = function(){
+        ev.onseeked = null;
+        var cs = (ev.captureStream || ev.mozCaptureStream).call(ev), tracks = cs.getVideoTracks();
+        try{
+          actx = new (window.AudioContext || window.webkitAudioContext)();
+          var sn = actx.createMediaElementSource(ev), ad = actx.createMediaStreamDestination(); sn.connect(ad);
+          ad.stream.getAudioTracks().forEach(function(t){ tracks.push(t); });
+        }catch(e){ actx = null; cs.getAudioTracks().forEach(function(t){ tracks.push(t); }); }
+        try{ rec = new MediaRecorder(new MediaStream(tracks), {mimeType:mime, videoBitsPerSecond:16000000}); }catch(e){ clean(); rej(new Error('Aufnahme nicht startbar')); return; }
+        rec.ondataavailable = function(x){ if(x.data && x.data.size) chunks.push(x.data); };
+        rec.onstop = function(){ clean(); if(stopped){ rej(new Error('Abgebrochen')); return; } var type = mime.split(';')[0]; var bl = new Blob(chunks, {type:type}), fn = fname(R, type === 'video/mp4' ? 'mp4' : 'webm'); fixBlob(bl).then(function(b2){ finishItem(R, b2, fn); res(); }); };
+        if(actx && actx.state === 'suspended') actx.resume();
+        var t0 = performance.now(), len = Math.max(0.5, o - i), recOn = false, goT = Math.max(i, Math.max(0.001, i - pre) + 0.08);
+        ev.play().catch(function(){ clean(); rej(new Error('Start nicht möglich')); });
+        (function frame(){
+          if(stopped) return;
+          if(!recOn){
+            if(ev.currentTime >= goT){ recOn = true; rec.start(250); }
+            else { if(performance.now() - t0 > 12000){ clean(); rej(new Error('Video startet nicht')); return; } setTimeout(frame, 30); return; }
+          }
+          if(!rec || rec.state === 'inactive') return;
+          R.msg = 'Rendere ' + Math.round(Math.min(1, Math.max(0, (ev.currentTime - i) / len)) * 100) + ' %'; R.stx.textContent = R.msg;
+          if(ev.currentTime >= o - 0.03 || ev.ended || performance.now() - t0 > (len + 20) * 1000){ ev.pause(); setTimeout(function(){ if(rec.state !== 'inactive') rec.stop(); }, 200); return; }
+          setTimeout(frame, 120);
+        })();
+      };
+      ev.load();
+    });
+  }
+  function startQueue(){
+    var list = rows.filter(function(R){ return R.chk.checked && R.dur; });
+    if(!list.length) return;
+    qs = {stop:false, abort:null, multi:list.length > 1 || $('tcOn').checked, files:[], names:{}}; list.forEach(function(R){ R.state = 'wait'; R.msg = 'Wartet'; paintRow(R); R.el.className = 'row'; });
+    $('go').disabled = true; $('stop').hidden = false; $('pb').hidden = false; $('pbi').style.width = '0'; var k = 0, ok = 0;
+    (function next(){
+      if(qs.stop || k >= list.length){
+        var q = qs, stopped = q.stop; $('stop').hidden = true; $('pb').hidden = true;
+        list.forEach(function(R){ if(R.state === 'wait'){ R.state = ''; R.msg = ''; paintRow(R); } });
+        function fin(t){ qs = null; sum(); $('mode').textContent = t; }
+        if(q.multi && q.files.length){
+          $('mode').textContent = 'Erstelle ZIP ...';
+          var nClips = q.files.length;
+          (($('tcOn').checked) ? fetch('/api/viewer/terms?fuer=' + encodeURIComponent($('tcFor').value.trim()), {cache:'no-store'}).then(function(r){ return r.text(); }).catch(function(){ return ''; }) : Promise.resolve('')).then(function(t){
+            if(t) q.files.push({name:'NUTZUNGSBEDINGUNGEN-SOCIAL-MEDIA.txt', blob:new Blob(['\ufeff' + t], {type:'text/plain;charset=utf-8'})});
+            return makeZip(q.files);
+          }).then(function(z){
+            var d = new Date(), p = function(n){ return (n < 10 ? '0' : '') + n; };
+            dl(z, 'Clips-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.zip');
+            q.files.forEach(function(f){ list.forEach(function(R){ if(R.msg.indexOf(f.name) === 0) R.msg = f.name + ' (im ZIP)'; paintRow(R); }); });
+            fin((stopped ? 'Abgebrochen, ' : 'Fertig, ') + nClips + (nClips === 1 ? ' Clip' : ' Clips') + ($('tcOn').checked ? ' und Nutzungsbedingungen' : '') + ' als ZIP heruntergeladen.');
+          }).catch(function(){ fin('ZIP konnte nicht erstellt werden.'); });
+          return;
+        }
+        fin(stopped ? 'Export abgebrochen.' : 'Fertig: ' + ok + ' von ' + list.length + ' Clips exportiert und heruntergeladen.'); return;
+      }
+      var R = list[k++], i = R.i, o = R.o; R.state = 'work'; R.msg = ffOk ? 'Schneide ...' : 'Rendere 0 %'; paintRow(R); R.stx.textContent = R.msg;
+      $('mode').textContent = 'Export im Hintergrund: Clip ' + k + ' von ' + list.length + '. Seite offen lassen, du kannst weiter schneiden.';
+      (ffOk ? trimServer(R, i, o) : trimBrowser(R, i, o)).then(function(){ ok++; }).catch(function(err){
+        if(qs && qs.stop){ R.state = ''; R.msg = ''; paintRow(R); return; }
+        R.state = 'fail'; R.msg = String(err.message || err); paintRow(R);
+      }).then(function(){ $('pbi').style.width = (k / list.length * 100) + '%'; setTimeout(next, 300); });
+    })();
+  }
+  $('go').onclick = startQueue;
+  $('stop').onclick = function(){ if(qs){ qs.stop = true; if(qs.abort) qs.abort(); } };
+
+  fetch('/api/auth', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(a){
+    $('authbar').hidden = false; $('authname').textContent = a.user || '';
+    if(a.role === 'admin') $('authusers').hidden = false;
+  }).catch(function(){ $('authbar').hidden = false; });
+  $('authout').addEventListener('click', function(ev){ ev.preventDefault(); fetch('/api/logout', {method:'POST'}).then(function(){ location.replace('/login'); }); });
+  fetch('/api/replay/list', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(a){ build(a.slice().sort(function(x, y){ return (y.mtime || 0) - (x.mtime || 0); })); }).catch(function(){ $('list').innerHTML = '<div class="empty">Clips konnten nicht geladen werden.</div>'; });
+})();
+</script>
+<script>(function(){var b=document.getElementById('navbtn'),m=document.getElementById('navmenu');if(!b||!m)return;
+function c(){m.hidden=true;b.setAttribute('aria-expanded','false')}
+b.addEventListener('click',function(e){e.stopPropagation();m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))});
+document.addEventListener('click',function(e){if(!m.contains(e.target))c()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')c()});
+fetch('/api/modules',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var ms=j.modules||{},map={replays:'/replays',highlights:'/highlights',export:'/export',trainer:'/trainer',statistik:'/statistik',handy:'/handy',kommentar:'/kommentator',sponsoren:'/sponsoren',technik:'/technik',vereine:'/vereine'};
+Object.keys(map).forEach(function(k){if(ms[k]===false){var a=m.querySelector('a[href="'+map[k]+'"]');if(a)a.remove();}});
+m.querySelectorAll('.mgrp').forEach(function(g){if(!g.querySelector('a'))g.remove();});
+if(ms.replaybuffer===false)document.documentElement.classList.add('no-rpl');}).catch(function(){});})();</script>
+</body>
+</html>

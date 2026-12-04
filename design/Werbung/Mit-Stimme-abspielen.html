@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Highlight Desk Video mit Stimme</title>
+<style>body{margin:0;background:#0a0e0c;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:20px}video{max-height:80vh;max-width:100%;border-radius:12px}button{font-size:18px;padding:12px 26px;border-radius:99px;border:0;background:#19b45a;font-weight:800;margin:14px 6px}p{opacity:.7}</style>
+<h2>Highlight Desk mit Stimme</h2>
+<video id="v" src="Highlight-Desk-Werbevideo-Musik.mp4" controls playsinline></video>
+<p>Die Stimme kommt von deinem Browser (Edge klingt am besten). Zum Aufnehmen: Bildschirmaufnahme mit Systemton starten.</p>
+<select id="vo"></select>
+<script>
+var L=[[0.4,'Liebe Vereine, wer hält bei euren Spielen die besten Momente fest?'],[6.6,'Highlight Desk kommt zu eurem Spiel und übernimmt alles. Ihr müsst nichts vorbereiten.'],[14.5,'Wir filmen das ganze Spiel. Spielstand und Spielzeit sind live im Bild. Tore, Karten und Wechsel werden direkt eingeblendet.'],[23.5,'Die wichtigsten Szenen werden schon während des Spiels extra gespeichert, damit ihr sie später sofort wiederfindet.'],[30.5,'Auf eurem Tablet seht ihr die Clips direkt an und könnt live euren Spielstil analysieren, noch während das Spiel läuft.'],[39,'Danach entstehen aus den besten Szenen Clips im Hochformat, mit Einblendungen, Übergängen, Intro, Outro und Musik. Fertig für Instagram.'],[46.9,'Hier siehst du ein echtes Beispiel einer Highlight Story.'],[51.6,'Euer nächstes Spiel mit Highlight Desk. Anfrage und Preise per DM.']];
+var v=document.getElementById('v'),sel=document.getElementById('vo'),done={};
+function voices(){sel.innerHTML='';speechSynthesis.getVoices().filter(function(x){return /^de/i.test(x.lang)}).forEach(function(x,i){var o=document.createElement('option');o.value=x.name;o.textContent=x.name;sel.appendChild(o)})}
+voices();speechSynthesis.onvoiceschanged=voices;
+function say(t){var u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1.08;var vv=speechSynthesis.getVoices().filter(function(x){return x.name===sel.value})[0];if(vv)u.voice=vv;speechSynthesis.speak(u)}
+v.addEventListener('timeupdate',function(){L.forEach(function(l,k){if(v.currentTime>=l[0]&&v.currentTime<l[0]+1&&!done[k]){done[k]=1;say(l[1])}})});
+v.addEventListener('seeked',function(){done={};speechSynthesis.cancel()});v.addEventListener('pause',function(){speechSynthesis.cancel()});
+</script>

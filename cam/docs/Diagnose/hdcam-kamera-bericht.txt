@@ -1,0 +1,42 @@
+Highlight-Desk Cam Kamera-Bericht 26.10.2026 19:31:11,56 
+
+Microsoft Windows [Version 10.0.26200.9711]
+===== system-api (muss DirectShow sein) ===== 
+DirectShow
+===== update ===== 
+regsvr32 x64 Code 0 
+regsvr32 x86 Code 5 
+===== Geraete ===== 
++------------------+--------------------+-------------+
+| Device           | Description        | Direct mode |
++------------------+--------------------+-------------+
+| HighlightDeskCam | Highlight-Desk Cam | false       |
++------------------+--------------------+-------------+
+===== Windows DirectShow-Kameras ===== 
+
+HKEY_CLASSES_ROOT\CLSID\{860BB310-5D01-11D0-BD3B-00A0C911CE86}\Instance\{A3FCE0F5-3493-419F-958A-ABA1250EC20B}
+    FriendlyName    REG_SZ    OBS Virtual Camera
+
+HKEY_CLASSES_ROOT\CLSID\{860BB310-5D01-11D0-BD3B-00A0C911CE86}\Instance\{F64EF569-BCE8-F5D6-04F8-60C300BF7BE1}
+    FriendlyName    REG_SZ    Highlight-Desk Cam
+
+Suchvorgang abgeschlossen: 2 übereinstimmende Zeichenfolge(n) gefunden.
+===== ffmpeg sieht ===== 
+[dshow @ 000001ff3759ee00] "Logitech Webcam C925e" (video)
+[dshow @ 000001ff3759ee00]   Alternative name "@device_pnp_\\?\usb#vid_046d&pid_085b&mi_00#a&33e40d93&0&0000#{65e8773d-8f56-11d0-a3b9-00a0c9223196}\global"
+[dshow @ 000001ff3759ee00] "OBS Virtual Camera" (video)
+[dshow @ 000001ff3759ee00]   Alternative name "@device_sw_{860BB310-5D01-11D0-BD3B-00A0C911CE86}\{A3FCE0F5-3493-419F-958A-ABA1250EC20B}"
+[dshow @ 000001ff3759ee00] "Highlight-Desk Cam" (none)
+[dshow @ 000001ff3759ee00]   Alternative name "@device_sw_{860BB310-5D01-11D0-BD3B-00A0C911CE86}\{F64EF569-BCE8-F5D6-04F8-60C300BF7BE1}"
+[dshow @ 000001ff3759ee00] "Mikrofon (Razer BlackShark V2 HS 2.4)" (audio)
+[dshow @ 000001ff3759ee00]   Alternative name "@device_cm_{33D9A762-90C8-11D0-BD43-00A0C911CE86}\wave_{2F8F3B92-19BA-4C23-9A0C-1DA8D69B691D}"
+[dshow @ 000001ff3759ee00] "Wave Link Monitor (Elgato Wave:3)" (audio)
+[dshow @ 000001ff3759ee00]   Alternative name "@device_cm_{33D9A762-90C8-11D0-BD43-00A0C911CE86}\wave_{0CDDA0C5-9416-4DCB-8771-EEA89AF636C1}"
+[dshow @ 000001ff3759ee00] "Wave Link Stream (Elgato Wave:3)" (audio)
+[dshow @ 000001ff3759ee00]   Alternative name "@device_cm_{33D9A762-90C8-11D0-BD43-00A0C911CE86}\wave_{0F198674-BC11-4570-8559-E3A9A2305126}"
+[dshow @ 000001ff3759ee00] "Mic In (Elgato Wave:3)" (audio)
+[dshow @ 000001ff3759ee00]   Alternative name "@device_cm_{33D9A762-90C8-11D0-BD43-00A0C911CE86}\wave_{2D1C4C05-8090-42C5-9FFA-9A6AF8304875}"
+[dshow @ 000001ff3759ee00] "Wave Link MicrophoneFX (Elgato Wave:3)" (audio)
+[dshow @ 000001ff3759ee00]   Alternative name "@device_cm_{33D9A762-90C8-11D0-BD43-00A0C911CE86}\wave_{3FE46E10-40CC-4E62-A171-9A1659AEB322}"
+[in#0 @ 000001ff3759ea00] Error opening input: Immediate exit requested
+Error opening input file dummy.

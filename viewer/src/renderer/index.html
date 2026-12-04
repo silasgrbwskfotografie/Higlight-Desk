@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: file:; media-src 'self' file: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Highlight Desk Viewer</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap2">
+
+  <div class="topb">
+    <div class="tb-l">
+      <svg class="hd-logo" width="34" height="34" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0d1310" stroke="#33423a" stroke-width="6"/><rect x="118" y="112" width="86" height="288" rx="22" fill="#c8202f"/><rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/><rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/><path d="M228 238 L228 274 L270 256 Z" fill="#fff"/></svg>
+      <span class="tb-n">Highlight<br><em>Desk</em></span>
+      <span class="tb-badge">Viewer</span>
+    </div>
+    <button class="tb-c" id="matchBtn" title="Spielinfos bearbeiten">
+      <span class="tb-t"><span id="homeName">Heim</span></span>
+      <span class="tb-s" id="scoreBox">0 : 0</span>
+      <span class="tb-t a"><span id="awayName">Gast</span></span>
+    </button>
+    <div class="tb-r">
+      <button class="hbtn" id="btnOpen" title="Spiel öffnen (Strg+O)">Öffnen</button>
+      <button class="hbtn" id="btnSave" title="Speichern (Strg+S)">Speichern<i class="dirty-dot"></i></button>
+      <button class="hbtn ic" id="btnSettings" title="Einstellungen">&#9881;</button>
+      <button class="hbtn ic" id="btnHelp" title="Tastenkürzel (?)">?</button>
+      <img class="logo" src="silas-logo.png" alt="silasgrbwsk. Fotografie">
+    </div>
+  </div>
+  <div class="meta-line" id="matchMeta"></div>
+
+  <div class="grid tr" id="layout">
+    <div class="tl-col" id="sidebar">
+      <div class="card">
+        <h2>Filter</h2>
+        <div class="seg" id="teamFilter">
+          <button data-team="" class="on">Alle</button>
+          <button data-team="heim" id="tfHome">Heim</button>
+          <button data-team="gast" id="tfAway">Gast</button>
+        </div>
+        <div class="chips" id="typeChips"></div>
+        <select id="playerFilter"><option value="">Alle Spieler</option></select>
+        <input type="search" id="search" class="search" placeholder="Suchen: Spieler, Ereignis, Text …">
+        <label class="chk"><input type="checkbox" id="drawOnly"> Nur Szenen mit Zeichnung</label>
+      </div>
+      <div class="card sec">
+        <h2>Szenen <span id="tagCount" class="cnt"></span></h2>
+        <div id="tagList"><div class="empty">Noch kein Spiel geöffnet.</div></div>
+        <div class="sb-foot"><label class="chk follow"><input type="checkbox" id="followToggle" checked> Liste folgt dem Video</label><span id="nhSlot"></span></div>
+      </div>
+    </div>
+
+    <div class="pl-col">
+      <div class="card">
+        <div class="ttlrow">
+          <div class="ttl" id="ttl"><b id="ttlMain">Kein Spiel geöffnet</b><span id="ttlSub"></span></div>
+          <button id="btnAddTag" title="Szene an dieser Stelle markieren (M)">+ Szene</button>
+          <button id="btnSidebar" title="Szenenliste ein/aus (B)">Liste</button>
+          <button id="btnFull" class="fullbtn" title="Vollbild (F)">Vollbild</button>
+        </div>
+
+        <div class="stage2" id="stage">
+          <div class="viewport" id="viewport">
+            <div class="frame" id="frame">
+              <video id="video" preload="auto" playsinline></video>
+              <canvas id="draw"></canvas>
+            </div>
+            <div class="text-input" id="textInputWrap" hidden><input id="textInput" type="text" maxlength="60" placeholder="Text eingeben, Enter"></div>
+          </div>
+          <div class="osd" id="osd"></div>
+          <div class="badge-row">
+            <span class="badge" id="zoomBadge" hidden>100 %</span>
+            <span class="badge" id="speedBadge" hidden>0,5x</span>
+            <span class="badge freeze" id="freezeBadge" hidden>Analyse-Standbild · Leertaste spielt weiter</span>
+          </div>
+          <div class="lower-third" id="lowerThird" hidden>
+            <span class="lt-bar" id="ltBar"></span>
+            <div class="lt-body"><span class="lt-type" id="ltType"></span><span class="lt-title" id="ltTitle"></span></div>
+          </div>
+
+          <div class="tools" id="tools" hidden>
+            <div class="seg" id="toolGroup">
+              <button class="tool on" data-tool="pen" title="Freihand (P)">Stift</button>
+              <button class="tool" data-tool="arrow" title="Pfeil (A)">Pfeil</button>
+              <button class="tool" data-tool="route" title="Laufweg, gestrichelt (W)">Laufweg</button>
+              <button class="tool" data-tool="line" title="Linie (L)">Linie</button>
+              <button class="tool" data-tool="ellipse" title="Spielerkreis (E)">Kreis</button>
+              <button class="tool" data-tool="zone" title="Zone / Raum (R)">Zone</button>
+              <button class="tool" data-tool="spot" title="Spotlight, Rest abdunkeln (S)">Spotlight</button>
+              <button class="tool" data-tool="text" title="Text (T)">Text</button>
+            </div>
+            <div class="cols" id="colors">
+              <button class="color on" data-color="#ff3b4e" style="background:#ff3b4e" title="Rot (1)"></button>
+              <button class="color" data-color="#ffd34d" style="background:#ffd34d" title="Gelb (2)"></button>
+              <button class="color" data-color="#ffffff" style="background:#fff" title="Weiß (3)"></button>
+              <button class="color" data-color="#2fe07a" style="background:#2fe07a" title="Grün (4)"></button>
+              <button class="color" data-color="#3da5ff" style="background:#3da5ff" title="Blau (5)"></button>
+            </div>
+            <div class="seg" id="widths"><button data-w="3">dünn</button><button data-w="5" class="on">mittel</button><button data-w="8">dick</button></div>
+            <button id="btnUndo" title="Rückgängig (Strg+Z)">Zurück</button>
+            <button id="btnClear" title="Zeichnung löschen (C)">Alles löschen</button>
+            <button id="btnPinDrawing" class="pri" title="Zeichnung an Szene speichern (Strg+D)">An Szene heften</button>
+          </div>
+          <div class="video-msg" id="videoMsg" hidden></div>
+        </div>
+
+        <div class="timeline" id="timeline">
+          <div class="tl-sections" id="tlSections"></div>
+          <div class="tl-track"><div class="tl-loop" id="tlLoop" hidden></div><div class="tl-progress" id="tlProgress"></div></div>
+          <div class="tl-markers" id="tlMarkers"></div>
+          <div class="tl-head" id="tlHead"></div>
+          <div class="tl-hover" id="tlHover" hidden></div>
+          <div class="tl-tip" id="tlTip" hidden></div>
+        </div>
+        <div class="times"><span><span id="timeCur">0:00</span> <span class="minute" id="timeMinute"></span></span><span id="loopInfo"></span><span id="timeDur">0:00</span></div>
+
+        <div class="ctl">
+          <button id="btnPrevTag" title="Vorherige Szene (Pfeil hoch)">&#x23EE;</button>
+          <button id="btnBack10" title="10 s zurück (Umschalt+Pfeil links)">&minus;10 s</button>
+          <button id="btnBack5" title="5 s zurück (Pfeil links)">&minus;5 s</button>
+          <button id="btnFrameBack" title="Einzelbild zurück (Komma)">&#x25C0;&#x258F; Bild</button>
+          <button class="pri play" id="btnPlay" title="Abspielen / Pause (Leertaste)">&#x25B6; Abspielen</button>
+          <button id="btnFrameFwd" title="Einzelbild vor (Punkt)">Bild &#x2595;&#x25B6;</button>
+          <button id="btnFwd5" title="5 s vor (Pfeil rechts)">+5 s</button>
+          <button id="btnFwd10" title="10 s vor (Umschalt+Pfeil rechts)">+10 s</button>
+          <button id="btnNextTag" title="Nächste Szene (Pfeil runter)">&#x23ED;</button>
+        </div>
+        <div class="ctl sm">
+          <div class="seg" id="speeds">
+            <button data-speed="0.25">0,25x</button><button data-speed="0.5">0,5x</button><button data-speed="1" class="on">1x</button><button data-speed="1.5">1,5x</button><button data-speed="2">2x</button>
+          </div>
+          <button id="btnToEvent" title="Zum Ereignis der Szene springen">Zum Ereignis</button>
+          <button id="btnLoop" title="Szene in Schleife (Q)">Schleife aus</button>
+          <div class="seg" id="zoomSeg"><button data-z="1" class="on">1x</button><button data-z="2">2x</button><button data-z="3">3x</button></div>
+          <button id="btnDraw" title="Zeichenwerkzeuge (D)">Zeichnen</button>
+          <button id="btnShot" title="Standbild mit Zeichnung speichern (Strg+P)">Bild speichern</button>
+          <span class="vol"><button id="btnMute" title="Ton an/aus">Ton an</button><input type="range" id="volume" min="0" max="1" step="0.02" value="1" aria-label="Lautstärke"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Startbildschirm -->
+<div class="welcome" id="welcome">
+  <div class="welcome-card">
+    <svg class="welcome-logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0d1310" stroke="#33423a" stroke-width="6"/><rect x="118" y="112" width="86" height="288" rx="22" fill="#c8202f"/><rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/><rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/><path d="M228 238 L228 274 L270 256 Z" fill="#fff"/></svg>
+    <h1>Highlight <em>Desk</em> <span>Viewer</span></h1>
+    <p class="welcome-lead">Ganzes Spiel ansehen, Szenen anspringen, analysieren und zeichnen.</p>
+    <button class="pri big-btn" id="welcomeOpen">Spiel öffnen</button>
+    <div class="dropzone" id="dropzone">oder das <b>Viewer-Paket (ZIP)</b>, eine <b>.hdspiel</b>-Datei oder ein Video hierher ziehen</div>
+    <div class="recent" id="recent" hidden>
+      <h2>Zuletzt geöffnet</h2>
+      <ul id="recentList"></ul>
+    </div>
+    <div class="welcome-foot"><img src="silas-logo.png" alt="silasgrbwsk. Fotografie"><span id="versionLabel"></span></div>
+  </div>
+</div>
+<div class="drop-overlay" id="dropOverlay">Loslassen zum Öffnen</div>
+<div class="busy" id="busy" hidden>
+  <div class="busy-card">
+    <h3 id="busyTitle">Paket wird entpackt</h3>
+    <p id="busyName"></p>
+    <div class="busy-bar"><i id="busyBar"></i></div>
+    <p class="busy-pct" id="busyPct">0 %</p>
+  </div>
+</div>
+
+<!-- Dialog: Szene -->
+<dialog class="dlg" id="tagDialog">
+  <form method="dialog" id="tagForm">
+    <h3 id="tagDialogTitle">Szene markieren</h3>
+    <div class="grid2">
+      <label>Zeit im Video<input id="fTime" required placeholder="12:34"></label>
+      <label>Spielminute<input id="fMinute" placeholder="automatisch"></label>
+    </div>
+    <label>Ereignis<input id="fType" list="typeList" required placeholder="z. B. Tor"></label>
+    <datalist id="typeList"></datalist>
+    <div class="chips" id="typeQuick"></div>
+    <div class="seg" id="fTeam">
+      <button type="button" data-team="heim">Heim</button>
+      <button type="button" data-team="">Neutral</button>
+      <button type="button" data-team="gast">Gast</button>
+    </div>
+    <div class="grid2">
+      <label>Titel<input id="fTitle" placeholder="z. B. Tor zum 1:0"></label>
+      <label>Spielstand<input id="fScore" placeholder="z. B. 1:0"></label>
+    </div>
+    <div class="grid2">
+      <label>Spieler<input id="fPlayer" placeholder="#9 Müller"></label>
+      <label>Szenenlänge (s)<input id="fDur" type="number" min="1" max="600" step="1" placeholder="Standard"></label>
+    </div>
+    <label>Notiz<textarea id="fText" rows="3" placeholder="Was passiert in der Szene?"></textarea></label>
+    <div class="dlg-actions">
+      <button type="button" class="red" id="fDelete">Löschen</button>
+      <span class="grow"></span>
+      <button type="button" id="fCancel">Abbrechen</button>
+      <button type="submit" class="pri">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Dialog: Spielinfos -->
+<dialog class="dlg" id="matchDialog">
+  <form method="dialog" id="matchForm">
+    <h3>Spielinfos</h3>
+    <div class="grid2c">
+      <label>Heim<input id="mHome" placeholder="Heimmannschaft"></label>
+      <label class="color-field">Farbe<input id="mHomeColor" type="color" value="#c8202f"></label>
+      <label>Gast<input id="mAway" placeholder="Gastmannschaft"></label>
+      <label class="color-field">Farbe<input id="mAwayColor" type="color" value="#1470b8"></label>
+    </div>
+    <div class="grid2">
+      <label>Ergebnis<input id="mScore" placeholder="2:1"></label>
+      <label>Datum<input id="mDate" type="date"></label>
+    </div>
+    <label>Wettbewerb / Info<input id="mComp" placeholder="z. B. Herren, 3. Kreisklasse"></label>
+    <label>Alle Szenen verschieben (Sekunden, z. B. -12 oder 5)<input id="mShift" placeholder="0, nur nötig wenn Video und Szenen nicht zusammenpassen"></label>
+    <label>Sportart
+      <select id="mSport"><option value="fussball">Fußball</option><option value="football">American Football</option><option value="handball">Handball</option><option value="andere">Andere</option></select>
+    </label>
+    <div class="dlg-actions">
+      <span class="grow"></span>
+      <button type="button" id="mCancel">Abbrechen</button>
+      <button type="submit" class="pri">Übernehmen</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Dialog: Einstellungen -->
+<dialog class="dlg" id="settingsDialog">
+  <form method="dialog">
+    <h3>Einstellungen</h3>
+    <label>Vorlauf beim Anspringen einer Szene
+      <select id="sPre"><option value="0">0 s</option><option value="2">2 s</option><option value="3">3 s</option><option value="5">5 s</option><option value="8">8 s</option><option value="10">10 s</option><option value="15">15 s</option></select>
+    </label>
+    <label>Standard-Szenenlänge
+      <select id="sDur"><option value="6">6 s</option><option value="8">8 s</option><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="25">25 s</option></select>
+    </label>
+    <label class="chk"><input type="checkbox" id="sAutoplay"> Szene beim Anklicken sofort abspielen</label>
+    <label class="chk"><input type="checkbox" id="sAutostop"> An gespeicherten Zeichnungen automatisch anhalten</label>
+    <label class="chk"><input type="checkbox" id="sLowerThird"> Szenentitel im Video einblenden</label>
+    <label class="chk"><input type="checkbox" id="sKeepDrawing"> Zeichnung beim Weiterspielen stehen lassen</label>
+    <div class="dlg-actions"><span class="grow"></span><button class="pri">Fertig</button></div>
+  </form>
+</dialog>
+
+<!-- Dialog: Hilfe -->
+<dialog class="dlg wide" id="helpDialog">
+  <form method="dialog">
+    <h3>Bedienung</h3>
+    <div class="help-grid">
+      <div>
+        <h2>Abspielen</h2>
+        <dl>
+          <dt><kbd>Leertaste</kbd></dt><dd>Abspielen / Pause</dd>
+          <dt><kbd>&larr;</kbd> <kbd>&rarr;</kbd></dt><dd>5 Sekunden zurück / vor</dd>
+          <dt><kbd>Umschalt</kbd> + <kbd>&larr;</kbd> <kbd>&rarr;</kbd></dt><dd>10 Sekunden</dd>
+          <dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>Einzelbild zurück / vor</dd>
+          <dt><kbd>&uarr;</kbd> <kbd>&darr;</kbd></dt><dd>Vorherige / nächste Szene</dd>
+          <dt><kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></dt><dd>langsamer, Pause, schneller</dd>
+          <dt><kbd>Q</kbd></dt><dd>Szene in Schleife</dd>
+          <dt><kbd>F</kbd> <kbd>B</kbd></dt><dd>Vollbild, Szenenliste</dd>
+        </dl>
+      </div>
+      <div>
+        <h2>Analyse</h2>
+        <dl>
+          <dt><kbd>D</kbd></dt><dd>Zeichenwerkzeuge ein / aus</dd>
+          <dt><kbd>P</kbd> <kbd>A</kbd> <kbd>W</kbd> <kbd>L</kbd></dt><dd>Stift, Pfeil, Laufweg, Linie</dd>
+          <dt><kbd>E</kbd> <kbd>R</kbd> <kbd>S</kbd> <kbd>T</kbd></dt><dd>Kreis, Zone, Spotlight, Text</dd>
+          <dt><kbd>1</kbd> bis <kbd>5</kbd></dt><dd>Farbe wählen</dd>
+          <dt><kbd>Strg</kbd> + <kbd>Z</kbd>, <kbd>C</kbd></dt><dd>Zurück, Zeichnung löschen</dd>
+          <dt><kbd>Strg</kbd> + <kbd>D</kbd></dt><dd>Zeichnung an Szene speichern</dd>
+          <dt>Mausrad, <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd></dt><dd>Zoom, zurücksetzen</dd>
+          <dt><kbd>M</kbd>, <kbd>Strg</kbd> + <kbd>S</kbd></dt><dd>Szene markieren, Speichern</dd>
+        </dl>
+      </div>
+    </div>
+    <p class="help-note"><button type="button" id="helpNh">§ Nutzungshinweis anzeigen</button></p>
+    <p class="help-note">Beim Zeichnen hält das Video automatisch an. Gespeicherte Zeichnungen erscheinen beim Abspielen genau an ihrer Stelle. Das Video stoppt dort und läuft mit der Leertaste weiter.</p>
+    <div class="dlg-actions"><span class="grow"></span><button class="pri">Verstanden</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="fallbackFile" multiple hidden accept=".zip,.hdspiel,.json,.csv,video/*">
+<script src="nutzungshinweis.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
