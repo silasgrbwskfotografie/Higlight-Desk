@@ -6,6 +6,9 @@ on:
     paths: ['android/**']
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -28,3 +31,11 @@ jobs:
         with:
           name: Highlight-Desk-Training-APK
           path: android/app/build/outputs/apk/debug/*.apk
+      - name: In Release "aktuell" legen
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android/app/build.gradle.kts)
+          cp android/app/build/outputs/apk/debug/*.apk "Highlight-Desk-Training-$V.apk"
+          bash .github/release-hochladen.sh Highlight-Desk-Training- "Highlight-Desk-Training-$V.apk"

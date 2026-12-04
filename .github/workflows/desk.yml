@@ -1,0 +1,26 @@
+name: Highlight Desk ZIP bauen
+
+on:
+  push:
+    branches: [main]
+    paths: ['desk/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: desk
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ZIP bauen
+        run: |
+          V=$(tr -d '\r\n ' < desk/VERSION.txt)
+          git archive --format=zip --prefix="Highlight Desk/" -o "Highlight-Desk-Hauptprogramm-$V.zip" HEAD:desk
+      - name: In Release "aktuell" legen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/release-hochladen.sh Highlight-Desk-Hauptprogramm- Highlight-Desk-Hauptprogramm-*.zip

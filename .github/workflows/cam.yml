@@ -1,0 +1,56 @@
+name: Cam bauen
+
+on:
+  push:
+    branches: [main]
+    paths: ['cam/src/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: cam
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cam/src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: cam/src/go.mod
+          cache: false
+      - name: Werkzeuge installieren (mingw, NSIS, rsrc)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq mingw-w64 nsis
+          go install github.com/akavel/rsrc@latest
+      - name: Virtuelle Kamera (hdvcam) bauen
+        run: |
+          bash hdvcam/build.sh
+          mkdir -p third_party/hdvcam/x64 third_party/hdvcam/x86
+          cp hdvcam/out/x86_64/hdcam-vcam.dll hdvcam/out/x86_64/hdcam-vcam-feed.exe third_party/hdvcam/x64/
+          cp hdvcam/out/i686/hdcam-vcam.dll third_party/hdvcam/x86/
+      - name: ffmpeg laden (neueste und 7.1.1, gyan.dev essentials)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LATEST=$(gh release view -R GyanD/codexffmpeg --json tagName -q .tagName)
+          for V in "$LATEST:latest" "7.1.1:7.1.1"; do
+            TAG=${V%%:*}; DIR=third_party/ffmpeg/${V##*:}
+            mkdir -p "$DIR"
+            curl -fsSL -o ff.zip "https://github.com/GyanD/codexffmpeg/releases/download/$TAG/ffmpeg-$TAG-essentials_build.zip"
+            unzip -q -j -o ff.zip '*/bin/ffmpeg.exe' -d "$DIR"
+            rm ff.zip
+          done
+          echo "$LATEST" > third_party/ffmpeg/latest/version.txt
+      - name: Bauen
+        run: bash build.sh
+      - name: In Release "aktuell" legen
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/release-hochladen.sh Highlight-Desk-Cam- cam/src/dist/Highlight-Desk-Cam-*.exe

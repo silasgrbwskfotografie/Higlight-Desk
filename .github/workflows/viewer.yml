@@ -1,0 +1,33 @@
+name: Viewer bauen
+
+on:
+  push:
+    branches: [main]
+    paths: ['viewer/src/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: viewer
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Electron und NSIS laden (wie in viewer/docs/Entwicklung.md)
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools/nsis"
+          curl -fsSL -o "$RUNNER_TEMP/electron.zip" https://github.com/electron/electron/releases/download/v39.2.0/electron-v39.2.0-win32-x64.zip
+          curl -fsSL -o "$RUNNER_TEMP/nsis.7z" https://github.com/electron-userland/electron-builder-binaries/releases/download/nsis-3.0.4.1/nsis-3.0.4.1.7z
+          7z x -y -o"$RUNNER_TEMP/tools/nsis" "$RUNNER_TEMP/nsis.7z" >/dev/null
+          # Manche Archive haben einen eigenen Unterordner
+          [ -x "$RUNNER_TEMP/tools/nsis/linux/makensis" ] || mv "$RUNNER_TEMP/tools/nsis"/*/* "$RUNNER_TEMP/tools/nsis/"
+          chmod +x "$RUNNER_TEMP/tools/nsis/linux/makensis"
+      - name: Bauen
+        run: TOOLS="$RUNNER_TEMP/tools" ELECTRON_ZIP="$RUNNER_TEMP/electron.zip" bash viewer/src/build.sh
+      - name: In Release "aktuell" legen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/release-hochladen.sh Highlight-Desk-Viewer- viewer/src/dist/Highlight-Desk-Viewer-*.exe
