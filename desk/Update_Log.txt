@@ -4,6 +4,16 @@ Neueste Version oben. Grosse Spruenge (2.0.0 usw.) nur bei neuen Funktionen, die
 Alles andere zaehlt an den hinteren Zahlen hoch (1.0.1, 1.0.2 ...).
 
 
+Version 2.49.0  (04.12.2026)
+----------------------------
+- Neu: Broadcast Design für alle Seiten. Schrift Bahnschrift, kantige Flächen statt runder Ecken, grüne Kanten an Karten, Überschriften und Knöpfe in Großbuchstaben, oben eine Senderleiste in Heim Rot, Grün und Gast Blau.
+- Tagger Kopf: Heim und Gast als schräg geteilte Farbflächen mit gelber Kante unten, Spielstand auf schwarzem Feld.
+- Scoreboard (Fußball, Handball): Teamfarben flächig, Teamnamen in Großbuchstaben, grüne Linie unter der Leiste, Spielabschnitt in Gelb. Einblendungen (Tor, Karten, Wechsel, Timeout) kantig mit gelber Kante links.
+- American Football Leiste und Einblendungen ohne runde Ecken, sonst wie bisher.
+- Info Szenen, Sponsor Einblendung und Effekte in Bahnschrift und ohne runde Ecken.
+- Das Design steckt in der neuen Datei hd-broadcast.css. Highlight Desk setzt sie beim Ausliefern in jede Bedienseite ein. Fehlt die Datei, sehen die Seiten aus wie vorher.
+- Hinweis: Im Browser mit dem Demo Modus geprüft (Login, Tagger, Highlight Editor, Technik, Vorbereitung, Kommentator, Handy Tagger, Trainer auf Handygröße, Scoreboard Fußball und Football, Info Szene). Nicht in einem echten OBS, nicht auf dem Tablet und nicht mit einem installierten Setup getestet.
+
 Version 2.48.0  (15.11.2026)
 ----------------------------
 - Neu: Eigenes OBS Theme "Highlight Desk" in den Farben des Highlight Desk (dunkles Grün, grüne Akzente, Live und Aufnahme in Rot). Highlight Desk kopiert es beim Start automatisch in den Theme Ordner von OBS.

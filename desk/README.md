@@ -34,6 +34,11 @@ Installation nach `C:\Program Files`, Clips nach `Videos\Highlight Desk`, Spiela
 - In OBS: Einstellungen, Darstellung, Thema "Yami", Stil "Highlight Desk". OBS einmal neu starten.
 - Von Hand: `Yami_HighlightDesk.ovt` in den Ordner oben kopieren.
 
+### 2.49.0: Broadcast Design
+- Alle Seiten im TV Stil: Bahnschrift, kantige Flächen, grüne Kanten, Senderleiste oben in Heim Rot, Grün und Gast Blau.
+- Tagger Kopf mit schräg geteilten Teamfarben, Scoreboard und Einblendungen kantig mit flächigen Teamfarben.
+- Design steht in `hd-broadcast.css`, `start.py` setzt es in jede Bedienseite ein (nicht in die OBS Seiten, die haben ihr eigenes CSS).
+
 ### Hinweise zum Test
 - Leiste und Einblendungen im Browser mit der Demo Ansicht geprüft, Szenen Einrichtung mit einem nachgebauten OBS.
 - Nicht in einem echten OBS und nicht mit dem installierten Setup getestet.
@@ -66,5 +71,6 @@ Installation nach `C:\Program Files`, Clips nach `Videos\Highlight Desk`, Spiela
 
 ## Offen
 - Football Leiste, Timeouts, Szene "Spiel Football" und OBS Theme in echtem OBS testen.
+- Broadcast Design (2.49.0) in echtem OBS und auf dem Tablet ansehen. Neues Setup muss `hd-broadcast.css` mitliefern.
 
 Bei SmartScreen oder Defender: "Weitere Informationen", dann "Trotzdem ausführen".

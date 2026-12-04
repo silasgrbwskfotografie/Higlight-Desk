@@ -5313,6 +5313,12 @@ class Handler(BaseHTTPRequestHandler):
                     page = f.read()
                 if path not in ("/scoreboard", "/info", "/fx", "/sponsor", "/users", "/trainer", "/analyse"):
                     page = page.replace(b"</body>", b'<script src="/hd-health.js"></script></body>', 1)
+                if path not in ("/scoreboard", "/info", "/fx", "/sponsor", "/analyse"):
+                    try:  # Broadcast Design fuer alle Bedienseiten, nach dem eigenen CSS der Seite
+                        with open(os.path.join(RES, "hd-broadcast.css"), "rb") as f:
+                            page = page.replace(b"</head>", b"<style>" + f.read() + b"</style></head>", 1)
+                    except OSError:
+                        pass
                 self._send(200, page, "text/html; charset=utf-8")
             except OSError:
                 self._send(404, "Datei fehlt: " + PAGES[path], "text/plain; charset=utf-8")
@@ -6368,7 +6374,7 @@ def lan_ip_wait(sec=12):
     return ip
 
 
-VERSION = "2.48.0"
+VERSION = "2.49.0"
 
 
 def setup_hidden_log():

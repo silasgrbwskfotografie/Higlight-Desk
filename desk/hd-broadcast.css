@@ -1,0 +1,57 @@
+/* Highlight Desk Broadcast Design (ab 2.49.0)
+   Wird von start.py in jede Bedienseite eingesetzt, nach dem eigenen CSS der Seite.
+   Kantig, Bahnschrift, Teamfarben flaechig, gruene Akzentkanten wie bei TV Grafiken.
+   OBS Einblendungen (scoreboard, info, fx, sponsor, analyse) bekommen diese Datei nicht. */
+
+:root{
+  --font:"Bahnschrift","DIN Alternate","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --r:0px; --r-sm:0px;
+  --bc-accent:var(--goal,#19b45a);
+  --bc-yellow:#f2b705;
+}
+
+/* Schrift und Ecken */
+html,body,button,input,select,textarea{font-family:var(--font) !important}
+*,*::before,*::after{border-radius:0 !important}
+body{letter-spacing:.01em}
+
+/* Hintergrund: ruhig statt Farbwolken, oben die Senderleiste Heim | Desk | Gast */
+body{background:linear-gradient(180deg,color-mix(in srgb,var(--surface,#131a16) 70%,var(--bg,#0a0e0c)) 0,var(--bg,#0a0e0c) 320px) fixed !important}
+html::before{content:"";position:fixed;left:0;right:0;top:0;height:4px;z-index:2147483000;pointer-events:none;
+  background:linear-gradient(105deg,var(--home,#c8202f) 0 33%,var(--bc-accent) 33% 67%,var(--away,#1470b8) 67%)}
+
+/* Ueberschriften */
+h1{text-transform:uppercase;letter-spacing:.04em;font-weight:700;border-left:6px solid var(--bc-accent);padding-left:12px}
+h2,h3{text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+
+/* Karten und Flaechen: gruene Kante oben */
+.card,.box,.panel,.tile,.kpi,.sheet,.acc,.chart,.pc,.sp,.item,.ft{border-top:3px solid var(--bc-accent) !important}
+.kpi b,.kpi strong,.kpi .v{font-variant-numeric:tabular-nums}
+
+/* Knoepfe */
+button,.btn,a.btn,input[type=submit],input[type=button]{text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+button:active,.btn:active{transform:translateY(1px)}
+
+/* Eingabefelder: Linie links als Markierung beim Fokus */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):focus,select:focus,textarea:focus{box-shadow:inset 4px 0 0 var(--bc-accent) !important}
+input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--bc-accent)}
+
+/* Menue */
+.mgrp{border-left:3px solid var(--bc-accent)}
+
+/* Tagger Kopf: Heim und Gast als schraege Farbflaechen */
+.head{background:linear-gradient(105deg,
+    color-mix(in srgb,var(--home,#c8202f) 85%,#000) 0 calc(50% - 2px),
+    var(--head-base,#0d1310) calc(50% - 2px) calc(50% + 2px),
+    color-mix(in srgb,var(--away,#1470b8) 85%,#000) calc(50% + 2px)) !important;
+  border:0 !important;border-bottom:4px solid var(--bc-yellow) !important;box-shadow:0 10px 24px rgba(0,0,0,.5) !important}
+.head .team{text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.head .team small{color:rgba(255,255,255,.75) !important}
+.head .meta{color:rgba(255,255,255,.8) !important}
+.goals{background:#0a0e0c !important;border:0 !important;font-weight:700 !important;letter-spacing:.04em;white-space:nowrap}
+#score,.tb-s{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tlogo,.logorow img{background:transparent !important;padding:0 !important}
+.ddrow .ddv{background:var(--bc-yellow) !important;color:#111 !important}
+
+/* Helles Thema: Senderleiste und Kanten bleiben, Kopf etwas heller */
+:root[data-theme="light"] .goals{background:#0b100d !important;color:#fff !important}

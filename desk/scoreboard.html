@@ -107,6 +107,25 @@ body.nfl #goal .gr,body.nfl #wx .gr,body.nfl #kb .gr,body.nfl #tob .gr{font-size
 .tl.on{display:block}
 .team.h .tl{margin-right:14px}
 .team.a .tl{margin-left:14px}
+/* ---------- Broadcast Design (ab 2.49.0) fuer Fussball und Handball und alle Einblendungen ---------- */
+html,body{font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif}
+#sb:not(.nfl){border-radius:0;border:0;box-shadow:0 10px 26px rgba(0,0,0,.45);overflow:visible}
+#sb:not(.nfl)::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:#19b45a}
+#sb:not(.nfl) .team{background:var(--home);text-transform:uppercase;letter-spacing:.05em;font-size:27px}
+#sb:not(.nfl) .team.a{background:var(--away)}
+#sb:not(.nfl) .sc{background:#0a0e0c;color:#fff;font-weight:700;font-size:42px;border-left:0}
+:root[data-theme="light"] #sb:not(.nfl) .sc{background:#fff;color:#101913}
+#sb:not(.nfl) .clock .t{font-weight:700;letter-spacing:.05em}
+#sb:not(.nfl) .clock .l{color:#f2b705;font-weight:700;letter-spacing:.16em}
+#sb:not(.nfl) .tl{background:none;padding:0;border-radius:0}
+#goal,#wx,#kb,#tob{border-radius:0;border:0;border-left:6px solid #f2b705;text-transform:uppercase;letter-spacing:.04em}
+#goal .gt,#wx .gt,#kb .gt,#tob .gt{font-weight:700;letter-spacing:.1em}
+#goal .gn,#wx .gn,#kb .gn,#tob .gn{font-weight:700}
+#goal .gs,#wx .gs,#kb .gs,#tob .gs{text-transform:none;letter-spacing:0}
+body.nfl #goal,body.nfl #wx,body.nfl #kb,body.nfl #tob{border-left:0;border-radius:0}
+#sb.nfl .team.h,#sb.nfl .team.a,#sb.nfl .dd,#sb.nfl::after{border-radius:0}
+#cards .cd{border-radius:0;border:0;border-left:3px solid #19b45a;text-transform:uppercase;letter-spacing:.03em}
+#cards .cd i{border-radius:1px}
 </style>
 </head>
 <body>
