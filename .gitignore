@@ -21,3 +21,4 @@ android/.gradle/
 android/app/build/
 android/local.properties
 cam/src/third_party/ffmpeg/
+*.syso

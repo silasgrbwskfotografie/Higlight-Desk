@@ -1,0 +1,28 @@
+﻿Highlight Desk Viewer Creator · Update Log
+silasgrbwsk. Fotografie
+
+Version 1.2.0 (04.12.2026)
+Neu gebaut, weil der Quellcode von 1.1.0 verloren war. Der Quellcode liegt jetzt im Repo unter viewer-creator/src.
+- Oberfläche, Ablauf und Paketformat wie 1.1.0 (Oberfläche aus der 1.1.0 exe übernommen).
+- Neues Setup (NSIS), weiterhin pro Benutzer ohne Admin. Erkennt eine vorhandene Installation als Update.
+  Entfernt Reste von 1.0.1 (Verknüpfung "Highlight Desk Viewer", alte Dateizuordnung).
+- Neu im Programmordner: NUTZUNGSHINWEIS-Vorlage.txt mit den Platzhaltern <spiel>, <datum>, <empfaenger>, <paketId>.
+- Fußball: Minute läuft je Halbzeit 45 Minuten, Handball 30 Minuten, danach Nachspielzeit (45+2').
+  Football: Viertel als Abschnitte ohne Minute, weil die Spieluhr nicht mit dem Video läuft.
+- Paket: ZIP unkomprimiert, ZIP64, UTF-8 Namen, ohne Data Descriptor (Prüfsumme wird vorher berechnet).
+  Bei gleichem Namen wird "(2)", "(3)" usw. angehängt, nichts wird überschrieben.
+- ffmpeg Suche: gemerkter Pfad, Programmordner, PATH, Highlight Desk Programmordner.
+  Ist nur der Ton falsch, wird das Bild kopiert und nur der Ton nach AAC umgerechnet.
+Geprüft: automatische Tests (CSV, Spielstand, Eigentor, Minuten, MP4 Erkennung, ZIP) und Ende zu Ende mit
+echtem ffmpeg 9.0.2: H.264 Testvideo wird kopiert, HEVC Testvideo nach H.264/AAC umgerechnet, beide Pakete
+geprüft. Ein Paket mit dem ZIP Leser des Highlight Desk Viewers 3.0.0 (zip.js) entpackt: Ordner, drei Dateien,
+.hdspiel gültig, NUTZUNGSHINWEIS.txt mit BOM und CRLF. Die exe auf silas-pc gestartet: Oberfläche lädt, Version und
+Meldungen stimmen. Ehrlich vermerkt: die Windows Dialoge (Video, CSV, Vorlage, Zielordner wählen) und das Setup
+wurden nicht von Hand durchgeklickt. Das Paket wurde nicht im Viewer Fenster selbst geöffnet, und mit echten
+Spielvideos über 4 GB (ZIP64) ist es noch nicht getestet.
+
+Version 1.1.0
+Nur noch "Paket erstellen". Viewer und Öffnen Funktionen sind in den Highlight Desk Viewer gewandert.
+
+Version 1.0.1
+Erste Version mit Viewer und Öffnen Funktionen.

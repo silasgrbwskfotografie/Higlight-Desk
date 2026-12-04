@@ -1,6 +1,8 @@
 # Highlight Desk Viewer Creator (Windows Programm)
 
-Eigenes installiertes Programm, nur noch "Paket erstellen". Letzte Version 1.1.0 (`Highlight-Desk-Viewer-Creator-Setup-1.1.0.zip`).
+Eigenes installiertes Programm, nur noch "Paket erstellen". Aktuelle Version 1.2.0.
+
+Der Quellcode von 1.1.0 war verloren. 1.2.0 ist ein Neubau in `src/` mit der Oberfläche aus der 1.1.0 exe und gleichem Paketformat.
 
 **Ablauf:** Video wählen, CSV wählen, Spieldaten und Optionen eintragen, Vorschau, Paket erstellen.
 
@@ -22,15 +24,35 @@ Eigenes installiertes Programm, nur noch "Paket erstellen". Letzte Version 1.1.0
 
 **Technik:** Go (nur Standardbibliothek), lokaler Server mit Oberfläche in Edge oder Chrome als App Fenster, Windows Dialoge, Installation pro Benutzer ohne Admin.
 
-## Inhalt dieser ZIP
+## Quellcode und Bauen (`src/`)
+
+| Datei | Inhalt |
+|---|---|
+| `main.go` | Server, API für die Oberfläche, Einstellungen, Ablauf "Paket erstellen", Start des App Fensters |
+| `spiel.go` | CSV lesen, Spalten erkennen, Teams zuordnen, Spielstand zählen, Abschnitte und Minuten, .hdspiel und Nutzungshinweis |
+| `mp4.go` | Codec, Länge und Bildrate direkt aus der MP4 lesen (ohne ffprobe) |
+| `pack.go` | ffmpeg suchen und umrechnen, ZIP packen |
+| `win.go` | Windows Dialoge (Datei, Ordner, Meldung) |
+| `web/` | Oberfläche (aus 1.1.0 übernommen) und Symbol |
+| `installer.nsi` | Setup (NSIS), pro Benutzer nach `%LOCALAPPDATA%\Programs\Highlight Desk Viewer Creator` |
+| `NUTZUNGSHINWEIS-Vorlage.txt` | Vorlage mit Platzhaltern, wird mit installiert |
+
+Bauen (Git Bash, Go und NSIS installiert): `bash viewer-creator/src/build.sh`. Ergebnis in `viewer-creator/dist/`:
+Setup exe, ZIP (Setup + Update_Log + LIESMICH) und `Update_Log.txt`. Tests: `cd viewer-creator/src && go test ./...`
+(der Ende-zu-Ende Test braucht ffmpeg).
+
+Einstellungen und die gemerkte Vorlage liegen in `%APPDATA%\Highlight Desk Viewer Creator\`, das Log dort in `creator.log`.
+
+## Alte Setups (`Pakete/Paket-Viewer-Creator.zip`, nur lokal)
 
 | Datei | Was |
 |---|---|
-| `Highlight-Desk-Viewer-Creator-Setup-1.1.0.zip` | Aktuelle Version, nur Paket erstellen |
+| `Highlight-Desk-Viewer-Creator-Setup-1.1.0.zip` | Letzte Version vor dem Neubau |
 | `Highlight-Desk-Viewer-Creator-Setup-1.0.1.zip` | Alte Version mit Viewer und Öffnen Funktionen |
 
 Installation: ZIP entpacken, Setup starten. Braucht Edge oder Chrome. Installiert pro Benutzer, ohne Admin.
 Bei SmartScreen oder Defender: "Weitere Informationen", dann "Trotzdem ausführen".
 
 ## Offen
-- Version 1.1.0 auf Windows testen (Umwandlung nur auf Linux getestet).
+- 1.2.0 einmal von Hand durchklicken: Setup, Dialoge, echtes Spielvideo, Paket im Viewer öffnen.
+- Test mit einem Spielvideo über 4 GB (ZIP64).

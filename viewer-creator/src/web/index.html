@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Highlight Desk Viewer Creator</title>
+<link rel="icon" href="/icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0b0d10;--card:#14181d;--line:#262c34;--tx:#e8ebef;--mu:#8b95a1;--ac:#b3121d;--ok:#2fb36b;--wa:#e6a23c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 Segoe UI,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:14px 22px;background:#000;border-bottom:2px solid var(--ac)}
+header img{height:34px}header h1{font-size:17px;margin:0}header small{color:var(--mu);margin-left:auto}
+main{max-width:1020px;margin:0 auto;padding:18px 22px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:15px}.n{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--ac);text-align:center;line-height:22px;font-size:12px;margin-right:8px}
+button{background:var(--ac);color:#fff;border:0;border-radius:7px;padding:9px 16px;font:inherit;cursor:pointer}
+button.s{background:#222a33}button:disabled{opacity:.45;cursor:default}
+input,select{background:#0d1014;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:inherit;width:100%}
+input[type=color]{padding:0;height:34px;width:48px}input[type=checkbox]{width:auto}
+label{display:block;color:var(--mu);font-size:12px;margin-bottom:3px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.r{display:flex;gap:8px;align-items:end}.r>div:first-child{flex:1}
+.info{margin-top:10px;color:var(--mu)}.info b{color:var(--tx)}.warn{color:var(--wa)}.ok{color:var(--ok)}.err{color:#ff6b6b}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mu);font-weight:500;position:sticky;top:0;background:var(--card)}
+.sc{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.bar{height:10px;background:#0d1014;border-radius:5px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--ac);width:0}
+.hide{display:none}.chk{display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--tx);font-size:14px}
+.pb{padding:2px 7px;border-radius:9px;background:#222a33;font-size:12px}
+</style></head><body>
+<header><img src="/icon.png" alt=""><h1>Highlight Desk Viewer Creator</h1><small id="ver"></small></header>
+<main>
+<div class="card"><h2><span class="n">1</span>Video</h2>
+<button onclick="pickVideo()">MP4 Video wählen</button>
+<div class="info" id="vinfo">Noch kein Video gewählt. Der Viewer spielt nur H.264 mit AAC. Andere Formate (z. B. HEVC) werden mit ffmpeg umgerechnet.</div>
+<div id="ffrow" class="hide info"><span class="warn">ffmpeg wurde nicht gefunden.</span> <button class="s" onclick="pickFF()">ffmpeg.exe wählen</button></div></div>
+
+<div class="card"><h2><span class="n">2</span>CSV mit den Szenen</h2>
+<button onclick="pickCSV()">CSV Datei wählen</button>
+<div class="info" id="cinfo">Noch keine CSV gewählt (z. B. replays.csv oder die Markierungen aus der Training App).</div>
+<div id="frow" class="hide info"></div></div>
+
+<div class="card"><h2><span class="n">3</span>Spiel</h2>
+<div class="g">
+<div class="r"><div><label>Heim</label><input id="heimName"></div><div><label>Farbe</label><input type="color" id="heimFarbe" value="#b3121d"></div></div>
+<div class="r"><div><label>Gast</label><input id="gastName"></div><div><label>Farbe</label><input type="color" id="gastFarbe" value="#1d4ed8"></div></div>
+<div><label>Datum</label><input type="date" id="datum"></div>
+<div><label>Sportart</label><select id="sportart"><option>Fußball</option><option>American Football</option><option>Handball</option><option>Andere</option></select></div>
+<div><label>Wettbewerb (optional)</label><input id="wettbewerb"></div>
+<div><label>Endstand (optional, z. B. 3:1)</label><input id="ergebnis"></div>
+<div><label>Empfänger</label><input id="empfaenger"></div>
+</div>
+<div class="g" style="margin-top:12px" id="tfb">
+<div><label>Anpfiff 1. Halbzeit (Videozeit, optional)</label><input id="anpfiff1" placeholder="hh:mm:ss"></div>
+<div><label>Anpfiff 2. Halbzeit (Videozeit, optional)</label><input id="anpfiff2" placeholder="hh:mm:ss"></div></div>
+<div class="g hide" style="margin-top:12px" id="tfa">
+<div><label>1. Viertel Start</label><input id="q1" placeholder="hh:mm:ss"></div><div><label>2. Viertel Start</label><input id="q2" placeholder="hh:mm:ss"></div>
+<div><label>3. Viertel Start</label><input id="q3" placeholder="hh:mm:ss"></div><div><label>4. Viertel Start</label><input id="q4" placeholder="hh:mm:ss"></div></div>
+</div>
+
+<div class="card"><h2><span class="n">4</span>Optionen</h2>
+<div class="g"><div><label>Zeitversatz in Sekunden (optional, wird auf alle Szenen und Abschnitte addiert)</label><input id="offset" placeholder="0"></div>
+<div><label>Eigentor: Die Team Spalte nennt</label><select id="eigentor"><option value="bekommt">das Team, das das Tor bekommt</option><option value="verursacht">das Team, das es verursacht hat</option></select></div></div>
+<div class="chk"><input type="checkbox" id="replayKeep"><span>Replay Szenen behalten (sonst weglassen)</span></div>
+<div class="chk"><input type="checkbox" id="keepOutside"><span>Szenen außerhalb der Videolänge trotzdem behalten</span></div></div>
+
+<div class="card"><h2><span class="n">5</span>Nutzungshinweis</h2>
+<button class="s" onclick="pickTpl()">Vorlage NUTZUNGSHINWEIS.txt wählen</button>
+<span class="info" id="tinfo"></span></div>
+
+<div class="card"><h2><span class="n">6</span>Vorschau</h2>
+<button class="s" onclick="preview()">Vorschau aktualisieren</button>
+<div class="info" id="pinfo"></div><div id="plist"></div><div class="sc hide" id="ptab"></div></div>
+
+<div class="card"><h2><span class="n">7</span>Paket erstellen</h2>
+<button id="bb" onclick="build()">Viewer Paket erstellen</button>
+<div class="bar hide" id="bar"><i id="bi"></i></div><div class="info" id="jinfo"></div>
+<button class="s hide" id="rv" onclick="api('/api/reveal')">Im Ordner anzeigen</button></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const api=(u,b)=>fetch(u,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json());
+const IDS=['heimName','heimFarbe','gastName','gastFarbe','datum','sportart','wettbewerb','ergebnis','empfaenger','anpfiff1','anpfiff2','q1','q2','q3','q4','offset','eigentor'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let folders=[],tpl=false,vid=null,csv=null;
+function form(){const f={};IDS.forEach(i=>f[i]=$(i).value);f.replayKeep=$('replayKeep').checked;f.keepOutside=$('keepOutside').checked;
+ f.folders=[...document.querySelectorAll('.fo:checked')].map(c=>c.value);
+ if(csv&&csv.folders&&csv.folders.length>1&&f.folders.length==csv.folders.length)f.folders=[];return f}
+function fill(f){if(!f)return;IDS.forEach(i=>{if(f[i]!=null&&f[i]!=='')$(i).value=f[i]});$('replayKeep').checked=!!f.replayKeep;$('keepOutside').checked=!!f.keepOutside}
+function sport(){const a=$('sportart').value=='American Football';$('tfa').classList.toggle('hide',!a);$('tfb').classList.toggle('hide',a)}
+$('sportart').onchange=sport;
+function showV(v){vid=v;if(!v.ok){if(v.error)$('vinfo').innerHTML='<span class="err">'+esc(v.error)+'</span>';return}
+ let h='<b>'+esc(v.name)+'</b><br>Video: <b>'+esc(v.vcodec)+'</b>, Ton: <b>'+esc(v.acodec||'keiner')+'</b>, '+v.fps+' fps, Länge '+fmt(v.duration);
+ h+=v.need?'<br><span class="warn">Wird beim Erstellen nach H.264/AAC umgerechnet (das dauert).</span>':'<br><span class="ok">Passt, wird unverändert übernommen.</span>';
+ $('vinfo').innerHTML=h;$('ffrow').classList.toggle('hide',v.ffmpeg)}
+function fmt(s){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return [h,m,x].map(n=>String(n).padStart(2,'0')).join(':')}
+function showC(c){csv=c;if(!c.ok){if(c.error)$('cinfo').innerHTML='<span class="err">'+esc(c.error)+'</span>';return}
+ $('cinfo').innerHTML='<b>'+esc(c.name)+'</b>: '+c.rows+' Zeilen, Trennzeichen '+esc(c.delim)+', '+(c.header?'Kopfzeile erkannt. Spalten: '+esc(c.cols.join(', ')):'<span class="warn">keine Kopfzeile, Reihenfolge Zeit, Typ, Team, Titel, Text</span>');
+ const fr=$('frow');if(c.folders&&c.folders.length>1){fr.classList.remove('hide');
+  fr.innerHTML='Die CSV enthält mehrere Aufnahmen (Spalte Datei). Nur diese übernehmen:'+c.folders.map(x=>'<div class="chk"><input type="checkbox" class="fo" checked value="'+esc(x.name)+'"><span>'+esc(x.name)+' ('+x.count+' Szenen)</span></div>').join('')}else fr.classList.add('hide')}
+async function pickVideo(){showV(await api('/api/pick/video'))}
+async function pickCSV(){showC(await api('/api/pick/csv'))}
+async function pickFF(){const r=await api('/api/pick/ffmpeg');if(r.ok)showV(await api('/api/video'))}
+async function pickTpl(){const r=await api('/api/pick/template');tpl=r.ok;tinfo()}
+function tinfo(){$('tinfo').innerHTML=tpl?' <span class="ok">Vorlage gespeichert</span>':' <span class="warn">Bitte einmal wählen, sie wird gemerkt</span>'}
+async function preview(){await api('/api/save',form());const r=await api('/api/preview',form());
+ if(!r.ok){$('pinfo').innerHTML='<span class="err">'+esc(r.error)+'</span>';return}
+ $('pinfo').innerHTML='<b>'+esc(r.name)+'</b><br>'+(r.tags||[]).length+' Szenen, übersprungen '+r.skipped+(r.stand?', Endstand '+esc(r.stand):'')+(r.abschnitte&&r.abschnitte.length?', '+r.abschnitte.length+' Abschnitte':', keine Abschnitte');
+ $('plist').innerHTML=(r.problems&&r.problems.length)?'<div class="warn" style="margin-top:8px">Hinweise:</div><ul>'+r.problems.map(p=>'<li>Zeile '+p.line+': '+esc(p.text)+' ('+esc(p.why)+')</li>').join('')+'</ul>':'';
+ const t=$('ptab');t.classList.remove('hide');
+ t.innerHTML='<table><tr><th>Zeit</th><th>Minute</th><th>Team</th><th>Ereignis</th><th>Stand</th><th>Spieler</th></tr>'+(r.tags||[]).map(g=>'<tr><td>'+fmt(g.zeit)+'</td><td>'+esc(g.minute||'')+'</td><td>'+(g.team=='heim'?'Heim':g.team=='gast'?'Gast':'<span class="warn">-</span>')+'</td><td>'+esc(g.typ)+(g.titel?' ('+esc(g.titel)+')':'')+'</td><td>'+esc(g.stand||'')+'</td><td>'+esc(g.spieler||'')+'</td></tr>').join('')+'</table>'}
+async function build(){await api('/api/save',form());const r=await api('/api/build',form());
+ if(r.cancel)return;if(!r.ok){$('jinfo').innerHTML='<span class="err">'+esc(r.error)+'</span>';return}
+ $('bb').disabled=true;$('bar').classList.remove('hide');$('rv').classList.add('hide');poll()}
+async function poll(){const j=await api('/api/job');$('bi').style.width=Math.round(j.pct*100)+'%';
+ if(j.running){$('jinfo').textContent=j.step+' '+Math.round(j.pct*100)+' %';setTimeout(poll,600);return}
+ $('bb').disabled=false;
+ if(j.error){$('jinfo').innerHTML='<span class="err">'+esc(j.error)+'</span>';return}
+ $('jinfo').innerHTML='<span class="ok">Fertig:</span> '+esc(j.result);$('rv').classList.remove('hide')}
+setInterval(()=>api('/api/ping').catch(()=>{}),5000);api('/api/ping');
+(async()=>{const i=await api('/api/init');$('ver').textContent='Version '+i.version;tpl=i.template;tinfo();fill(i.form);
+ if(!$('datum').value)$('datum').value=new Date().toISOString().slice(0,10);sport();
+ const v=await api('/api/video');if(v.ok)showV(v);})();
+</script></body></html>
