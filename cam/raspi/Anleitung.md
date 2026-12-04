@@ -65,6 +65,45 @@ Danach `sudo systemctl restart hdcam-raspi`.
 Neue ZIP wie in Schritt 2 auf bootfs entpacken (alten Ordner ersetzen) und
 `sudo bash /boot/firmware/hdcam-raspi/install.sh` erneut ausführen. Die Einstellungen bleiben erhalten.
 
+## Vorab testen auf einer Ubuntu-VM (ohne Raspberry Pi)
+
+Das Paket enthält das Programm auch für normale PCs (x86_64). So lässt sich alles in einer
+virtuellen Maschine (Hyper-V oder VirtualBox) ausprobieren, bevor ein Pi gekauft wird.
+
+1. **VM anlegen:** Ubuntu Server 24.04 LTS (ohne Desktop, kommt dem Raspberry Pi OS Lite am
+   nächsten). 2 CPU-Kerne, 2 GB RAM, 15 GB Festplatte. Bei der Installation "OpenSSH server" ankreuzen.
+   - Hyper-V: VM der Generation 2, unter "Sicherheit" die Vorlage *Microsoft UEFI-Zertifizierungsstelle* wählen.
+   - VirtualBox: Grafikcontroller *VMSVGA*.
+2. **Netzwerk:** Die VM muss im selben Netz wie der Streaming-PC hängen, sonst kommt der Rundruf
+   des Senders nicht an. Hyper-V: *externer virtueller Switch* (nicht "Default Switch").
+   VirtualBox: *Netzwerkbrücke* (nicht NAT). Geht das nicht, später `HDCAM_SENDER` fest eintragen.
+3. **Paket kopieren und installieren** (in PowerShell auf dem PC, IP der VM zeigt `ip -4 a` in der VM):
+
+   ```
+   scp Highlight-Desk-Cam-Raspi-VERSION.zip benutzer@IP-DER-VM:
+   ```
+
+   Dann in der VM:
+
+   ```
+   sudo apt install -y unzip
+   unzip Highlight-Desk-Cam-Raspi-*.zip
+   sudo bash hdcam-raspi/install.sh
+   ```
+
+4. **Bildausgabe für die VM umstellen:** Eine VM hat keine Grafikbeschleunigung. In
+   `/etc/hdcam-raspi.conf` die Zeile `HDCAM_VO=drm` setzen, dann `sudo systemctl restart hdcam-raspi`.
+   Das Bild erscheint im Konsolenfenster der VM (nicht im SSH-Fenster).
+5. **Prüfen:** Sender starten und beenden, Netzwerk der VM trennen. Erwartet: Bild, dann
+   "Kein Signal", dann von selbst wieder Bild. Mitlesen per SSH: `journalctl -u hdcam-raspi -f`.
+
+Wichtig:
+- Die Verzögerung in der VM ist **nicht aussagekräftig**: dort dekodiert die CPU, und die Anzeige
+  läuft über die virtuelle Grafik. Gemessen wird erst auf dem echten Pi.
+- Bei Ubuntu **mit** Desktop gehört der Bildschirm dem Desktop. Zum Testen den Desktop beenden:
+  `sudo systemctl isolate multi-user.target` (zurück mit `sudo systemctl isolate graphical.target`).
+- Aufräumen: `sudo systemctl disable --now hdcam-raspi`.
+
 ## Fehlersuche
 
 | Problem | Lösung |

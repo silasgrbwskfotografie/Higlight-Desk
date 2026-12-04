@@ -1,6 +1,6 @@
 # Highlight-Desk Cam: Projektdokumentation
 
-Stand: 04.12.2026, Version 1.1.0
+Stand: 04.12.2026, Version 1.1.1
 
 Diese Datei fasst zusammen, was im Chat entwickelt, entschieden, getestet und behoben wurde.
 
@@ -91,6 +91,7 @@ Die vollständige Liste steht in `Update_Log.md`.
 - **1.0.7** Kamera als Aufnahmegerät erkennbar (IKsPropertySet).
 - **1.0.8** Neue virtuelle Kamera auf Basis der OBS Virtual Camera, alte Kamera wird entfernt.
 - **1.1.0** Raspberry Pi als Monitor-Empfänger (mpv auf DRM/KMS, systemd-Dienst, Installationsskript).
+- **1.1.1** Pi-Empfänger auch auf Ubuntu x86_64 (VM) testbar, Einstellung HDCAM_VO.
 
 ## 4. Probleme und Lösungen
 

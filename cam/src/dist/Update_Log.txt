@@ -1,6 +1,13 @@
 ﻿Highlight-Desk Cam: Update Log
 =============================
 
+Version 1.1.1 (04.12.2026)
+--------------------------
+* Raspberry Pi Empfänger lässt sich zum Testen auch auf einem PC oder in einer virtuellen Maschine mit Ubuntu Server (x86_64) installieren. Das Paket enthält dafür beide Programmversionen, install.sh wählt selbst die passende.
+* Neue Einstellung HDCAM_VO in /etc/hdcam-raspi.conf: gpu (Standard, Raspberry Pi) oder drm (ohne Grafikbeschleunigung, z. B. in einer VM).
+* Anleitung: neuer Abschnitt "Vorab testen auf einer Ubuntu-VM".
+* Geprüft: automatische Tests auf Windows wie in 1.1.0, Build für linux/arm64 und linux/amd64, Syntaxprüfung von install.sh. NICHT in einer echten Ubuntu-VM und nicht auf einem Raspberry Pi getestet.
+
 Version 1.1.0 (04.12.2026)
 --------------------------
 * Neu: Raspberry Pi als Monitor-Empfänger (Pi 4 und Pi 5, Raspberry Pi OS Lite 64 Bit, Netzwerkkabel). Der Pi hängt am Monitor des Kameramanns, sucht den Sender selbst, zeigt das Bild im Vollbild und "Kein Signal", solange keine Verbindung besteht. Bricht die Verbindung ab, verbindet er sich von allein neu (spätestens nach 5 Sekunden ohne Daten).

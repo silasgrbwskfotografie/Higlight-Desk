@@ -10,6 +10,8 @@
 //	HDCAM_SENDER  feste IP des Senders, leer = automatisch suchen
 //	HDCAM_HWDEC   mpv-Dekodierung, Standard v4l2m2m-copy (Pi 4 Hardware,
 //	              der Pi 5 fällt dabei von selbst auf die CPU zurück)
+//	HDCAM_VO      mpv-Bildausgabe, Standard gpu (Grafikchip), drm = ohne
+//	              Grafikbeschleunigung, z. B. in einer virtuellen Maschine
 //	HDCAM_PLAYER  Pfad zu mpv (nur für Tests ändern)
 package main
 
@@ -34,6 +36,7 @@ const stallTimeout = 5 * time.Second
 type app struct {
 	player   string
 	hwdec    string
+	vo       string
 	manual   string
 	noSignal string
 	disc     *core.Discovery
@@ -48,6 +51,7 @@ func main() {
 	a := &app{
 		player:   envOr("HDCAM_PLAYER", "mpv"),
 		hwdec:    envOr("HDCAM_HWDEC", "v4l2m2m-copy"),
+		vo:       envOr("HDCAM_VO", "gpu"),
 		manual:   strings.TrimSpace(os.Getenv("HDCAM_SENDER")),
 		noSignal: filepath.Join(filepath.Dir(exe), "kein-signal.png"),
 	}
@@ -101,8 +105,8 @@ func (a *app) target() string {
 
 // mpvBase sind die Einstellungen für beide mpv-Aufrufe: Vollbild direkt auf
 // dem Bildschirm, ohne Bedienelemente und ohne Tastatur.
-func mpvBase() []string {
-	return []string{"--vo=gpu", "--gpu-context=drm", "--fs", "--no-osc", "--osd-level=0",
+func (a *app) mpvBase() []string {
+	return []string{"--vo=" + a.vo, "--gpu-context=drm", "--fs", "--no-osc", "--osd-level=0",
 		"--no-input-default-bindings", "--input-terminal=no", "--no-terminal", "--no-audio"}
 }
 
@@ -110,7 +114,7 @@ func (a *app) showNoSignal() {
 	if a.idle != nil {
 		return
 	}
-	args := append(mpvBase(), "--image-display-duration=inf", "--loop-file=inf", a.noSignal)
+	args := append(a.mpvBase(), "--image-display-duration=inf", "--loop-file=inf", a.noSignal)
 	cmd := exec.Command(a.player, args...)
 	if err := cmd.Start(); err != nil {
 		log.Printf("mpv startet nicht (%s): %v", a.player, err)
@@ -154,7 +158,7 @@ func (a *app) play(addr string) error {
 	}
 	log.Printf("Verbunden mit %s (%s), %s, Dekodierung %s", info.Name, addr, info, a.hwdec)
 
-	args := append(mpvBase(), "--profile=low-latency", "--untimed", "--no-cache",
+	args := append(a.mpvBase(), "--profile=low-latency", "--untimed", "--no-cache",
 		"--hwdec="+a.hwdec, "--demuxer-lavf-format=mpegts", "-")
 	cmd := exec.Command(a.player, args...)
 	stdin, err := cmd.StdinPipe()

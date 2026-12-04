@@ -9,10 +9,15 @@ if [ "$(id -u)" != 0 ]; then
 	echo "Bitte mit sudo starten: sudo bash install.sh"
 	exit 1
 fi
-if [ "$(uname -m)" != aarch64 ]; then
+# aarch64 = Raspberry Pi, x86_64 = PC oder VM mit Ubuntu Server (zum Testen)
+case "$(uname -m)" in
+aarch64) BIN=hdcam-raspi-arm64 ;;
+x86_64) BIN=hdcam-raspi-amd64 ;;
+*)
 	echo "Dieses Paket braucht Raspberry Pi OS Lite in der 64-Bit-Version (gefunden: $(uname -m))."
 	exit 1
-fi
+	;;
+esac
 
 echo "== mpv installieren (Internet nötig) =="
 apt-get update
@@ -21,7 +26,7 @@ apt-get install -y --no-install-recommends mpv
 echo "== Programm nach /opt/hdcam-raspi kopieren =="
 systemctl stop hdcam-raspi 2>/dev/null || true
 install -d /opt/hdcam-raspi
-install -m 755 hdcam-raspi /opt/hdcam-raspi/hdcam-raspi
+install -m 755 $BIN /opt/hdcam-raspi/hdcam-raspi
 install -m 644 kein-signal.png /opt/hdcam-raspi/kein-signal.png
 # Einstellungen bei einem Update behalten
 [ -f /etc/hdcam-raspi.conf ] || install -m 644 hdcam-raspi.conf /etc/hdcam-raspi.conf
@@ -30,7 +35,8 @@ install -m 644 hdcam-raspi.service /etc/systemd/system/hdcam-raspi.service
 echo "== Bildschirm: keine Textausgabe, kein Cursor, kein Abschalten =="
 CMDLINE=/boot/firmware/cmdline.txt
 [ -f "$CMDLINE" ] || CMDLINE=/boot/cmdline.txt
-if ! grep -q "vt.global_cursor_default=0" "$CMDLINE"; then
+# nur auf dem Pi, Ubuntu auf dem PC hat keine cmdline.txt
+if [ -f "$CMDLINE" ] && ! grep -q "vt.global_cursor_default=0" "$CMDLINE"; then
 	cp "$CMDLINE" "$CMDLINE.vor-hdcam"
 	sed -i -e 's/console=tty1/console=tty3/' \
 		-e '1 s/$/ quiet loglevel=3 logo.nologo consoleblank=0 vt.global_cursor_default=0/' "$CMDLINE"
