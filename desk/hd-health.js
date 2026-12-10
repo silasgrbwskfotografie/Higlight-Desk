@@ -29,6 +29,17 @@ if(window.top === window.self){
       var col = w.level === 'crit' ? ['#e5384a', '#fff'] : w.level === 'warn' ? ['#f2b705', '#1a1400'] : ['#1a6bd1', '#fff'];
       row.style.cssText = 'display:flex;gap:10px;align-items:center;justify-content:center;padding:7px 12px;background:' + col[0] + ';color:' + col[1] + ';box-shadow:0 2px 8px rgba(0,0,0,.4)';
       var t = document.createElement('span'); t.textContent = (w.level === 'crit' ? '⚠ ' : '') + w.text; row.appendChild(t);
+      (w.actions || []).forEach(function(x){
+        var e = document.createElement(x.href ? 'a' : 'button'); e.textContent = x.label;
+        e.style.cssText = 'border:1px solid currentColor;background:rgba(0,0,0,.18);color:inherit;border-radius:8px;padding:2px 10px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none;text-transform:none;letter-spacing:0';
+        if(x.href){ e.href = x.href; if(x.blank){ e.target = '_blank'; e.rel = 'noopener'; } if(location.pathname + location.hash === x.href) e.onclick = function(){ var t = document.getElementById(x.href.split('#')[1]); if(t) t.scrollIntoView({behavior:'smooth'}); }; }
+        else e.onclick = function(){ if(x.confirm && !confirm(x.confirm)) return; e.disabled = true; e.textContent = x.label + ' ...';
+          fetch(x.post, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(x.body || {})}).then(function(r){ return r.json(); }).catch(function(){ return {}; }).then(function(j){
+            if(j && j.error){ alert(j.error); e.disabled = false; e.textContent = x.label; return; }
+            if(x.restart && j && j.ok){ t.textContent = 'Update installiert. Highlight Desk startet neu, die Seite lädt gleich von selbst ...'; e.remove(); waitBack(); return; }
+            setTimeout(poll, 4000); }); };
+        row.appendChild(e);
+      });
       if(w.key === 'crash'){
         var a = document.createElement('a'); a.href = '/sicherung'; a.textContent = 'Sicherungen'; a.style.cssText = 'color:inherit;text-decoration:underline'; row.appendChild(a);
       }
@@ -43,6 +54,8 @@ if(window.top === window.self){
     bar.style.display = n ? 'flex' : 'none';
     if(location.pathname !== '/handy') document.body.style.marginTop = n ? bar.offsetHeight + 'px' : '';
   }
+  function waitBack(){ var gone = false, t0 = Date.now();
+    (function tick(){ fetch('/api/auth', {cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; if(gone) location.reload(); else setTimeout(tick, 1500); }).catch(function(){ gone = true; if(Date.now() - t0 < 180000) setTimeout(tick, 1500); }); })(); }
   function poll(){
     fetch('/api/health', {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(h){ if(h) paint(h); }).catch(function(){});
   }

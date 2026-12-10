@@ -107,7 +107,7 @@ input[type=range]{padding:0}
 </g></svg>Highlight Desk</span><span class="live" id="live"><i></i>AUF SENDUNG</span><span id="authname"></span><div class="navw"><button type="button" id="navbtn" aria-haspopup="true" aria-expanded="false">Menü <span aria-hidden="true">&#9662;</span></button><div id="navmenu" hidden><div class="mgrp"><span class="mg">Live</span><a href="/">Tagger</a><a href="/handy">Handy-Tagger</a><a href="/kommentator">Kommentator</a><a href="/sponsoren">Sponsoren</a></div><div class="mgrp"><span class="mg">Clips</span><a href="/replays">Replay-Editor</a><a href="/highlights">Highlight-Editor</a></div><div class="mgrp"><span class="mg">Stream und Social</span><a href="/stream" class="cur">Stream</a></div><div class="mgrp"><span class="mg">Spiel und Team</span><a href="/trainer">Analyse</a><a href="/vereine">Mannschaften</a></div><div class="mgrp"><span class="mg">System</span><a href="/technik">Technik</a><a href="/sicherung">Sicherung</a><a href="/anleitung">Anleitung</a></div><div class="mgrp acc"><a href="/settings" id="authset">Einstellungen</a><a id="authusers" href="/users" hidden>Benutzer</a><a href="#" id="authout">Abmelden</a><a href="#" id="authquit" data-quit>Programm beenden</a></div></div></div></div>
 
 <div class="wrap">
-<h1>Stream vorbereiten</h1>
+<h1>Stream vorbereiten <a class="hq" href="/anleitung#t=Stream%20vorbereiten" target="_blank" rel="noopener" title="Hilfe dazu in der Anleitung">?</a></h1>
 <p class="hint" style="margin:0 0 12px">Titel, Beschreibung und Thumbnail für den Livestream. Die Daten kommen aus dem aktuellen Spiel und lassen sich ändern.</p>
 <div class="grid2">
 <div>
@@ -731,7 +731,7 @@ function c(){m.hidden=true;b.setAttribute('aria-expanded','false')}
 b.addEventListener('click',function(e){e.stopPropagation();m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))});
 document.addEventListener('click',function(e){if(!m.contains(e.target))c()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')c()});
-fetch('/api/modules',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var ms=j.modules||{},map={replays:'/replays',highlights:'/highlights',export:'/export',trainer:'/trainer',statistik:'/statistik',handy:'/handy',kommentar:'/kommentator',sponsoren:'/sponsoren',technik:'/technik',vereine:'/vereine'};
+fetch('/api/modules',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var ms=j.modules||{},map={replays:'/replays',highlights:'/highlights',export:'/export',trainer:'/trainer',handy:'/handy',kommentar:'/kommentator',sponsoren:'/sponsoren',technik:'/technik',vereine:'/vereine'};
 Object.keys(map).forEach(function(k){if(ms[k]===false){var a=m.querySelector('a[href="'+map[k]+'"]');if(a)a.remove();}});
 m.querySelectorAll('.mgrp').forEach(function(g){if(!g.querySelector('a'))g.remove();});
 if(ms.replaybuffer===false)document.documentElement.classList.add('no-rpl');}).catch(function(){});})();</script>

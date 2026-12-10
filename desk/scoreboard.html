@@ -107,13 +107,32 @@ body.nfl #goal .gr,body.nfl #wx .gr,body.nfl #kb .gr,body.nfl #tob .gr{font-size
 .tl.on{display:block}
 .team.h .tl{margin-right:14px}
 .team.a .tl{margin-left:14px}
+/* ---------- Broadcast Design (ab 2.49.0) fuer Fussball und Handball und alle Einblendungen ---------- */
+html,body{font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif}
+#sb:not(.nfl){border-radius:0;border:0;box-shadow:0 10px 26px rgba(0,0,0,.45);overflow:visible}
+#sb:not(.nfl)::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:#19b45a}
+#sb:not(.nfl) .team{background:var(--home);text-transform:uppercase;letter-spacing:.05em;font-size:27px}
+#sb:not(.nfl) .team.a{background:var(--away)}
+#sb:not(.nfl) .sc{background:#0a0e0c;color:#fff;font-weight:700;font-size:42px;border-left:0}
+:root[data-theme="light"] #sb:not(.nfl) .sc{background:#fff;color:#101913}
+#sb:not(.nfl) .clock .t{font-weight:700;letter-spacing:.05em}
+#sb:not(.nfl) .clock .l{color:#f2b705;font-weight:700;letter-spacing:.16em}
+#sb:not(.nfl) .tl{background:none;padding:0;border-radius:0}
+#goal,#wx,#kb,#tob{border-radius:0;border:0;border-left:6px solid #f2b705;text-transform:uppercase;letter-spacing:.04em}
+#goal .gt,#wx .gt,#kb .gt,#tob .gt{font-weight:700;letter-spacing:.1em}
+#goal .gn,#wx .gn,#kb .gn,#tob .gn{font-weight:700}
+#goal .gs,#wx .gs,#kb .gs,#tob .gs{text-transform:none;letter-spacing:0}
+body.nfl #goal,body.nfl #wx,body.nfl #kb,body.nfl #tob{border-left:0;border-radius:0}
+#sb.nfl .team.h,#sb.nfl .team.a,#sb.nfl .dd,#sb.nfl::after{border-radius:0}
+#cards .cd{border-radius:0;border:0;border-left:3px solid #19b45a;text-transform:uppercase;letter-spacing:.03em}
+#cards .cd i{border-radius:1px}
 </style>
 </head>
 <body>
 <div id="goal"><div class="gt" id="gt">TOR</div><div class="gb"><div class="gn" id="gn"></div><div class="gs" id="gs"></div></div><div class="gr" id="gr"></div></div>
 <div id="wx"><div class="gt">WECHSEL</div><div class="gb"><div class="gn" id="wn"></div><div class="gs" id="ws"></div></div><div class="gr" id="wm"></div></div>
 <div id="kb"><div class="gt" id="kt">KARTE</div><div class="gb"><div class="gn" id="kn"></div><div class="gs" id="ks"></div></div><div class="gr" id="km"></div></div>
-<div id="tob"><div class="gt">TIMEOUT</div><div class="gb"><div class="gn" id="ton"></div><div class="gs" id="tos"></div></div><div class="gr" id="tom"></div></div>
+<div id="tob"><div class="gt" id="tot">TIMEOUT</div><div class="gb"><div class="gn" id="ton"></div><div class="gs" id="tos"></div></div><div class="gr" id="tom"></div></div>
 <div id="cards"><div class="grp h" id="ch"></div><div class="grp a" id="ca"></div></div>
 <div id="sb">
   <div class="clock"><div class="t"><span id="main">00:00</span><small id="extra"></small></div><div class="l" id="label">Anpfiff folgt</div></div>
@@ -203,7 +222,7 @@ body.nfl #goal .gr,body.nfl #wx .gr,body.nfl #kb .gr,body.nfl #tob .gr{font-size
     S = {baseMs:0, startedAt:NOW() - (23*60+41)*1000, h1:0, h2:null, h1End:null, h2End:null,
          events:[{id:1, type:'tor', side:'h', t:600}]};
   }
-  if(demo && P.get('sport') === 'football'){ S.events = [{id:1,type:'td',side:'h',t:300,p1:'12 Max Muster'},{id:2,type:'timeout',side:'a',t:200,wall:0}]; S.dd = {on:true, down:4, dist:'11'}; setTimeout(function(){ S.events.push({id:3, type:'timeout', side:'h', t:900, wall:NOW()}); }, 1500); }
+  if(demo && P.get('sport') === 'football'){ S.events = [{id:1,type:'td',side:'h',t:300,p1:'12 Max Muster'},{id:2,type:'timeout',side:'a',t:200,wall:0}]; S.dd = {on:true, down:4, dist:'11'}; setTimeout(function(){ S.events.push({id:3, type:'timeout', side:'h', t:900, wall:NOW()}); }, 1500); setTimeout(function(){ S.events.push({id:4, type:'flag', side:'a', t:950, wall:NOW(), p1:'55 Tom Tackle'}); }, 11000); }
   if(demo){
     S.teams = {h:{short:'Heim', color:'#c8202f'}, a:{short:'Gast', color:'#1470b8'}};
     if(P.get('hlogo')) S.teams.h.logo = P.get('hlogo'); if(P.get('alogo')) S.teams.a.logo = P.get('alogo');
@@ -213,11 +232,24 @@ body.nfl #goal .gr,body.nfl #wx .gr,body.nfl #kb .gr,body.nfl #tob .gr{font-size
     setTimeout(function(){ S.events.push({id:5, type:'wechsel', side:'a', t:1450, wall:NOW(), p1:'8 Rolf Raus', p2:'14 Rudi Rein'}); }, 6000);
     setTimeout(function(){ S.events.push({id:2, type:'tor', side:'a', t:1420, p1:'9 Jonas Beispiel', p2:'', note:''}); }, 3000);
   }
+  // Generalprobe (Technik Seite): 30 s Testansicht mit allen Einblendungen, danach zurueck zum echten Spiel
+  function probeStart(){
+    if(P.get('probe')) return;
+    var q = new URLSearchParams(location.search), add = !!(S && S.sport && !q.get('sport'));
+    q.set('demo', '1'); q.set('probe', add ? '2' : '1');   // 2 = Sportart nur fuer die Probe gesetzt
+    if(add) q.set('sport', S.sport);
+    location.replace(location.pathname + '?' + q.toString());
+  }
+  if(P.get('probe')) setTimeout(function(){
+    var q = new URLSearchParams(location.search); q.delete('demo'); q.delete('probe'); if(P.get('probe') === '2') q.delete('sport');
+    location.replace(location.pathname + (q.toString() ? '?' + q.toString() : ''));
+  }, 30000);
   function load(){
     if(demo) return;
     if(SERVER){
       if(load.busy) return; load.busy = true;
-      fetch('/state?v=' + (load.ver || 0), {cache:'no-store'}).then(function(r){ load.ver = r.headers.get('X-State-Ver') || 0; if(r.headers.get('X-State-Same')) return null; return r.text(); }).then(function(t){
+      fetch('/state?v=' + (load.ver || 0), {cache:'no-store'}).then(function(r){ load.ver = r.headers.get('X-State-Ver') || 0;
+        if(r.headers.get('X-Probe')) probeStart(); if(r.headers.get('X-State-Same')) return null; return r.text(); }).then(function(t){
         load.busy = false;
         if(t && t.length > 2){ try{ S = JSON.parse(t); }catch(e){} }
       }).catch(function(){ load.busy = false; });
@@ -455,17 +487,20 @@ body.nfl #goal .gr,body.nfl #wx .gr,body.nfl #kb .gr,body.nfl #tob .gr{font-size
   }
   var toShown = {}, toCur = null, toTimer = null;
   function checkTimeouts(){
-    if(goalOff || S.toOverlay === false) return;
+    if(goalOff) return;
     (S.events || []).forEach(function(e){
-      if(e.type !== 'timeout' || toShown[e.id] || (e.side !== 'h' && e.side !== 'a')) return;
+      var isFlag = e.type === 'flag';   // Penalty Flag (American Football) nutzt dieselbe Einblendung
+      if((e.type !== 'timeout' && !isFlag) || toShown[e.id] || (e.side !== 'h' && e.side !== 'a')) return;
+      if(isFlag ? S.goalOverlay === false : S.toOverlay === false) return;
       toShown[e.id] = true;
-      if(NOW() - (e.wall || 0) > 90000) return;      // alte Auszeiten nicht erneut zeigen
+      if(NOW() - (e.wall || 0) > 90000) return;      // alte Auszeiten und Flags nicht erneut zeigen
       var key = e.side, hf = halfAt(e.t), left = toLeft(key, (hf === 1 || hf === 2) ? hf : 1, e.id), st = getComputedStyle(document.documentElement);
       var col = st.getPropertyValue(key === 'h' ? '--home' : '--away').trim() || '#2b3a33', c = hexRgb(((S.teams || {})[key] || {}).color);
       toEl.style.setProperty('--gc', col);
       toEl.style.setProperty('--gc-on', c && (0.299*c[0]+0.587*c[1]+0.114*c[2])/255 > 0.55 ? '#111' : '#fff');
       document.getElementById('ton').textContent = document.getElementById(key === 'h' ? 'hn' : 'an').textContent;
-      document.getElementById('tos').textContent = left > 0 ? 'Noch ' + left + (left === 1 ? ' Auszeit' : ' Auszeiten') + ' in der ' + (hf === 2 ? '2.' : '1.') + ' Halbzeit' : 'Keine Auszeit mehr in der ' + (hf === 2 ? '2.' : '1.') + ' Halbzeit';
+      document.getElementById('tot').textContent = isFlag ? 'FLAG' : 'TIMEOUT';
+      document.getElementById('tos').textContent = isFlag ? 'Strafe' + (shortName(e.p1) ? ': ' + shortName(e.p1) : '') : left > 0 ? 'Noch ' + left + (left === 1 ? ' Auszeit' : ' Auszeiten') + ' in der ' + (hf === 2 ? '2.' : '1.') + ' Halbzeit' : 'Keine Auszeit mehr in der ' + (hf === 2 ? '2.' : '1.') + ' Halbzeit';
       var q = SP().kind === 'quarters' && (hf === 1 || hf === 2) ? (hf === 1 ? ((S.q2 != null && e.t >= S.q2) ? 2 : 1) : ((S.q4 != null && e.t >= S.q4) ? 4 : 3)) : 0;
       document.getElementById('tom').textContent = q ? 'Q' + q : '';
       toEl.classList.remove('hide'); void toEl.offsetWidth; toEl.classList.add('show'); if(!toEl.dataset.on){ stackShow(toEl); } toEl.dataset.on = '1';

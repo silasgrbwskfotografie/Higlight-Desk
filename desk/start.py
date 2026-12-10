@@ -320,7 +320,7 @@ def inbox_claim():
 
 
 # ----------------------------------------------------------------------------
-# Vereinsprofile
+# Mannschaftsprofile
 # ----------------------------------------------------------------------------
 CLUBS_PATH = os.path.join(DATA_DIR, "vereine.json")
 CLUBS_LOCK = threading.Lock()
@@ -1342,13 +1342,44 @@ def prep_apply(d):
         _write_state_locked(json.dumps(st, ensure_ascii=False))
     form = d.get("form")
     if isinstance(form, dict):
+        form["templates"] = prep_load().get("templates") or []
         try:
             os.makedirs(DATA_DIR, exist_ok=True)
             with open(PREP_PATH, "w", encoding="utf-8") as f:
                 json.dump(form, f, ensure_ascii=False)
         except OSError:
             pass
+    sp = d.get("sponsors")
+    if isinstance(sp, list):
+        with SPONSOR_LOCK:
+            sd_ = sponsor_load()
+            for x in sd_["sponsors"]:
+                x["active"] = x["id"] in sp
+            _sponsor_write(sd_)
     return (not errs), "; ".join(errs)
+
+
+def prep_template(x):
+    """Vorlagen pro Mannschaft: speichern oder loeschen (liegen in vorbereitung.json, reisen mit Uebertragen mit)."""
+    name = _txt(x.get("name"), 40)
+    if not name:
+        return None, "Bitte einen Namen eingeben"
+    d = prep_load()
+    lst = [t for t in (d.get("templates") or []) if isinstance(t, dict) and t.get("name") != name]
+    if x.get("action") == "save":
+        data = x.get("data")
+        if not isinstance(data, dict):
+            return None, "Keine Daten"
+        lst.append({"name": name, "data": data})
+        lst.sort(key=lambda t: t["name"].lower())
+    d["templates"] = lst
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        with open(PREP_PATH, "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False)
+    except OSError as e:
+        return None, str(e)
+    return lst, ""
 
 
 # ----------------------------------------------------------------------------
@@ -1384,9 +1415,9 @@ def health_info(obs_snap):
     crit_gb = float(CFG.get("disk_crit_gb", 5) or 5)
     if total:
         if free < crit_gb:
-            warns.append({"key": "disk", "level": "crit", "text": "Speicher fast voll (%s): nur noch %.1f GB frei. Aufnahmen koennen abbrechen!" % (drive, free)})
+            warns.append({"key": "disk", "level": "crit", "text": "Speicher fast voll (%s): nur noch %.1f GB frei. Aufnahmen koennen abbrechen!" % (drive, free), "actions": [{"label": "Technik öffnen", "href": "/technik"}]})
         elif free < warn_gb:
-            warns.append({"key": "disk", "level": "warn", "text": "Wenig Speicherplatz (%s): noch %.1f GB frei (ca. %d Min. Aufnahme)." % (drive, free, int(free * 1000 / 45))})
+            warns.append({"key": "disk", "level": "warn", "text": "Wenig Speicherplatz (%s): noch %.1f GB frei (ca. %d Min. Aufnahme)." % (drive, free, int(free * 1000 / 45)), "actions": [{"label": "Technik öffnen", "href": "/technik"}]})
     live = False
     try:
         with STATE_LOCK:
@@ -1396,12 +1427,23 @@ def health_info(obs_snap):
         pass
     if obs_snap is not None and CFG.get("obs", {}).get("enabled"):
         if not obs_snap.get("connected"):
-            warns.append({"key": "obs", "level": "warn", "text": "OBS ist nicht verbunden."})
+            pw_a = {"label": "Passwort prüfen", "href": "/settings#wsWrap"}
+            if "Anmeldung" in str(getattr(OBS, "last_error", "") or ""):
+                warns.append({"key": "obs", "level": "warn", "text": "OBS läuft, aber das WebSocket Passwort passt nicht.", "actions": [pw_a]})
+            else:
+                warns.append({"key": "obs", "level": "warn", "text": "OBS ist nicht verbunden. Läuft OBS?",
+                              "actions": [{"label": "OBS starten", "post": "/api/obs/launch"}, pw_a]})
         elif live and not obs_snap.get("recording"):
-            warns.append({"key": "rec", "level": "crit", "text": "Das Spiel laeuft, aber OBS nimmt NICHT auf."})
+            warns.append({"key": "rec", "level": "crit", "text": "Das Spiel laeuft, aber OBS nimmt NICHT auf.",
+                          "actions": [{"label": "Aufnahme starten", "post": "/api/record", "body": {"action": "start"}}]})
     try:
         if TECH["warns"] and tech_settings().get("warn", True):
             warns.extend(TECH["warns"])
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        warns.extend(cam_warns())
+        warns.extend(update_warns())
     except Exception:  # noqa: BLE001
         pass
     if CRASH["pending"]:
@@ -3228,7 +3270,7 @@ MODULES = [
     ("export", "Export", "page", "/export"),
     ("trainer", "Trainer-Analyse", "page", "/trainer"),
     ("handy", "Handy-Tagger", "page", "/handy"),
-    ("vereine", "Vereinsprofile", "page", "/vereine"),
+    ("vereine", "Mannschaftsprofile", "page", "/vereine"),
     ("kommentar", "Kommentator-Panel", "page", "/kommentator"),
     ("sponsoren", "Sponsoren", "page", "/sponsoren"),
     ("technik", "Technik Monitor", "page", "/technik"),
@@ -4355,7 +4397,7 @@ def tech_sample():
             else:
                 cnt[k] = 0
         if not streaming and TECH["streamEnded"] and t - TECH["streamEnded"] < 90 and cur["connected"]:
-            warns.append({"key": "tech-end", "level": "warn", "text": "Der Stream ist beendet oder abgebrochen. In OBS pruefen und neu starten."})
+            warns.append({"key": "tech-end", "level": "warn", "text": "Der Stream ist beendet oder abgebrochen. In OBS pruefen und neu starten.", "actions": [{"label": "Technik öffnen", "href": "/technik"}]})
         TECH["warns"] = warns
         TECH["cur"] = cur
     return cur
@@ -4379,6 +4421,429 @@ def tech_public(short=False):
     if not short:
         d["series"] = {k: [x.get(k) for x in S] for k in ("t", "kbps", "drop", "cong", "cpu", "gpu", "obsCpu", "fps")}
     return d
+
+
+# ---------------------------------------------------------------- Kamera (Canon CCAPI): Status und Belichtung
+CAM_PATH = os.path.join(DATA_DIR, "kamera.json")
+CAM_KEYS = ("iso", "tv", "av", "wb")
+CAM_PRESETS = ("sonne", "bewoelkt", "flutlicht")
+CAM_FIND = {"battery": ("/devicestatus/batterylist", "/devicestatus/battery"), "storage": ("/devicestatus/storage",),
+            "temp": ("/devicestatus/temperature",), "info": ("/deviceinformation",),
+            "iso": ("/shooting/settings/iso",), "tv": ("/shooting/settings/tv",), "av": ("/shooting/settings/av",), "wb": ("/shooting/settings/wb",)}
+CAM_TEMP = {"normal": "Normal", "warning": "Warnung", "frameratedown": "Bildrate reduziert", "disableliveview": "Live-Bild gesperrt",
+            "disablerelease": "Auslösen gesperrt", "stillqualitydown": "Bildqualität reduziert", "restrictionmoviefunction": "Video eingeschränkt"}
+CAM_LEVEL = {"full": 100, "high": 75, "half": 50, "quarter": 25, "low": 10}
+CAM = {"ok": None, "err": "", "t": 0.0, "seen": False, "paths": {}, "model": "", "battery": None, "power": "",
+       "freeGb": None, "card": False, "temp": "", "settings": {}}
+CAM_LOCK = threading.Lock()
+CAM_WAKE = threading.Event()
+
+
+def cam_settings():
+    d = {"enabled": False, "host": "", "presets": {}}
+    try:
+        with open(CAM_PATH, encoding="utf-8") as f:
+            x = json.load(f)
+        if isinstance(x, dict):
+            d["enabled"] = bool(x.get("enabled"))
+            d["host"] = str(x.get("host") or "")[:120]
+            p = x.get("presets") or {}
+            d["presets"] = {k: {kk: str(vv)[:40] for kk, vv in (p.get(k) or {}).items() if kk in CAM_KEYS} for k in CAM_PRESETS if isinstance(p.get(k), dict)}
+    except (OSError, ValueError, AttributeError):
+        pass
+    return d
+
+
+def _cam_write(d):
+    os.makedirs(DATA_DIR, exist_ok=True)
+    with open(CAM_PATH, "w", encoding="utf-8") as f:
+        json.dump(d, f)
+
+
+def cam_settings_save(x):
+    d = cam_settings()
+    if "enabled" in x:
+        d["enabled"] = bool(x["enabled"])
+    if "host" in x:
+        h = str(x.get("host") or "").strip()
+        if h and not re.match(r"^(https?://)?[A-Za-z0-9.\-\[\]:]+/?$", h):
+            return None, "Adresse ungueltig. Beispiel: 192.168.178.60 oder 192.168.178.60:8080"
+        d["host"] = h.rstrip("/")
+    _cam_write(d)
+    with CAM_LOCK:
+        CAM.update({"paths": {}, "ok": None, "err": "", "seen": False})
+    CAM_WAKE.set()
+    return d, ""
+
+
+def _cam_base(host):
+    h = host if host.startswith(("http://", "https://")) else "http://" + host
+    u = urlparse(h)
+    return h if u.port else h + ":8080"
+
+
+def _cam_req(host, method, path, body=None, timeout=4):
+    """Eine CCAPI Anfrage. Gibt (Status, JSON) zurueck, Status 0 = keine Verbindung."""
+    import urllib.request
+    import urllib.error
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    rq = urllib.request.Request(_cam_base(host) + path, data=data, method=method, headers={"Content-Type": "application/json"})
+    ctx = None
+    if rq.full_url.startswith("https://"):
+        ctx = ssl.create_default_context()  # die Kamera hat ein selbst erstelltes Zertifikat
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+    try:
+        with urllib.request.urlopen(rq, timeout=timeout, context=ctx) as r:
+            txt = r.read().decode("utf-8", "replace")
+            return r.status, (json.loads(txt) if txt.strip() else {})
+    except urllib.error.HTTPError as e:
+        try:
+            msg = json.loads(e.read().decode("utf-8", "replace")).get("message", "")
+        except Exception:  # noqa: BLE001
+            msg = ""
+        return e.code, {"message": msg or "HTTP %d" % e.code}
+    except Exception as e:  # noqa: BLE001
+        return 0, {"message": "Kamera nicht erreichbar (%s)" % (getattr(e, "reason", None) or e.__class__.__name__)}
+
+
+def cam_discover(host):
+    """Liest das Verzeichnis /ccapi und nimmt pro Funktion die neueste Version, die die Kamera anbietet."""
+    code, idx = _cam_req(host, "GET", "/ccapi")
+    if code != 200 or not isinstance(idx, dict):
+        return None, idx.get("message") if isinstance(idx, dict) else "Keine Antwort"
+    found = {}
+    for ver in sorted(idx.keys()):
+        for api in idx.get(ver) or []:
+            p = urlparse(str((api or {}).get("path") or "")).path
+            for key, ends in CAM_FIND.items():
+                for i, e in enumerate(ends):
+                    if p.endswith(e) and (key not in found or i <= found[key][1]):
+                        found[key] = (p, i)
+    return {k: v[0] for k, v in found.items()}, ""
+
+
+def cam_battery(j):
+    b = j
+    if isinstance(j.get("batterylist"), list):
+        b = next((x for x in j["batterylist"] if x.get("position", "camera") == "camera"), (j["batterylist"] or [{}])[0])
+    lv, kind = str(b.get("level") or ""), str(b.get("kind") or "")
+    pct = int(lv) if lv.isdigit() else CAM_LEVEL.get(lv)
+    return pct, ("netz" if kind in ("ac_adapter", "dc_coupler", "usb_power") else kind)
+
+
+def cam_poll(host, paths):
+    out = {}
+    if paths.get("battery"):
+        code, j = _cam_req(host, "GET", paths["battery"])
+        if code == 0:
+            raise OSError(j.get("message", "Kamera nicht erreichbar"))
+        if code == 200:
+            out["battery"], out["power"] = cam_battery(j)
+    if paths.get("storage"):
+        code, j = _cam_req(host, "GET", paths["storage"])
+        if code == 200:
+            lst = j.get("storagelist") or []
+            out["card"] = bool(lst)
+            out["freeGb"] = round(sum(float(s.get("spacesize") or 0) for s in lst) / 1e9, 1) if lst else None
+    if paths.get("temp"):
+        code, j = _cam_req(host, "GET", paths["temp"])
+        out["temp"] = str(j.get("status") or "") if code == 200 else ""
+    sets = {}
+    for k in CAM_KEYS:
+        if paths.get(k):
+            code, j = _cam_req(host, "GET", paths[k])
+            if code == 200:
+                sets[k] = {"value": str(j.get("value") if j.get("value") is not None else ""), "ability": [str(a) for a in (j.get("ability") or []) if not isinstance(a, dict)]}
+    out["settings"] = sets
+    if not sets and out.get("battery") is None and "freeGb" not in out and not out.get("temp"):
+        raise OSError("Kamera antwortet nicht richtig (keine Daten). Adresse und CCAPI pruefen.")
+    return out
+
+
+def cam_refresh():
+    d = cam_settings()
+    if not d["enabled"] or not d["host"]:
+        with CAM_LOCK:
+            CAM.update({"ok": None, "err": ""})
+        return
+    with CAM_LOCK:
+        paths = dict(CAM["paths"])
+    try:
+        if not paths:
+            paths, err = cam_discover(d["host"])
+            if paths is None:
+                raise OSError(err or "Kamera nicht erreichbar")
+            model = ""
+            if paths.get("info"):
+                code, j = _cam_req(d["host"], "GET", paths["info"])
+                model = str(j.get("productname") or "") if code == 200 else ""
+            with CAM_LOCK:
+                CAM.update({"paths": paths, "model": model})
+        st = cam_poll(d["host"], paths)
+        with CAM_LOCK:
+            CAM.update(st)
+            CAM.update({"ok": True, "err": "", "t": time.time(), "seen": True})
+    except Exception as e:  # noqa: BLE001
+        with CAM_LOCK:
+            CAM.update({"ok": False, "err": str(e) or e.__class__.__name__, "t": time.time(), "paths": {}})
+
+
+def cam_loop():
+    while True:
+        try:
+            cam_refresh()
+        except Exception:  # noqa: BLE001
+            pass
+        CAM_WAKE.wait(10)
+        CAM_WAKE.clear()
+
+
+def cam_warns():
+    """Warnungen fuer die Leiste oben: Akku, Karte, Temperatur, Verbindung verloren."""
+    if not cam_settings()["enabled"]:
+        return []
+    with CAM_LOCK:
+        c = dict(CAM)
+    w = []
+    if c["ok"] is False and c["seen"]:
+        w.append({"key": "cam", "level": "warn", "text": "Kamera antwortet nicht mehr (WLAN oder Akku prüfen).", "actions": [{"label": "Kamera ansehen", "href": "/technik#camCard"}]})
+    if not c["ok"]:
+        return w
+    b = c.get("battery")
+    if b is not None and c.get("power") != "netz":
+        if b <= 10:
+            w.append({"key": "camakku", "level": "crit", "text": "Kamera Akku fast leer (%d %%). Jetzt wechseln!" % b})
+        elif b <= 25:
+            w.append({"key": "camakku", "level": "warn", "text": "Kamera Akku schwach (%d %%)." % b, "actions": [{"label": "Kamera ansehen", "href": "/technik#camCard"}]})
+    t = c.get("temp") or ""
+    if t and t != "normal":
+        crit = t.startswith(("disable", "restriction")) or "down" in t
+        w.append({"key": "camtemp", "level": "crit" if crit else "warn", "text": "Kamera wird zu warm: %s." % CAM_TEMP.get(t, t), "actions": [{"label": "Kamera ansehen", "href": "/technik#camCard"}]})
+    if c.get("card") and c.get("freeGb") is not None and c["freeGb"] < 4:
+        w.append({"key": "camkarte", "level": "warn", "text": "Speicherkarte der Kamera fast voll (%.1f GB frei)." % c["freeGb"], "actions": [{"label": "Kamera ansehen", "href": "/technik#camCard"}]})
+    return w
+
+
+def cam_public():
+    d = cam_settings()
+    with CAM_LOCK:
+        c = {k: v for k, v in CAM.items() if k != "paths"}
+        c["features"] = sorted(CAM["paths"].keys())
+        c["tempText"] = CAM_TEMP.get(c.get("temp") or "", c.get("temp") or "")
+    return {"settings": {"enabled": d["enabled"], "host": d["host"], "presets": d["presets"]}, "cam": c, "warns": cam_warns()}
+
+
+def cam_set(key, value):
+    d = cam_settings()
+    with CAM_LOCK:
+        p = CAM["paths"].get(key)
+        ab = (CAM["settings"].get(key) or {}).get("ability") or []
+    if key not in CAM_KEYS or not p:
+        return False, "Die Kamera bietet diese Einstellung nicht an."
+    if ab and value not in ab:
+        return False, "Wert %s geht bei der Kamera gerade nicht." % value
+    code, j = _cam_req(d["host"], "PUT", p, {"value": value})
+    if code != 200:
+        return False, j.get("message") or "Kamera hat abgelehnt"
+    with CAM_LOCK:
+        CAM["settings"].setdefault(key, {"ability": ab})["value"] = value
+    return True, ""
+
+
+def cam_preset(action, name):
+    if name not in CAM_PRESETS:
+        return False, "Unbekannte Voreinstellung"
+    d = cam_settings()
+    if action == "save":
+        with CAM_LOCK:
+            cur = {k: v.get("value", "") for k, v in CAM["settings"].items() if k in CAM_KEYS and v.get("value")}
+        if not cur:
+            return False, "Keine Kameraeinstellungen gelesen. Ist die Kamera verbunden?"
+        d["presets"][name] = cur
+        _cam_write(d)
+        return True, ""
+    pr = d["presets"].get(name)
+    if not pr:
+        return False, "Diese Voreinstellung ist noch leer. Erst Werte einstellen und speichern."
+    errs = []
+    for k in CAM_KEYS:
+        if pr.get(k):
+            ok, msg = cam_set(k, pr[k])
+            if not ok:
+                errs.append("%s: %s" % (k.upper(), msg))
+    CAM_WAKE.set()
+    return not errs, "; ".join(errs)
+
+
+# ---------------------------------------------------------------- Updates von GitHub (Tags desk-vX.Y.Z)
+UPD_REPO = "silasgrbwskfotografie/Higlight-Desk"
+UPD_SKIP = ("daten/", "Replays/", "config.json", "Starten.vbs", "Highlight Desk.lnk")
+UPD = {"latest": "", "tag": "", "checked": 0.0, "err": "", "busy": False, "msg": ""}
+UPD_LOCK = threading.Lock()
+
+
+def _ver(v):
+    try:
+        return tuple(int(x) for x in str(v).strip().lstrip("v").split("."))
+    except ValueError:
+        return ()
+
+
+def _upd_cfg():
+    return (CFG.get("update_repo") or UPD_REPO, (CFG.get("update_api") or "https://api.github.com").rstrip("/"),
+            (CFG.get("update_dl") or "https://codeload.github.com").rstrip("/"))
+
+
+def update_check():
+    """Fragt GitHub nach dem neuesten Tag desk-vX.Y.Z. Kein Zugang noetig, das Repo ist oeffentlich."""
+    import urllib.request
+    repo, api, _ = _upd_cfg()
+    try:
+        rq = urllib.request.Request("%s/repos/%s/tags?per_page=100" % (api, repo), headers={"User-Agent": "HighlightDesk/" + VERSION, "Accept": "application/vnd.github+json"})
+        with urllib.request.urlopen(rq, timeout=10) as r:
+            tags = json.loads(r.read().decode("utf-8"))
+        best = ("", ())
+        for t in tags if isinstance(tags, list) else []:
+            n = str((t or {}).get("name") or "")
+            if n.startswith("desk-v") and _ver(n[6:]) > best[1]:
+                best = (n, _ver(n[6:]))
+        with UPD_LOCK:
+            new = best[1] > _ver(VERSION)
+            UPD.update({"latest": best[0][6:] if new else "", "tag": best[0] if new else "", "checked": time.time(), "err": ""})
+    except Exception as e:  # noqa: BLE001
+        with UPD_LOCK:
+            UPD.update({"checked": time.time(), "err": str(getattr(e, "reason", None) or e)})
+
+
+def update_loop():
+    time.sleep(15)
+    while True:
+        if CFG.get("update_check", True):
+            update_check()
+        time.sleep(6 * 3600)
+
+
+def update_warns():
+    with UPD_LOCK:
+        u = dict(UPD)
+    if u["busy"]:
+        return [{"key": "update", "level": "info", "text": u["msg"] or "Update laeuft ..."}]
+    if not u["latest"]:
+        return []
+    repo = _upd_cfg()[0]
+    return [{"key": "update", "level": "info", "text": "Highlight Desk %s ist verfügbar (installiert: %s)." % (u["latest"], VERSION),
+             "actions": [{"label": "Jetzt aktualisieren", "post": "/api/update/install", "restart": True,
+                          "confirm": "Highlight Desk auf %s aktualisieren? Das Programm startet danach neu (etwa 30 Sekunden). Nicht während eines Spiels!" % u["latest"]},
+                         {"label": "Was ist neu", "href": "https://github.com/%s/blob/%s/desk/Update_Log.txt" % (repo, u["tag"]), "blank": True}]}]
+
+
+def _upd_files(zf):
+    """Dateien aus dem Ordner desk/ im GitHub ZIP: (Name im ZIP, Pfad relativ zum Programmordner)."""
+    out = []
+    for n in zf.namelist():
+        parts = n.split("/", 2)
+        if len(parts) < 3 or parts[1] != "desk" or not parts[2] or n.endswith("/"):
+            continue
+        rel = parts[2]
+        if rel.startswith(UPD_SKIP) or "__pycache__" in rel or ".." in rel.split("/") or rel.startswith("/") or ":" in rel:
+            continue
+        out.append((n, rel))
+    return out
+
+
+def update_install():
+    """Laedt den neuesten Stand, sichert die alten Programmdateien in daten/backup und startet neu.
+    Daten, Replays und config.json bleiben unberuehrt. Es wird nie etwas geloescht."""
+    import urllib.request
+    import zipfile
+    import ast
+    if getattr(sys, "frozen", False):
+        return False, "Diese Installation kann sich nicht selbst aktualisieren. Bitte das Setup nehmen."
+    snap = OBS.snapshot() if OBS is not None else {}
+    if snap.get("recording") or snap.get("streaming"):
+        return False, "OBS nimmt auf oder streamt gerade. Update erst nach dem Spiel."
+    with UPD_LOCK:
+        if UPD["busy"]:
+            return False, "Update laeuft schon."
+        tag, ver = UPD["tag"], UPD["latest"]
+        if not tag:
+            return False, "Kein neues Update gefunden."
+        UPD.update({"busy": True, "msg": "Update %s wird geladen ..." % ver})
+    repo, _, dl = _upd_cfg()
+    work = os.path.join(DATA_DIR, "update")
+    try:
+        os.makedirs(work, exist_ok=True)
+        zpath = os.path.join(work, tag + ".zip")
+        rq = urllib.request.Request("%s/%s/zip/refs/tags/%s" % (dl, repo, tag), headers={"User-Agent": "HighlightDesk/" + VERSION})
+        with urllib.request.urlopen(rq, timeout=60) as r, open(zpath, "wb") as f:
+            shutil.copyfileobj(r, f)
+        with zipfile.ZipFile(zpath) as zf:
+            files = _upd_files(zf)
+            data = {rel: zf.read(n) for n, rel in files}
+        # Pruefen, bevor etwas ueberschrieben wird
+        if "start.py" not in data or data.get("VERSION.txt", b"").decode("utf-8", "replace").strip() != ver:
+            raise ValueError("Das Paket passt nicht zur Version %s." % ver)
+        ast.parse(data["start.py"].decode("utf-8"))
+        bdir = os.path.join(DATA_DIR, "backup", "programm-%s" % VERSION)
+        done = []
+        try:
+            for rel, b in data.items():
+                dst = os.path.join(BASE, *rel.split("/"))
+                if os.path.isfile(dst):
+                    with open(dst, "rb") as f:
+                        if f.read() == b:
+                            continue
+                    bk = os.path.join(bdir, *rel.split("/"))
+                    os.makedirs(os.path.dirname(bk), exist_ok=True)
+                    shutil.copy2(dst, bk)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                with open(dst + ".neu", "wb") as f:
+                    f.write(b)
+                os.replace(dst + ".neu", dst)
+                done.append(rel)
+        except OSError as e:
+            for rel in done:  # zurueck auf den alten Stand
+                bk = os.path.join(bdir, *rel.split("/"))
+                try:
+                    if os.path.isfile(bk):
+                        shutil.copy2(bk, os.path.join(BASE, *rel.split("/")))
+                except OSError:
+                    pass
+            raise OSError("Datei %s konnte nicht geschrieben werden (%s). Alter Stand ist wiederhergestellt." % (rel, e.strerror or e))
+        try:
+            os.remove(zpath)
+        except OSError:
+            pass
+        print("Update auf %s: %d Dateien erneuert, alte Dateien in %s" % (ver, len(done), bdir))
+    except Exception as e:  # noqa: BLE001
+        with UPD_LOCK:
+            UPD.update({"busy": False, "msg": ""})
+        return False, "Update fehlgeschlagen: %s" % e
+    with UPD_LOCK:
+        UPD["msg"] = "Update %s installiert. Highlight Desk startet neu ..." % ver
+    update_restart()
+    return True, ""
+
+
+def update_restart():
+    """Startet Highlight Desk neu: ein kleiner Helfer wartet, bis der Port frei ist, und startet start.py wieder (ohne neues Browserfenster)."""
+    import subprocess
+    port = int(CFG.get("port") or 8765)
+    helper = ("import socket,subprocess,sys,time,os\n"
+              "for _ in range(60):\n"
+              "    s=socket.socket()\n"
+              "    try:\n"
+              "        s.connect(('127.0.0.1',%d)); s.close(); time.sleep(0.5)\n"
+              "    except OSError:\n"
+              "        break\n"
+              "time.sleep(1)\n"
+              "subprocess.Popen(sys.argv[1:],cwd=os.path.dirname(sys.argv[2]))\n") % port
+    env = dict(os.environ, HD_NO_BROWSER="1")
+    flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    subprocess.Popen([sys.executable, "-c", helper, sys.executable, os.path.abspath(sys.argv[0])] + sys.argv[1:],
+                     env=env, close_fds=True, creationflags=flags)
+    threading.Timer(1.5, lambda: graceful_shutdown("Update")).start()
 
 
 # ---------------------------------------------------------------- Webseite (Hub): Spielstand senden
@@ -4866,6 +5331,8 @@ class QuietServer(ThreadingHTTPServer):
 ALIVE = {}
 ALIVE_LOCK = threading.Lock()
 ALIVE_SEEN = [False]
+POLL_ALIVE = {"/state", "/api/replay/list", "/api/sponsor", "/api/fx"}
+PROBE_UNTIL = [0.0]   # Generalprobe: bis zu diesem Zeitpunkt schalten Scoreboards in OBS in den Probelauf
 
 
 def alive_ping(cid, bye=False):
@@ -4904,7 +5371,7 @@ def alive_watch():
             continue
         now = time.time()
         with ALIVE_LOCK:
-            for k in [k for k, t in ALIVE.items() if now - t > 150]:
+            for k in [k for k, t in ALIVE.items() if now - t > (20 if k.startswith("poll:") else 150)]:
                 del ALIVE[k]
             n = len(ALIVE)
             seen = ALIVE_SEEN[0]
@@ -5231,6 +5698,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?", 1)[0]
+        if path in POLL_ALIVE:  # Trainer Tablets und OBS Seiten haben kein hd-health.js, ihre Abfragen zaehlen als offenes Fenster
+            alive_ping("poll:%s:%s" % (self.client_address[0], self.headers.get("User-Agent", "")[:80]))
         if path.startswith("/sd/"):
             parts = path.split("/")[2:]
             tk = sd_token()
@@ -5313,6 +5782,12 @@ class Handler(BaseHTTPRequestHandler):
                     page = f.read()
                 if path not in ("/scoreboard", "/info", "/fx", "/sponsor", "/users", "/trainer", "/analyse"):
                     page = page.replace(b"</body>", b'<script src="/hd-health.js"></script></body>', 1)
+                if path not in ("/scoreboard", "/info", "/fx", "/sponsor", "/analyse"):
+                    try:  # Broadcast Design fuer alle Bedienseiten, nach dem eigenen CSS der Seite
+                        with open(os.path.join(RES, "hd-broadcast.css"), "rb") as f:
+                            page = page.replace(b"</head>", b"<style>" + f.read() + b"</style></head>", 1)
+                    except OSError:
+                        pass
                 self._send(200, page, "text/html; charset=utf-8")
             except OSError:
                 self._send(404, "Datei fehlt: " + PAGES[path], "text/plain; charset=utf-8")
@@ -5395,6 +5870,8 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 code, r = _hub_call(d, "GET", "/live/games")
                 self._send(200, json.dumps({"ok": code == 200, "error": r.get("error", "") if code != 200 else "", "games": r.get("games", []), "club": r.get("club", "")}))
+        elif path == "/api/cam":
+            self._send(200, json.dumps(cam_public()), headers={"Cache-Control": "no-store"})
         elif path == "/api/tech":
             q = parse_qs(urlparse(self.path).query)
             self._send(200, json.dumps(tech_public((q.get("short") or ["0"])[0] == "1")), headers={"Cache-Control": "no-store"})
@@ -5449,10 +5926,14 @@ class Handler(BaseHTTPRequestHandler):
             with STATE_LOCK:
                 ver = STATE_VER[0]
                 txt = STATE_TEXT
+            hd = {"X-State-Ver": str(ver)}
+            if time.time() < PROBE_UNTIL[0]:
+                hd["X-Probe"] = "1"
             if q and q[0] == str(ver):
-                self._send(200, "", "application/json", headers={"X-State-Ver": str(ver), "X-State-Same": "1"})
+                hd["X-State-Same"] = "1"
+                self._send(200, "", "application/json", headers=hd)
             else:
-                self._send(200, txt, headers={"X-State-Ver": str(ver)})
+                self._send(200, txt, headers=hd)
         elif path == "/api/obs":
             self._send(200, json.dumps(self._obs_payload()))
         elif path in ("/api/viewer/hdspiel", "/api/viewer/pack"):
@@ -6009,6 +6490,20 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 dd_, err_ = hub_settings_save(self._json_body(body))
                 self._send(200, json.dumps({"ok": dd_ is not None, "error": err_, "hub": hub_public()}))
+        elif path == "/api/cam/settings":
+            d_, err_ = cam_settings_save(self._json_body(body))
+            self._send(200, json.dumps({"ok": d_ is not None, "error": err_}))
+        elif path == "/api/cam/test":
+            cam_refresh()
+            self._send(200, json.dumps(cam_public()))
+        elif path == "/api/cam/set":
+            d0 = self._json_body(body)
+            ok_, msg_ = cam_set(str(d0.get("key") or ""), str(d0.get("value") or ""))
+            self._send(200, json.dumps({"ok": ok_, "error": msg_}))
+        elif path == "/api/cam/preset":
+            d0 = self._json_body(body)
+            ok_, msg_ = cam_preset(str(d0.get("action") or ""), str(d0.get("name") or ""))
+            self._send(200, json.dumps({"ok": ok_, "error": msg_, "settings": cam_settings()["presets"]}))
         elif path == "/api/tech/settings":
             self._send(200, json.dumps({"ok": True, "settings": tech_settings_save(self._json_body(body))}))
         elif path == "/api/transfer/inspect":
@@ -6028,6 +6523,11 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, json.dumps({"ok": ok, "error": err}))
         elif path == "/api/sponsoren/settings":
             self._send(200, json.dumps({"ok": True, "settings": sponsor_settings_save(self._json_body(body))}))
+        elif path == "/api/probe":
+            # Generalprobe: Scoreboards spielen 30 s lang alle Einblendungen mit Testdaten, danach eine Sponsor Einblendung
+            PROBE_UNTIL[0] = time.time() + 6
+            threading.Timer(32, lambda: sponsor_show("manual", force=True)).start()
+            self._send(200, json.dumps({"ok": True}))
         elif path == "/api/sponsoren/show":
             d0 = self._json_body(body)
             SPONSOR_RT["token"] += 1
@@ -6061,6 +6561,23 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/kommentator":
             cur, ok = kom_apply(self._json_body(body))
             self._send(200, json.dumps({"ok": ok, "data": cur}))
+        elif path == "/api/update/install":
+            me_ = self._session()
+            if not me_ or me_["role"] != "admin":
+                self._send(403, json.dumps({"ok": False, "error": "Nur Admins dürfen aktualisieren."}))
+            else:
+                ok_, err_ = update_install()
+                self._send(200, json.dumps({"ok": ok_, "error": err_, "restart": ok_}))
+        elif path == "/api/update/check":
+            update_check()
+            with UPD_LOCK:
+                self._send(200, json.dumps({"ok": not UPD["err"], "error": UPD["err"], "latest": UPD["latest"], "version": VERSION}))
+        elif path == "/api/obs/launch":
+            threading.Thread(target=obs_autostart, args=(dict(CFG.get("obs") or {}, obs_autostart=True),), daemon=True).start()
+            self._send(200, json.dumps({"ok": True, "msg": "OBS wird gestartet. Die Verbindung kommt nach ein paar Sekunden von selbst."}))
+        elif path == "/api/prep/template":
+            lst_, err_ = prep_template(self._json_body(body))
+            self._send(200, json.dumps({"ok": lst_ is not None, "error": err_, "templates": lst_ or []}))
         elif path == "/api/prep":
             ok, err = prep_apply(self._json_body(body))
             self._send(200, json.dumps({"ok": ok, "error": err}))
@@ -6368,7 +6885,7 @@ def lan_ip_wait(sec=12):
     return ip
 
 
-VERSION = "2.48.0"
+VERSION = "2.54.0"
 
 
 def setup_hidden_log():
@@ -6615,6 +7132,8 @@ def main():
     threading.Thread(target=sponsor_loop, daemon=True).start()
     threading.Thread(target=tech_loop, daemon=True).start()
     threading.Thread(target=hub_loop, daemon=True).start()
+    threading.Thread(target=cam_loop, daemon=True).start()
+    threading.Thread(target=update_loop, daemon=True).start()
     oc = cfg["obs"]
     if oc.get("enabled"):
         migrate_old_replays()
@@ -6633,7 +7152,7 @@ def main():
     else:
         print("OBS-Anbindung ist in config.json ausgeschaltet.")
 
-    if cfg.get("open_browser"):
+    if cfg.get("open_browser") and not os.environ.pop("HD_NO_BROWSER", ""):
         opener = open_app_window if cfg.get("app_window", False) else webbrowser.open
         threading.Timer(1.0, lambda: opener(desk_url(cfg, port))).start()
 

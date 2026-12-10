@@ -496,7 +496,7 @@ table.zt{width:100%;border-collapse:collapse;font-size:.9rem;min-width:440px}
       <input type="number" id="lagSec" min="0" max="60" step="1" style="width:90px">
       <div class="row"><button class="btn small" id="rplNow">Replay jetzt speichern</button></div>
       </div>
-      <div class="sgrp"><div class="sgh">Replay im Stream</div><div class="lbl" style="margin-top:12px">Replay im Stream zeigen</div>
+      <div class="sgrp"><div class="sgh">Replay im Stream <a class="hq" href="/anleitung#t=Replay%20in%20den%20Stream" target="_blank" rel="noopener" title="Hilfe dazu in der Anleitung">?</a></div><div class="lbl" style="margin-top:12px">Replay im Stream zeigen</div>
       <select id="airMode">
         <option value="button">Nur per Knopf</option>
         <option value="goals">Automatisch nach Toren</option>
@@ -570,7 +570,7 @@ table.zt{width:100%;border-collapse:collapse;font-size:.9rem;min-width:440px}
       <div class="sgrp"><div class="sgh">Seiten</div>
         <div class="slinks"><a href="/export">Export</a><a href="/vereine">Mannschaften</a><a href="/handy">Handy-Tagger</a><a href="/kommentator">Kommentator</a><a href="/sponsoren">Sponsoren</a><a href="/technik">Technik</a><a href="/sicherung">Sicherung</a><a href="/anleitung">Anleitung</a><a href="#" data-quit style="color:#ff8e98;border-color:#7a2a33">Programm beenden</a></div></div>
       <div class="sgrp"><div class="sgh">ffmpeg</div><p class="hint" id="ffInfo" style="margin:0">Wird gelesen ...</p></div>
-      <div class="sgrp" id="vwWrap"><div class="sgh">Spiel für den Viewer</div>
+      <div class="sgrp" id="vwWrap"><div class="sgh">Spiel für den Viewer <a class="hq" href="/anleitung#t=Spiel%20für%20den%20Viewer" target="_blank" rel="noopener" title="Hilfe dazu in der Anleitung">?</a></div>
         <p class="hint" style="margin-top:0">Erstellt ein fertiges Paket für den Highlight Desk Viewer: das Spielvideo plus die Datei <code>.hdspiel</code> mit Teams, Spielstand, Halbzeiten und allen Markierungen aus dem Tagger. Du bekommst eine ZIP mit dem Viewer Programm, der Anleitung und darin eine zweite ZIP mit dem Spiel (endet auf <code>Viewer-Paket.zip</code>, nicht entpacken). Das kannst du verschicken.</p>
         <div class="lbl">Aufnahme des Spiels</div>
         <select id="vwRec" style="width:100%"></select>
@@ -594,7 +594,7 @@ table.zt{width:100%;border-collapse:collapse;font-size:.9rem;min-width:440px}
         <p class="hint">Alles in diesem Ordner kommt in jedes Komplettpaket. Der Text des Nutzungshinweises steht in <code>_Nutzungshinweis-Vorlage.txt</code> in diesem Ordner (mit {SPIEL}, {DATUM}, {FUER}), den kannst du von Hand ändern. Du kannst es hier austauschen oder direkt im Ordner <code>viewer</code> im Programmordner von Hand ändern.</p>
         <p class="hint" id="vwMsg"></p>
       </div>
-      <div class="sgrp" id="fldWrap" hidden><div class="sgh">Zielordner</div>
+      <div class="sgrp" id="fldWrap" hidden><div class="sgh">Zielordner <a class="hq" href="/anleitung#t=Zielordner" target="_blank" rel="noopener" title="Hilfe dazu in der Anleitung">?</a></div>
         <p class="hint" style="margin-top:0">Hier legst du fest, wohin Highlight Desk die Dateien schreibt. Gib den kompletten Pfad an, zum Beispiel <code>D:\Videos\Highlight Desk</code>. <code>{Videos}</code> steht für den Ordner Videos deines Benutzers.</p>
         <div class="lbl">Replay Clips (Replay-Puffer)</div>
         <div style="display:flex;gap:8px"><input type="text" id="fldReplay" autocomplete="off" spellcheck="false" maxlength="400" style="flex:1;min-width:0"><button type="button" class="btn small" id="fldReplayPick">Auswählen</button></div>
@@ -606,7 +606,7 @@ table.zt{width:100%;border-collapse:collapse;font-size:.9rem;min-width:440px}
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn small" id="fldSave">Speichern</button><span class="hint" id="fldMsg" style="margin:0"></span></div>
         <p class="hint">Die neuen Ordner gelten sofort für neue Replays. Der Aufnahme Ordner wird in OBS gesetzt, sobald OBS verbunden ist (ab OBS 30.2).</p>
       </div>
-      <div class="sgrp" id="wsWrap" hidden><div class="sgh">OBS Verbindung (WebSocket)</div>
+      <div class="sgrp" id="wsWrap" hidden><div class="sgh">OBS Verbindung (WebSocket) <a class="hq" href="/anleitung#t=Einstellungen,%20Module" target="_blank" rel="noopener" title="Hilfe dazu in der Anleitung">?</a></div>
         <p class="hint" style="margin-top:0">Highlight Desk steuert OBS über den WebSocket Server von OBS. Das Passwort muss in Highlight Desk und in OBS gleich sein. Standard ist <b>highlight-desk</b>.</p>
         <div class="lbl">WebSocket Passwort</div>
         <input type="text" id="wsPw" autocomplete="off" spellcheck="false" maxlength="64">
@@ -808,7 +808,7 @@ table.zt{width:100%;border-collapse:collapse;font-size:.9rem;min-width:440px}
 
   // ---------- Server-Modus (start.py): gemeinsame Uhr und gemeinsamer Zustand ----------
   var SETTINGS_PAGE = location.pathname === '/settings';
-  if(SETTINGS_PAGE){ document.documentElement.classList.add('settings-page'); var setEl = document.getElementById('settings'); if(setEl) setEl.open = true; }
+  if(SETTINGS_PAGE){ document.documentElement.classList.add('settings-page'); var setEl = document.getElementById('settings'); if(setEl) setEl.open = true; } if(SETTINGS_PAGE && location.hash) setTimeout(function(){ var t = document.getElementById(location.hash.slice(1)); if(t && !t.hidden){ t.scrollIntoView({block:'center'}); t.style.outline = '2px solid #f2b705'; } }, 900);
   var KEY = 'hl-desk-state';
   var SERVER = location.protocol.indexOf('http') === 0, skew = 0;
   function syncGet(url){ var x = new XMLHttpRequest(); x.open('GET', url, false); x.send(); if(x.status !== 200) throw new Error('http ' + x.status); return x.responseText; }
@@ -2160,7 +2160,7 @@ b.addEventListener('click',function(e){e.stopPropagation();m.hidden=!m.hidden;b.
 document.addEventListener('click',function(e){if(!m.contains(e.target))c()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')c()});
 fetch('/api/trim/ok',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var e=document.getElementById('ffInfo');if(e)e.textContent=j.ffmpeg?('Benutzt wird ffmpeg Version '+(j.version||'unbekannt')+'  ('+j.path+')'):'Kein ffmpeg gefunden. Das Setup kann es installieren.'}).catch(function(){});
-fetch('/api/modules',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var ms=j.modules||{},map={replays:'/replays',highlights:'/highlights',export:'/export',trainer:'/trainer',statistik:'/statistik',handy:'/handy',kommentar:'/kommentator',sponsoren:'/sponsoren',technik:'/technik',vereine:'/vereine'};
+fetch('/api/modules',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var ms=j.modules||{},map={replays:'/replays',highlights:'/highlights',export:'/export',trainer:'/trainer',handy:'/handy',kommentar:'/kommentator',sponsoren:'/sponsoren',technik:'/technik',vereine:'/vereine'};
 Object.keys(map).forEach(function(k){if(ms[k]===false){var a=m.querySelector('a[href="'+map[k]+'"]');if(a)a.remove();}});
 m.querySelectorAll('.mgrp').forEach(function(g){if(!g.querySelector('a'))g.remove();});
 if(ms.replaybuffer===false)document.documentElement.classList.add('no-rpl');}).catch(function(){});})();</script>

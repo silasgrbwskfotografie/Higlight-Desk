@@ -153,8 +153,9 @@ figure.shot figcaption{color:var(--muted);font-size:.82rem;margin-top:5px}
    b:['Einstellungen, Reiter Vorbereitung (öffnet sich auch beim ersten Anmelden nach dem Start). Reihenfolge: Sportart, Heim und Gast (Verein und Mannschaft oder freie Eingabe), Spielinfo, Spielzeit, Ablauf.',
       'Die Checkliste zeigt live: Logo und Kader vorhanden, OBS verbunden, genug Speicherplatz.',
       '"Spiel einrichten" setzt alles in Tagger, Scoreboard und Stream. Bei "Neues Spiel beginnen" werden Uhr und alte Markierungen zurückgesetzt, der alte Stand wird vorher gesichert.',
+      'Vorlagen: Oben auf der Seite gibt es die Karte Vorlage. Alles einmal ausfüllen (zum Beispiel für die Emden Tigers), "Als Vorlage speichern" klicken und einen Namen geben. Die Vorlage merkt sich Sportart, Mannschaften, Spielinfo, Spielzeit, Ablauf und welche Sponsoren aktiv sind. Am nächsten Spieltag Vorlage wählen, Laden, Gegner und Datum prüfen, Spiel einrichten.',
       'Fußball.de: Bei Fußball gibt es die Karte "Von Fussball.de laden". Spiel-Link einfügen und Laden klicken. Heim, Gast, Datum, Anstoß, Liga, Ort und Spiel-ID werden eingetragen. Klappt der Link nicht, auf der Spielseite Strg+U drücken und den Quelltext einfügen.']},
-  {g:'Tagger', t:'Mannschaften und Kader (Vereinsprofile)', k:'mannschaften vereine kader logo farbe verein profil',
+  {g:'Tagger', t:'Mannschaftsprofile und Kader', k:'mannschaften vereine kader logo farbe verein profil',
    b:['Menü, Mannschaften. Pro Verein: Name, Kürzel, Farbe, Logo und beliebig viele Mannschaften (Herren, A-Jugend und so weiter).',
       'Pro Mannschaft ein Kader mit Nummer, Name und bei Football der Position. Spieler einzeln eintragen oder einfügen (eine Zeile pro Spieler, zum Beispiel "7 Max Mustermann").',
       'Oben bei Heim und Gast Verein und Mannschaft wählen und "Beide übernehmen". Name, Farbe, Logo und Kader landen sofort im Tagger, Scoreboard und Stream.',
@@ -215,10 +216,22 @@ figure.shot figcaption{color:var(--muted);font-size:.82rem;margin-top:5px}
       'Down mit 1. bis 4. wählen, Yards in das Feld tippen oder Goal, 1, 5, 10 antippen. Das gelbe Feld zeigt, was im Stream steht, zum Beispiel "3rd & 5".',
       '"Neuer Versuch (1 & 10)" setzt nach einem First Down zurück, "Nächster Down" zählt hoch, "Aus" blendet die Anzeige im Stream aus.',
       'Im Scoreboard für OBS erscheint das gelbe Feld rechts am Balken, nur während der Viertel. In der Halbzeit und nach dem Spiel ist es weg.']},
+  {g:'System', t:'Kamera (Canon CCAPI): Akku, Karte und Belichtung', k:'kamera canon ccapi r7 akku batterie speicherkarte temperatur belichtung iso blende verschlusszeit weissabgleich voreinstellung sonne flutlicht',
+   b:['Highlight Desk kann eine Canon Kamera mit CCAPI über WLAN abfragen und steuern. Die Kamera muss dafür einmal für CCAPI freigeschaltet werden und im selben Netz sein. Im Router der Kamera eine feste IP geben.',
+      'Technik, Karte Kamera: IP der Kamera eintragen (zum Beispiel 192.168.178.60), "Kamera verbinden" anhaken, "Speichern und testen". Danach stehen dort Akku, freier Platz auf der Speicherkarte und die Temperatur der Kamera.',
+      'Warnungen oben auf allen Seiten: Akku unter 25 Prozent (gelb) und unter 10 Prozent (rot), Kamera zu warm, Speicherkarte fast voll, Kamera antwortet nicht mehr. Läuft die Kamera am Netzteil, gibt es keine Akkuwarnung.',
+      'Belichtung: ISO, Verschlusszeit, Blende und Weißabgleich direkt auswählen. Es stehen nur Werte zur Wahl, die die Kamera gerade erlaubt. Ist ein Feld grau, sperrt die Kamera den Wert in ihrem Modus (zum Beispiel Blende bei Automatik).',
+      'Voreinstellungen Sonne, Bewölkt und Flutlicht: Werte einstellen, beim Namen auf "speichern" klicken. Danach reicht ein Klick auf Sonne, Bewölkt oder Flutlicht.']},
+  {g:'System', t:'Updates', k:'update aktualisieren neue version github herunterladen neustart',
+   b:['Highlight Desk sieht nach dem Start und danach alle 6 Stunden nach, ob es eine neue Version gibt. Dann steht oben "Highlight Desk X ist verfügbar".',
+      '"Was ist neu" zeigt die Änderungen. "Jetzt aktualisieren" (nur Admins) lädt die neue Version, sichert die alte und startet neu. Das dauert etwa 30 Sekunden, die Seite lädt danach von selbst. Danach einmal neu anmelden.',
+      'Spielstände, Mannschaften, Sponsoren, Replays und Einstellungen bleiben erhalten. Während OBS aufnimmt oder streamt, geht kein Update. Am besten vor dem Spieltag aktualisieren, nicht kurz vor Anpfiff.',
+      'Die alten Programmdateien liegen danach im Ordner daten, backup, programm und Versionsnummer. Ausschalten lässt sich die Prüfung in config.json mit "update_check": false.']},
   {g:'System', t:'Technik Monitor (Upload, Frames, CPU)', k:'technik monitor upload bitrate frames cpu gpu speicher lte warnung stream abbruch',
    b:['Unten links auf jeder Seite steht eine kleine Leiste mit Upload, verlorenen Frames, CPU, GPU und freiem Speicher. Grün ist in Ordnung, gelb Vorsicht, rot Gefahr. Antippen öffnet die Seite Technik (Menü, System).',
       'Die Seite Technik zeigt die Werte groß und als Verlauf der letzten 10 Minuten. Dort stellst du auch die Ziel Bitrate ein. Bei 0 lernt das Programm den normalen Upload der letzten 3 Minuten selbst.',
       'Warnungen kommen vor dem Abbruch: Upload fällt unter 80 Prozent (gelb) oder 50 Prozent (rot), Netzstau in OBS, verlorene Frames, CPU oder Grafikkarte am Limit, wenig Speicher. Eine Warnung erscheint erst nach etwa 6 Sekunden, damit nichts flackert. Bei rot gibt es zusätzlich einen Warnton (abschaltbar).',
+      'Viele Meldungen oben haben einen Knopf, der direkt hilft: "OBS starten", "Passwort prüfen", "Aufnahme starten" oder ein Sprung zur passenden Karte auf der Seite Technik. Das kleine ? neben Überschriften öffnet den passenden Abschnitt dieser Anleitung.',
       'Bricht der Stream ab, steht 90 Sekunden lang eine Meldung oben. Die Grafikkartenlast gibt es nur bei Nvidia. Das LTE Signal folgt in einer späteren Version.']},
   {g:'Live', t:'Stream Deck (nur American Football)', k:'stream deck elgato streamdeck taste down distance run pass defensiv special teams spielzug clip',
    b:['Das Stream Deck XL mit 32 Tasten steuert bei American Football Down, Distance und die Spielzug Clips. Bei Fußball und Handball tut es nichts. Der Tagger muss offen sein.',
@@ -286,7 +299,7 @@ figure.shot figcaption{color:var(--muted);font-size:.82rem;margin-top:5px}
   var IMG = {
     'Tagger: Ereignisse markieren': [['tagger','Der Tagger: links die OBS Vorschau mit Szenenwahl, rechts Spielstand, Videozeit, Anpfiff Tasten und darunter alle Ereignisse.'],['tagger-team','Nach dem Tipp auf ein Ereignis fragt der Tagger nach dem Team (Heim links, Gast rechts).'],['tagger-standards','Weiter unten: Tabelle Spielzeiten und das Protokoll. Jeder Eintrag lässt sich aufklappen und ändern.']],
     'Vorbereitung: Spiel einrichten': [['vorbereitung','Die Vorbereitung beim Start: aktuelles Spiel beibehalten oder neues Spiel einrichten.'],['einst-vorb','Im Reiter Vorbereitung in den Einstellungen steht dieselbe Maske.']],
-    'Mannschaften und Kader (Vereinsprofile)': [['vereine','Oben Heim und Gast wählen, dann "Beide übernehmen". Links "+ Neue Mannschaft" und "Aus aktuellem Spiel".']],
+    'Mannschaftsprofile und Kader': [['vereine','Oben Heim und Gast wählen, dann "Beide übernehmen". Links "+ Neue Mannschaft" und "Aus aktuellem Spiel".']],
     'Replay-Editor': [['replays','Links die Replays, in der Mitte die Vorschau mit Zeitleiste, rechts der Block "Auf Sendung" mit den Knöpfen für den Stream.']],
     'Highlight-Editor: Clips für Instagram (9:16)': [['hl-design','Reiter Design: Vorlage, Bildaufbau, Zoom und Ausschnitt.'],['hl-hintergrund','Reiter Hintergrund: Design, eigenes Bild, gespeicherte Hintergründe und Standard pro Team.'],['hl-einblendungen','Reiter Einblendungen: Ergebnis, Banner, Logo oben und unten.'],['hl-export','Reiter Exportieren: Qualität und Erstellen.']],
     'Reel aus mehreren Clips': [['reel','Die Reel Ansicht: links die Clips, in der Mitte die Vorschau, rechts alle Einstellungen.']],
@@ -379,7 +392,8 @@ figure.shot figcaption{color:var(--muted);font-size:.82rem;margin-top:5px}
       'Produziert durch: unten im Thumbnail steht mit Firmenlogo und Highlight Desk Logo, wer den Stream produziert. Das Firmenlogo lädst du einmal hoch (PNG mit transparentem Hintergrund, hell auf dunkel), ohne Logo steht der Name silasgrbwsk.fotografie dort. Beides lässt sich einzeln ausschalten.',
       '2. Hintergrund: Zuerst die schlichten Hintergründe (Schwarz, Anthrazit, Nachtblau, Tannengrün, Heimfarbe, Gastfarbe, Heim und Gast, Lichtkegel). Dann die zur Sportart passenden: Fußball (Rasen, Flutlicht Abend, Taktiktafel), Handball (Hallenboden Holz oder Blau, Hallen Spot dunkel) und American Football (Feld mit Yard Linien, Endzone in Heimfarbe, Stadion Nacht). Die Auswahl richtet sich nach der gewählten Sportart.',
       'Weitere Hintergründe: Spielfeldlinien dunkel und Heim und Gast geteilt. Eigenes Hintergrundbild: Kachel "Eigenes Bild" anklicken, Bild wählen und mit "Abdunkeln" die Lesbarkeit einstellen. Das Bild bleibt in diesem Browser gespeichert.',
-      'Download als JPG oder PNG. Hat ein Verein kein Wappen, zeigt das Thumbnail einen Kreis in der Teamfarbe mit dem Kürzel.']});
+      'Download als JPG oder PNG. Hat ein Verein kein Wappen, zeigt das Thumbnail einen Kreis in der Teamfarbe mit dem Kürzel.',
+      'Unten gibt es einen Bereich Instagram Post (Feed, Story oder Quadrat) als Werbung für den Stream, mit Hintergrund, Datum, Wappen und Aufruf wie LINK IN BIO.']});
   after('Reel aus mehreren Clips', {g:'Editoren', t:'Musik und Übergänge im Reel', k:'musik bibliothek hymne uebergang zwischentitel intro outro lautstaerke',
     b:['Musik: Im Reel Fenster "Musik aus der Bibliothek" mit Hörprobe. Im Ordner Musik liegen 8 selbst komponierte Titel (Stadion Hymne, Hype Trap, Electro Drive, Epic Comeback, Final Whistle, Neon Counter, Chill Replay, Power Run) ohne fremde Samples.',
        'Eigene Musik: MP3, WAV oder M4A einfach in den Ordner Musik neben start.py legen. Die Musik blendet am Anfang ein und am Ende aus.',
@@ -401,7 +415,7 @@ figure.shot figcaption{color:var(--muted);font-size:.82rem;margin-top:5px}
       var d = document.createElement('details'); d.className = 'card sec'; d.dataset.g = g; d.id = 'a-' + (els.length + 1);
       d.dataset.txt = (s.t + ' ' + s.k + ' ' + s.b.join(' ').replace(/<[^>]+>/g, ' ') + ' ' + (s.img || []).map(function(m){ return m[1]; }).join(' ')).toLowerCase();
       var html = '<summary>' + esc(s.t) + '</summary><div class="bd">';
-      s.b.forEach(function(p){ html += (p.indexOf('<table') === 0) ? p : '<p>' + esc(p) + ' Unten gibt es einen Bereich Instagram Post (Feed, Story oder Quadrat) als Werbung für den Stream, mit Hintergrund, Datum, Wappen und Aufruf wie LINK IN BIO.</p>'; });
+      s.b.forEach(function(p){ html += (p.indexOf('<table') === 0) ? p : '<p>' + esc(p) + '</p>'; });
       (s.img || []).forEach(function(m){ html += '<figure class="shot"><img loading="lazy" src="/anleitung-bild/' + m[0] + '.jpg" alt="' + esc(m[1]) + '"><figcaption>' + esc(m[1]) + '</figcaption></figure>'; });
       d.innerHTML = html + '</div>'; list.appendChild(d); els.push(d);
     });
@@ -423,7 +437,11 @@ figure.shot figcaption{color:var(--muted);font-size:.82rem;margin-top:5px}
   $('all').addEventListener('click', function(){ els.forEach(function(d){ if(!d.hidden) d.open = true; }); });
   $('none').addEventListener('click', function(){ els.forEach(function(d){ d.open = false; }); });
   $('prt').addEventListener('click', function(){ els.forEach(function(d){ if(!d.hidden) d.open = true; }); window.print(); });
-  if(location.hash){ var t = document.querySelector(location.hash); if(t && t.tagName === 'DETAILS') t.open = true; }
+  if(/^#t=/.test(location.hash)){
+    var want = decodeURIComponent(location.hash.slice(3)).toLowerCase();
+    var hit = els.filter(function(d){ return d.querySelector('summary').textContent.toLowerCase().indexOf(want) === 0; })[0] || els.filter(function(d){ return d.querySelector('summary').textContent.toLowerCase().indexOf(want) >= 0; })[0];
+    if(hit){ hit.open = true; hit.style.outline = '2px solid #f2b705'; setTimeout(function(){ hit.scrollIntoView({block:'start'}); window.scrollBy(0, -110); }, 50); }
+  } else if(location.hash){ var t = document.querySelector(location.hash); if(t && t.tagName === 'DETAILS') t.open = true; }
   list.addEventListener('click', function(e){ var t = e.target; if(t.tagName === 'IMG' && t.closest('figure')){ $('lb').querySelector('img').src = t.src; $('lb').classList.add('on'); } });
   $('lb').addEventListener('click', function(){ $('lb').classList.remove('on'); });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') $('lb').classList.remove('on'); });
@@ -439,7 +457,7 @@ function c(){m.hidden=true;b.setAttribute('aria-expanded','false')}
 b.addEventListener('click',function(e){e.stopPropagation();m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))});
 document.addEventListener('click',function(e){if(!m.contains(e.target))c()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')c()});
-fetch('/api/modules',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var ms=j.modules||{},map={replays:'/replays',highlights:'/highlights',export:'/export',trainer:'/trainer',statistik:'/statistik',handy:'/handy',kommentar:'/kommentator',sponsoren:'/sponsoren',technik:'/technik',vereine:'/vereine'};
+fetch('/api/modules',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var ms=j.modules||{},map={replays:'/replays',highlights:'/highlights',export:'/export',trainer:'/trainer',handy:'/handy',kommentar:'/kommentator',sponsoren:'/sponsoren',technik:'/technik',vereine:'/vereine'};
 Object.keys(map).forEach(function(k){if(ms[k]===false){var a=m.querySelector('a[href="'+map[k]+'"]');if(a)a.remove();}});
 m.querySelectorAll('.mgrp').forEach(function(g){if(!g.querySelector('a'))g.remove();});
 if(ms.replaybuffer===false)document.documentElement.classList.add('no-rpl');}).catch(function(){});})();</script>
