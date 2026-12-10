@@ -3,7 +3,7 @@ name: Training App APK bauen
 on:
   push:
     branches: [main]
-    paths: ['android/**']
+    paths: ['android/**', '.github/workflows/android-apk.yml']
   workflow_dispatch:
 
 jobs:
