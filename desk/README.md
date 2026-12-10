@@ -34,6 +34,26 @@ Installation nach `C:\Program Files`, Clips nach `Videos\Highlight Desk`, Spiela
 - In OBS: Einstellungen, Darstellung, Thema "Yami", Stil "Highlight Desk". OBS einmal neu starten.
 - Von Hand: `Yami_HighlightDesk.ovt` in den Ordner oben kopieren.
 
+### 2.54.0: Updates über GitHub
+- Prüft beim Start und alle 6 Stunden die Tags `desk-vX.Y.Z` im öffentlichen Repo, zeigt oben "Jetzt aktualisieren".
+- Update ersetzt nur Programmdateien aus `desk/`, sichert die alten in `daten/backup/programm-VERSION`, startet neu.
+- **Update veröffentlichen:** Version und Update_Log pflegen, committen, nach `main` pushen, dann `git tag desk-v2.54.0` und `git push origin desk-v2.54.0`.
+- Abschalten mit `"update_check": false` in config.json.
+
+### 2.53.0: Einfacher bedienen
+- Vorlagen pro Mannschaft in der Vorbereitung (inkl. aktive Sponsoren).
+- Meldungen oben mit Lösungsknopf (OBS starten, Passwort prüfen, Aufnahme starten, Sprung zu Technik).
+- ? neben Überschriften öffnet den passenden Abschnitt der Anleitung (`/anleitung#t=Titelanfang`).
+
+### 2.52.0: Kamera über Canon CCAPI
+- Technik, Karte "Kamera": Akku, Speicherkarte und Temperatur mit Warnung oben auf allen Seiten.
+- Belichtung aus der Ferne (ISO, Verschlusszeit, Blende, Weißabgleich) und drei Voreinstellungen (Sonne, Bewölkt, Flutlicht).
+- Einstellungen in `daten/kamera.json`. Nur mit nachgebauter Kamera getestet.
+
+### 2.51.0: Spickzettel für den Kommentator
+- Kommentator Panel: Markierungen pro Mannschaft im Vergleich und die aktivsten Spieler, live aus dem Tagger.
+- Replay Übergang (fx.html) im Broadcast Design.
+
 ### 2.50.0: Generalprobe, Flag Einblendung
 - Technik, "Generalprobe starten": Scoreboard in OBS zeigt 30 s alle Einblendungen mit Testdaten, danach Sponsor. Spielstand bleibt unverändert.
 - American Football: gelbe FLAG Einblendung bei Penalty Flag (Tagger oder Stream Deck).
@@ -78,5 +98,7 @@ Installation nach `C:\Program Files`, Clips nach `Videos\Highlight Desk`, Spiela
 ## Offen
 - Football Leiste, Timeouts, Szene "Spiel Football" und OBS Theme in echtem OBS testen.
 - Broadcast Design (2.49.0) in echtem OBS und auf dem Tablet ansehen. Neues Setup muss `hd-broadcast.css` mitliefern.
+- Knöpfe "OBS starten" und "Aufnahme starten" (2.53.0) mit echtem OBS testen.
+- Kamera Anbindung (2.52.0) mit der echten R7 testen: welche Einstellungen gehen im Videomodus, Akku und Temperatur Werte.
 
 Bei SmartScreen oder Defender: "Weitere Informationen", dann "Trotzdem ausführen".

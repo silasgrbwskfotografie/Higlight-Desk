@@ -4,6 +4,41 @@ Neueste Version oben. Grosse Spruenge (2.0.0 usw.) nur bei neuen Funktionen, die
 Alles andere zaehlt an den hinteren Zahlen hoch (1.0.1, 1.0.2 ...).
 
 
+Version 2.54.0  (10.12.2026)
+----------------------------
+- Neu: Updates über GitHub. Highlight Desk fragt 15 Sekunden nach dem Start und danach alle 6 Stunden auf GitHub (silasgrbwskfotografie/Higlight-Desk) nach einer neuen Version. Gibt es eine, steht oben "Highlight Desk X ist verfügbar" mit den Knöpfen "Jetzt aktualisieren" und "Was ist neu".
+- "Jetzt aktualisieren" (nur Admins): lädt den Ordner desk der neuen Version, prüft ihn, sichert die alten Programmdateien in daten/backup/programm-ALTE_VERSION, ersetzt nur geänderte Dateien und startet Highlight Desk neu. Die offene Seite lädt danach von selbst. Daten, Replays und config.json werden nie angefasst, gelöscht wird nichts. Schlägt eine Datei fehl, wird der alte Stand zurückgeschrieben.
+- Kein Update, solange OBS aufnimmt oder streamt.
+- Eine neue Version gilt erst als veröffentlicht, wenn auf GitHub ein Tag desk-vX.Y.Z existiert. Einfache Commits oder Pushes lösen kein Update aus.
+- Ausschalten: in config.json "update_check": false.
+- Geprüft mit einer Kopie des Programms und einem nachgebauten GitHub: Version 2.99.0 erkannt (Tags anderer Programmteile ignoriert), Update installiert, Neustart von selbst, neue Version lief. users.json, config.json und ein eingeschleuster Pfad außerhalb des Ordners im ZIP wurden nicht geschrieben, nur die 3 geänderten Dateien gesichert. Gegen das echte GitHub (noch keine Tags) kommt kein Hinweis und kein Fehler.
+- Hinweis: Nach dem Neustart muss man sich neu anmelden. Installationen vor 2.54.0 kennen die Funktion noch nicht und brauchen einmal das Setup oder die ZIP.
+
+Version 2.53.0  (10.12.2026)
+----------------------------
+- Neu: Vorlagen in der Vorbereitung. Ein Spiel einmal einrichten, "Als Vorlage speichern" (zum Beispiel Emden Tigers oder FT Groß-Midlum). Die Vorlage merkt sich Sportart, Mannschaften, Spielinfo, Spielzeit, Ablauf und welche Sponsoren aktiv sind. Laden, prüfen, Spiel einrichten. Vorlagen liegen in vorbereitung.json und reisen beim Export und Import mit.
+- Neu: Meldungen oben mit Lösungsknopf. OBS nicht verbunden: "OBS starten" und "Passwort prüfen" (springt zum WebSocket Passwort in den Einstellungen). Erkennt ein falsches Passwort und sagt das direkt. Spiel läuft ohne Aufnahme: "Aufnahme starten". Speicher, Stream Abbruch und Kamera: Sprung zur passenden Karte auf der Seite Technik.
+- Neu: Kleines ? neben schwierigen Überschriften (Technik, Kamera, Vorbereitung, Sponsoren, Mannschaften, Stream, Sicherung, Einstellungen). Öffnet den passenden Abschnitt der Anleitung in einem neuen Tab.
+- Anleitung: neuer Abschnitt Kamera (Canon CCAPI), Vorlagen und Lösungsknöpfe beschrieben. Sprung per Titel (/anleitung#t=Kamera).
+- Behoben: In der Anleitung hing an jedem Absatz der Satz über den Instagram Post. Der Satz steht jetzt nur noch im Abschnitt Stream vorbereiten.
+- Geprüft im Browser mit Demo Daten: Vorlage speichern, Formular ändern, Vorlage laden, Spiel einrichten (Sportart, Spielinfo, Ablauf und aktive Sponsoren übernommen, Vorlage bleibt erhalten). Warnleiste mit Knöpfen über nachgestellte Meldungen angesehen. Alle 14 Hilfe-Knöpfe finden ihren Abschnitt.
+- Nicht geprüft: "OBS starten" und "Aufnahme starten" mit echtem OBS (auf dem Entwicklungs PC bewusst nicht ausgelöst). Die Erkennung des falschen Passworts beruht auf der vorhandenen Fehlermeldung beim Anmelden an OBS.
+
+Version 2.52.0  (10.12.2026)
+----------------------------
+- Neu: Kamera Anbindung über Canon CCAPI (Technik, Karte "Kamera"). Adresse der Kamera eintragen, "Kamera verbinden" anhaken, "Speichern und testen".
+- Kamera Status: Akku, freier Platz auf der Speicherkarte und Temperatur der Kamera. Warnung oben auf allen Seiten bei schwachem Akku (25 Prozent) und fast leerem Akku (10 Prozent), wenn die Kamera zu warm wird, wenn die Karte fast voll ist und wenn die Kamera nicht mehr antwortet.
+- Belichtung aus der Ferne: ISO, Verschlusszeit, Blende und Weißabgleich direkt auf der Technik Seite ändern. Es stehen nur Werte zur Auswahl, die die Kamera gerade erlaubt.
+- Drei Voreinstellungen (Sonne, Bewölkt, Flutlicht): Werte einstellen, "speichern", danach reicht ein Klick.
+- Highlight Desk fragt die Kamera alle 10 Sekunden ab und sucht die passenden CCAPI Adressen selbst. Einstellungen liegen in daten/kamera.json.
+- Hinweis: Nur mit einer nachgebauten Kamera getestet, nicht mit der echten R7. Welche Werte die R7 im Videomodus über CCAPI ändern lässt, muss am echten Gerät geprüft werden. Die Kamera muss für CCAPI freigeschaltet sein und eine feste IP im Router haben.
+
+Version 2.51.0  (10.12.2026)
+----------------------------
+- Neu: Spickzettel im Kommentator Panel. Zählt live alle Markierungen pro Mannschaft im Vergleich (Punkte zuerst, die führende Mannschaft in Grün) und zeigt die bis zu 6 aktivsten Spieler mit ihren Aktionen, zum Beispiel "55 Tom Tackle: Sack 2x, Penalty Flag". Funktioniert für alle Sportarten.
+- Geändert: Replay Übergang im Broadcast Design. Gelbe Kante am Wischer, REPLAY Reiter schräg angeschnitten, Zeitlupe in Gelb, Bauchbinde mit gelber Kante. Ablauf und Zeiten wie bisher.
+- Hinweis: Spickzettel im Browser mit Testereignissen geprüft. Den Replay Übergang habe ich im Browser mit vorgegebenen Daten angesehen, weil im Demo Modus kein Replay abläuft. Nicht in echtem OBS getestet.
+
 Version 2.50.0  (05.12.2026)
 ----------------------------
 - Neu: Generalprobe für OBS. Unter Technik startet "Generalprobe starten" einen 30 Sekunden Probelauf: Das Scoreboard in OBS zeigt Testdaten mit allen Einblendungen (Tor, Karten, Wechsel, bei American Football Touchdown, Timeout und Flag) und springt danach von selbst zum echten Spiel zurück. Danach kommt eine Sponsor Einblendung, falls Sponsoren angelegt sind. Der echte Spielstand wird nicht verändert.

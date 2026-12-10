@@ -58,6 +58,19 @@ button:active{filter:brightness(1.25)}
 .tick time{color:var(--muted);font-variant-numeric:tabular-nums;min-width:62px;font-weight:700}
 .tick b{font-weight:800}
 .tick .none{color:var(--muted)}
+/* Spickzettel: Heim und Gast im Vergleich, auffaellige Spieler */
+.spt{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+.spt td{padding:4px 6px;border-bottom:1px solid #1d2822}
+.spt td.n{width:3.2em;text-align:center;font-weight:800;font-size:1.05rem}
+.spt td.n.lead{color:var(--goal,#19b45a)}
+.spt td.th{font-size:.72rem;font-weight:800;white-space:nowrap;padding-bottom:3px}
+.spt td.l{text-align:center;color:var(--muted);font-weight:700}
+.spt tr.sc td.l{color:var(--text,#eef4f0)}
+.spp{margin-top:10px;display:grid;gap:4px;font-size:.9rem}
+.spp div{display:flex;gap:8px;align-items:baseline}
+.spp i{width:8px;height:8px;flex:none;display:inline-block}
+.spp span{color:var(--muted)}
+#spick .none{color:var(--muted)}
 textarea{width:100%;font:inherit;font-size:1rem;line-height:1.4;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--bg);color:var(--text);resize:vertical;min-height:96px}
 textarea:focus,input:focus{outline:2px solid var(--goal);outline-offset:1px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -146,6 +159,7 @@ body.nocam #plist{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
           <div class="plist" id="plist"></div><p class="hint" id="empty" hidden>Kein Kader eingetragen. Im Tagger unter Einstellungen oder auf der Seite Mannschaften anlegen.</p>
         </div></details>
       <details class="acc" id="focusBox" open hidden><summary>Im Fokus</summary><div class="accb"><div class="plist" id="focus"></div></div></details>
+      <details class="acc" id="accSpick" open><summary>Spickzettel</summary><div class="accb"><div id="spick"></div></div></details>
       <details class="acc" id="accEv" open><summary>Letzte Ereignisse</summary><div class="accb"><div class="tick" id="tick"></div></div></details>
       <details class="acc" id="accTeam" open><summary>Notizen zu den Mannschaften</summary><div class="accb">
         <div class="two">
@@ -316,6 +330,34 @@ body.nocam #plist{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
     var tk = $('tick'), nh = h || '<div class="none">Noch keine Ereignisse.</div>';
     if(tk.innerHTML !== nh) tk.innerHTML = nh;
   }
+  // Spickzettel: zaehlt alle Markierungen pro Mannschaft und die aktivsten Spieler (ohne Assists)
+  function spickHtml(){
+    var cnt = {}, ply = {}, pt = PTS[sport()] || {};
+    (ST.events || []).forEach(function(e){
+      if(e.pending || (e.side !== 'h' && e.side !== 'a')) return;
+      var c = cnt[e.type] || (cnt[e.type] = {h:0, a:0}); c[e.side]++;
+      var who = String(e.p1 || '').trim(); if(!who) return;
+      var k = e.side + '|' + who, p = ply[k] || (ply[k] = {side:e.side, who:who, n:0, t:{}});
+      p.n++; p.t[e.type] = (p.t[e.type] || 0) + 1;
+    });
+    var keys = Object.keys(cnt).sort(function(a, b){ return (pt[b] || 0) - (pt[a] || 0) || (cnt[b].h + cnt[b].a) - (cnt[a].h + cnt[a].a); });
+    if(!keys.length) return '<div class="none">Noch keine Markierungen.</div>';
+    var hd = function(sd){ var t = String(tn(sd)); return '<td class="n th" style="border-bottom:3px solid ' + col(sd) + '">' + esc(t.length > 10 ? t.slice(0, 9) + '…' : t) + '</td>'; };
+    var h = '<table class="spt"><tr>' + hd('h') + '<td></td>' + hd('a') + '</tr>';
+    keys.forEach(function(k){ var c = cnt[k];
+      h += '<tr' + (pt[k] ? ' class="sc"' : '') + '><td class="n' + (c.h > c.a ? ' lead' : '') + '">' + c.h + '</td><td class="l">' + esc(LBL[k] || k) + '</td><td class="n' + (c.a > c.h ? ' lead' : '') + '">' + c.a + '</td></tr>'; });
+    h += '</table>';
+    var top = Object.keys(ply).map(function(k){ return ply[k]; }).sort(function(a, b){ return b.n - a.n; }).slice(0, 6);
+    if(top.length){
+      h += '<div class="spp">';
+      top.forEach(function(p){
+        var bits = Object.keys(p.t).sort(function(a, b){ return (pt[b] || 0) - (pt[a] || 0) || p.t[b] - p.t[a]; }).map(function(t){ return (LBL[t] || t) + (p.t[t] > 1 ? ' ' + p.t[t] + '×' : ''); });
+        h += '<div><i style="background:' + col(p.side) + '"></i><b>' + esc(p.who) + '</b><span>' + esc(bits.join(', ')) + '</span></div>';
+      });
+      h += '</div>';
+    }
+    return h;
+  }
   function scoreNow(){
     var pt = PTS[sport()] || {}, h = 0, a = 0, own = sport() === 'fussball' ? {eigentor:1} : {};
     (ST.events || []).forEach(function(e){
@@ -335,7 +377,7 @@ body.nocam #plist{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
     $('sc').textContent = scoreNow();
     $('sportn').textContent = SPN[sport()] || '';
     $('tabH').textContent = tfull('h') + ' (' + parseRoster('h').length + ')'; $('tabA').textContent = tfull('a') + ' (' + parseRoster('a').length + ')'; $('kadN').textContent = parseRoster('h').length + ' | ' + parseRoster('a').length;
-    tickHtml(); fillPads(); paintList(); paintClock();
+    tickHtml(); var sp = $('spick'), sh = spickHtml(); if(sp._h !== sh){ sp._h = sh; sp.innerHTML = sh; } fillPads(); paintList(); paintClock();
   }
   function paintClock(){
     var b = Number(ST.baseMs) || 0, s = Math.max(0, Math.floor((b + (ST.startedAt ? NOW() - ST.startedAt : 0)) / 1000)), m = Math.floor(s / 60);

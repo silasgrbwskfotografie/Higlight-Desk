@@ -124,7 +124,7 @@ label.ck input{width:18px;height:18px;accent-color:var(--goal)}
 <path d="M228 238 L228 274 L270 256 Z" fill="#fff"/>
 </g></svg>Highlight Desk</span><span class="live" id="live"><i></i>AUF SENDUNG</span><span id="authname"></span><div class="navw"><button type="button" id="navbtn" aria-haspopup="true" aria-expanded="false">Menü <span aria-hidden="true">&#9662;</span></button><div id="navmenu" hidden><div class="mgrp"><span class="mg">Live</span><a href="/">Tagger</a><a href="/handy">Handy-Tagger</a><a href="/kommentator">Kommentator</a><a href="/sponsoren" class="cur">Sponsoren</a></div><div class="mgrp"><span class="mg">Clips</span><a href="/replays">Replay-Editor</a><a href="/highlights">Highlight-Editor</a></div><div class="mgrp"><span class="mg">Stream und Social</span><a href="/stream">Stream</a></div><div class="mgrp"><span class="mg">Spiel und Team</span><a href="/trainer">Analyse</a><a href="/vereine" class="cur">Mannschaften</a></div><div class="mgrp"><span class="mg">System</span><a href="/sicherung">Sicherung</a><a href="/anleitung">Anleitung</a></div><div class="mgrp acc"><a href="/settings" id="authset">Einstellungen</a><a id="authusers" href="/users" hidden>Benutzer</a><a href="#" id="authout">Abmelden</a><a href="#" id="authquit" data-quit>Programm beenden</a></div></div></div></div>
 <div class="wrap">
-<h1>Technik Monitor</h1>
+<h1>Technik Monitor <a class="hq" href="/anleitung#t=Technik%20Monitor" target="_blank" rel="noopener" title="Hilfe dazu in der Anleitung">?</a></h1>
 <p class="sub">Live Werte von OBS und dem Sender PC. Bei Problemen warnt Highlight Desk, bevor der Stream abbricht (Meldung oben auf allen Seiten, Ton auf Wunsch).</p>
 <div class="wl" id="wl"></div>
 <div class="tiles" id="tiles"></div>
@@ -132,6 +132,20 @@ label.ck input{width:18px;height:18px;accent-color:var(--goal)}
   <div class="chart"><h3><span>Upload (Mbit/s)</span><span id="cUp"></span></h3><canvas id="gUp"></canvas></div>
   <div class="chart"><h3><span>Verlorene Frames (% in 30 s) und Netzstau</span><span id="cDrop"></span></h3><canvas id="gDrop"></canvas></div>
   <div class="chart"><h3><span>CPU und Grafikkarte (%)</span><span id="cCpu"></span></h3><canvas id="gCpu"></canvas></div>
+</div>
+<h2>Kamera (Canon CCAPI) <a class="hq" href="/anleitung#t=Kamera" target="_blank" rel="noopener" title="Hilfe dazu in der Anleitung">?</a></h2>
+<div class="card" style="display:grid;gap:10px" id="camCard">
+  <p class="hint" style="margin:0">Akku, Speicherkarte und Temperatur der Kamera im Blick, Warnung oben auf allen Seiten. Dazu Belichtung aus der Ferne. Die Kamera muss für CCAPI freigeschaltet und im selben Netz sein (im Router eine feste IP geben).</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <label class="ck" style="margin:0"><input type="checkbox" id="camOn"> Kamera verbinden</label>
+    <input type="text" id="camHost" placeholder="z. B. 192.168.178.60" style="max-width:240px">
+    <button class="go" id="camSave" type="button">Speichern und testen</button>
+    <span class="hint" id="camSt" style="margin:0"></span>
+  </div>
+  <div class="tiles" id="camTiles" style="margin:0"></div>
+  <div id="camSet" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px"></div>
+  <div id="camPre" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"></div>
+  <p class="hint" style="margin:0">Voreinstellung anlegen: Werte oben einstellen, dann bei Sonne, Bewölkt oder Flutlicht auf "speichern". Danach reicht ein Klick auf den Namen. Manche Werte sperrt die Kamera je nach Modus (zum Beispiel Blende bei Automatik), dann bleibt das Feld leer.</p>
 </div>
 <h2>Generalprobe für OBS</h2>
 <div class="card" style="display:grid;gap:10px;max-width:560px">
@@ -146,14 +160,14 @@ label.ck input{width:18px;height:18px;accent-color:var(--goal)}
   <div><button class="go" id="tSave">Speichern</button></div>
   <p class="hint" style="margin:0">Gelb: Upload unter 80 Prozent der Referenz, mehr als 1 Prozent verlorene Frames, Netzstau über 25 Prozent, CPU über 85 Prozent. Rot: unter 50 Prozent, über 5 Prozent, über 60 Prozent, CPU über 95 Prozent. Warnungen erscheinen erst nach etwa 6 Sekunden, damit nichts flackert. Das LTE Signal folgt, sobald das Gerät bekannt ist.</p>
 </div>
-<h2>Stream Deck (nur American Football)</h2>
+<h2>Stream Deck (nur American Football) <a class="hq" href="/anleitung#t=Stream%20Deck" target="_blank" rel="noopener" title="Hilfe dazu in der Anleitung">?</a></h2>
 <div class="card" style="display:grid;gap:10px" id="sdCard">
   <p class="hint" style="margin:0">Am schnellsten: "Fertiges Profil laden" und die Datei doppelt anklicken, dann importiert die Stream Deck Software alle 32 Tasten. Von Hand geht es so: Pro Taste legst du in der Stream Deck Software die Aktion "Website" (Ordner System) auf die Taste, fügst die Adresse ein und setzt den Haken "GET Anfrage im Hintergrund" (heißt je nach Version leicht anders), damit sich kein Browserfenster öffnet. Titel und Symbol wählst du frei. Die Tasten wirken nur, wenn der Tagger offen ist und die Sportart American Football eingestellt ist. Heim ist die linke Mannschaft im Tagger.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="go" id="sdNew" type="button">Zugang erzeugen</button><button id="sdOff" type="button" hidden>Ausschalten</button><a id="sdProf" href="/api/sd/profile" download hidden style="text-decoration:none"><button class="go" type="button">Fertiges Profil laden</button></a><button id="sdAll" type="button" hidden>Alle Adressen kopieren</button><span class="hint" id="sdState" style="margin:0"></span></div>
   <div id="sdGrid" style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px"></div>
   <p class="hint" style="margin:0">Die Adressen enthalten einen geheimen Zugang. Wer sie kennt, kann Down, Distance und Spielzüge steuern. Gib sie nicht weiter. Mit "Zugang erzeugen" wird ein neuer Zugang angelegt und der alte ungültig. Läuft das Stream Deck auf einem anderen PC als Highlight Desk, öffne diese Seite dort unter der Adresse dieses PCs, dann stimmen die Adressen.</p>
 </div>
-<h2>Webseite (Emden Tigers Hub)</h2>
+<h2>Webseite (Emden Tigers Hub) <a class="hq" href="/anleitung#t=Webseite" target="_blank" rel="noopener" title="Hilfe dazu in der Anleitung">?</a></h2>
 <div class="card" style="display:grid;gap:10px;max-width:560px" id="hubCard">
   <label class="ck" style="margin:0"><input type="checkbox" id="hEn"> Spielstand an die Webseite senden</label>
   <label class="fl" style="margin:0">Adresse des Hubs<input type="text" id="hUrl" placeholder="https://hub.beispiel.de" autocomplete="off"></label>
@@ -173,6 +187,43 @@ label.ck input{width:18px;height:18px;accent-color:var(--goal)}
   document.getElementById('probeGo').onclick = function(){ var b = this; b.disabled = true;
     fetch('/api/probe', {method:'POST'}).then(function(r){ return r.json(); }).then(function(j){ toast(j.ok ? 'Generalprobe läuft, schau in OBS' : 'Generalprobe ging nicht'); })
     .catch(function(){ toast('Server nicht erreichbar'); }).then(function(){ setTimeout(function(){ b.disabled = false; }, 35000); }); };
+  // ---------- Kamera (Canon CCAPI) ----------
+  var CAMN = {iso:'ISO', tv:'Verschlusszeit', av:'Blende', wb:'Weißabgleich'}, PRE = [['sonne','Sonne'],['bewoelkt','Bewölkt'],['flutlicht','Flutlicht']];
+  var WBN = {auto:'Auto', awbwhite:'Auto (Weiß)', daylight:'Tageslicht', shade:'Schatten', cloudy:'Bewölkt', tungsten:'Kunstlicht', whitefluorescent:'Leuchtstoff', flash:'Blitz', colortemp:'Farbtemperatur', custom:'Manuell'};
+  function camLbl(k, v){ return k === 'wb' ? (WBN[v] || v) : v; }
+  function camPost(u, b){ return fetch(u, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(b || {})}).then(function(r){ return r.json(); }); }
+  function camPaint(d){
+    var c = d.cam || {}, st = d.settings || {};
+    if(!camPaint.set){ camPaint.set = 1; $('camOn').checked = st.enabled; $('camHost').value = st.host || ''; }
+    $('camSt').textContent = !st.enabled ? 'Aus' : c.ok ? 'Verbunden' + (c.model ? ': ' + c.model : '') : c.ok === false ? c.err : 'Verbinde ...';
+    var on = st.enabled && c.ok, b = c.battery, lvB = b == null || c.power === 'netz' ? '' : b <= 10 ? 'crit' : b <= 25 ? 'warn' : '';
+    var t = c.temp || '', lvT = !t || t === 'normal' ? '' : (/^(disable|restriction)/.test(t) || /down/.test(t)) ? 'crit' : 'warn';
+    $('camTiles').innerHTML = on ? tile('Kamera Akku', c.power === 'netz' ? 'Netzteil' : b == null ? '–' : b + ' %', c.model || '', lvB) +
+      tile('Speicherkarte', c.card ? f1(c.freeGb) + ' GB' : 'keine Karte', c.card ? 'frei' : 'für HDMI nicht nötig', c.card && c.freeGb < 4 ? 'warn' : '') +
+      tile('Temperatur', !t ? '–' : (c.tempText || t), 'laut Kamera', lvT) : '';
+    var box = $('camSet'), sets = c.settings || {};
+    if(!on){ box.innerHTML = ''; $('camPre').innerHTML = ''; return; }
+    ['iso','tv','av','wb'].forEach(function(k){
+      var s = sets[k]; if(!s) return;
+      var sel = document.getElementById('cs_' + k);
+      if(!sel){ var l = document.createElement('label'); l.className = 'fl'; l.style.margin = '0'; l.textContent = CAMN[k];
+        sel = document.createElement('select'); sel.id = 'cs_' + k; sel.onchange = function(){ var v = this.value; camPost('/api/cam/set', {key:k, value:v}).then(function(j){ toast(j.ok ? CAMN[k] + ' gesetzt' : j.error); camLoad(); }); };
+        l.appendChild(sel); box.appendChild(l); }
+      var opts = (s.ability && s.ability.length ? s.ability : [s.value]).join('|');
+      if(sel.dataset.o !== opts){ sel.dataset.o = opts; sel.innerHTML = opts.split('|').map(function(v){ return '<option value="' + v.replace(/"/g, '&quot;') + '">' + camLbl(k, v) + '</option>'; }).join(''); }
+      if(document.activeElement !== sel) sel.value = s.value; sel.disabled = !(s.ability && s.ability.length);
+    });
+    var ph = PRE.map(function(p){ var has = st.presets && st.presets[p[0]];
+      return '<span style="display:inline-flex"><button type="button" data-a="apply" data-n="' + p[0] + '"' + (has ? ' class="go"' : ' disabled') + '>' + p[1] + '</button><button type="button" data-a="save" data-n="' + p[0] + '" title="Aktuelle Werte speichern">speichern</button></span>'; }).join('');
+    if($('camPre').dataset.h !== ph){ $('camPre').dataset.h = ph; $('camPre').innerHTML = ph; }
+  }
+  function camLoad(){ fetch('/api/cam', {cache:'no-store'}).then(function(r){ return r.json(); }).then(camPaint).catch(function(){}); }
+  $('camPre').addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return;
+    camPost('/api/cam/preset', {action:b.dataset.a, name:b.dataset.n}).then(function(j){ toast(j.ok ? (b.dataset.a === 'save' ? 'Voreinstellung gespeichert' : 'Voreinstellung übernommen') : j.error); camLoad(); }); });
+  $('camSave').addEventListener('click', function(){ var bt = this; bt.disabled = true; $('camSt').textContent = 'Teste ...';
+    camPost('/api/cam/settings', {enabled:$('camOn').checked, host:$('camHost').value.trim()}).then(function(j){
+      if(!j.ok){ toast(j.error); return; } return camPost('/api/cam/test').then(camPaint); }).catch(function(){ toast('Server nicht erreichbar'); }).then(function(){ bt.disabled = false; }); });
+  camLoad(); setInterval(camLoad, 5000);
   function toast(t){ var e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ e.classList.remove('on'); }, 2400); }
   function tile(label, val, sub, lv){ return '<div class="tile ' + (lv || '') + '"><small>' + label + '</small><b>' + val + '</b><span>' + (sub || '&nbsp;') + '</span></div>'; }
   function f1(v){ return v == null ? '–' : (Math.round(v * 10) / 10).toString().replace('.', ','); }

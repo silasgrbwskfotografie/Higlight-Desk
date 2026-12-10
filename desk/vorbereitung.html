@@ -91,6 +91,9 @@ html.embed #authbar,html.embed #ph1,html.embed #pintro{display:none !important}h
 <div id="formwrap">
 <p class="msg" id="pintro">Beantworte die Fragen vor dem Spiel. Mit einem Klick am Ende ist alles eingestellt: Sportart, Mannschaften mit Kader und Logo, Spielinfo, Spielzeit und Ablauf.</p>
 
+<div class="card step" style="border-color:var(--goal)"><h2>Vorlage <a class="hq" href="/anleitung#t=Vorbereitung" target="_blank" rel="noopener" title="Hilfe dazu in der Anleitung">?</a></h2>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><select id="tpl" style="flex:1;min-width:160px"><option value="">Vorlage wählen ...</option></select><button class="go" id="tplLoad" type="button">Laden</button><button type="button" id="tplSave">Als Vorlage speichern</button><button type="button" id="tplDel" title="Gewählte Vorlage löschen">Löschen</button></div>
+<p class="hint">Eine Vorlage merkt sich alles auf dieser Seite (Sportart, Mannschaften, Spielinfo, Spielzeit, Ablauf) und welche Sponsoren aktiv sind. Zum Beispiel eine für die Emden Tigers und eine für FT Groß-Midlum.</p></div>
 <div class="card step"><h2><i>1</i>Sportart</h2><div class="sports" id="sports"></div></div>
 
 <div class="card step" id="fdcard" hidden style="border-color:var(--line2)"><h2>Von Fussball.de laden</h2>
@@ -297,6 +300,8 @@ html.embed #authbar,html.embed #ph1,html.embed #pintro{display:none !important}h
   }
   hubLoad();
 
+  var TPLSP = null;
+  function curForm(){ return {sport:sport, h:{c:$('hc').value, t:$('ht').value, n:$('hn').value, s:$('hs').value, col:$('hcol').value}, a:{c:$('ac').value, t:$('at').value, n:$('an').value, s:$('as').value, col:$('acol').value}, liga:$('liga').value, ort:$('ort').value, sid:$('sid').value, alt:$('alt').value, zeit:$('zeit').value}; }
   function sideData(sd){
     var cid = $(sd + 'c').value;
     if(cid) return {club:cid, team:$(sd + 't').value};
@@ -306,18 +311,43 @@ html.embed #authbar,html.embed #ph1,html.embed #pintro{display:none !important}h
     var info = infoText(), nH = sideName('h'), nA = sideName('a');
     if(nH === nA && !confirm('Heim und Gast haben denselben Namen. Trotzdem einrichten?')) return;
     if($('reset').checked && (ST.events || []).length && !confirm('Es gibt noch ' + ST.events.length + ' Markierungen vom letzten Spiel. Sie werden zurückgesetzt (vorher gesichert). Fortfahren?')) return;
-    var form = {sport:sport, h:{c:$('hc').value, t:$('ht').value, n:$('hn').value, s:$('hs').value, col:$('hcol').value}, a:{c:$('ac').value, t:$('at').value, n:$('an').value, s:$('as').value, col:$('acol').value}, liga:$('liga').value, ort:$('ort').value, sid:$('sid').value, alt:$('alt').value, zeit:$('zeit').value};
+    var form = curForm();
     $('run').disabled = true;
-    fetch('/api/prep', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sport:sport, len:+$('len').value, info:info, askPlayer:$('askP').checked, replay:$('rpl').checked, goalOverlay:$('goal').checked, reset:$('reset').checked, home:sideData('h'), away:sideData('a'), form:form})})
+    fetch('/api/prep', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sport:sport, len:+$('len').value, info:info, askPlayer:$('askP').checked, replay:$('rpl').checked, goalOverlay:$('goal').checked, reset:$('reset').checked, home:sideData('h'), away:sideData('a'), form:form, sponsors:TPLSP || undefined})})
       .then(function(r){ return r.json(); }).then(function(j){
         $('run').disabled = false;
         if(!j.ok){ toast(j.error || 'Fehler beim Einrichten'); return; }
         $('done').innerHTML = '<b style="color:var(--goal)">Fertig.</b> ' + esc(nH) + ' gegen ' + esc(nA) + ' (' + SP[sport].n + ') ist eingerichtet. Offene Tagger-Fenster laden den Stand von selbst. <a href="/" style="color:var(--goal);font-weight:800">Zum Tagger</a>';
-        toast('Spiel eingerichtet'); hubLink(); HUBSEL = null; load(true);
+        TPLSP = null; toast('Spiel eingerichtet'); hubLink(); HUBSEL = null; load(true);
         if(START){ setTimeout(function(){ location.href = '/'; }, 1400); }
       }).catch(function(){ $('run').disabled = false; toast('Keine Verbindung'); });
   });
 
+  function fillForm(F, O){
+    sport = F.sport || O.sport || 'fussball'; if(!SP[sport]) sport = 'fussball';
+    paintSports(); fillSide('h', F.h && F.h.c !== undefined ? F.h.c : undefined, F.h && F.h.t); fillSide('a', F.a && F.a.c !== undefined ? F.a.c : undefined, F.a && F.a.t);
+    ['liga', 'ort', 'sid', 'alt', 'zeit'].forEach(function(k){ if(F[k] != null) $(k).value = F[k]; });
+    ['h', 'a'].forEach(function(sd){ var f = F[sd] || {}; if(f.n != null) $(sd + 'n').value = f.n; if(f.s != null) $(sd + 's').value = f.s; if(f.col) $(sd + 'col').value = f.col; });
+    if(F.len) $('len').value = F.len;
+    $('askP').checked = O.askPlayer !== false; $('rpl').checked = O.replay !== false; $('goal').checked = O.goalOverlay !== false;
+  }
+  function paintTpl(){ var v = $('tpl').value; $('tpl').innerHTML = '<option value="">Vorlage wählen ...</option>' + (H.templates || []).map(function(t){ return '<option>' + esc(t.name) + '</option>'; }).join(''); $('tpl').value = v; }
+  function tplPost(b){ return fetch('/api/prep/template', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(b)}).then(function(r){ return r.json(); }).then(function(j){ if(j.ok){ H.templates = j.templates; paintTpl(); } return j; }); }
+  $('tplLoad').addEventListener('click', function(){
+    var t = (H.templates || []).filter(function(x){ return x.name === $('tpl').value; })[0]; if(!t){ toast('Erst eine Vorlage wählen'); return; }
+    var x = t.data; fillForm(x.form || {}, x.form ? x : {}); TPLSP = x.sponsors || null; preview(); check();
+    toast('Vorlage geladen. Prüfen und auf "Spiel einrichten" klicken.');
+  });
+  $('tplSave').addEventListener('click', function(){
+    var n = prompt('Name der Vorlage (z. B. Emden Tigers Heimspiel):', $('tpl').value || sideName('h')); if(!n) return;
+    fetch('/api/sponsoren', {cache:'no-store'}).then(function(r){ return r.json(); }).catch(function(){ return {}; }).then(function(sp){
+      var data = {form:curForm(), len:+$('len').value, askPlayer:$('askP').checked, replay:$('rpl').checked, goalOverlay:$('goal').checked,
+        sponsors:(sp.sponsors || []).filter(function(s){ return s.active; }).map(function(s){ return s.id; })};
+      data.form.len = data.len; data.form.zeit = $('zeit').value;
+      return tplPost({action:'save', name:n.trim(), data:data}).then(function(j){ if(j.ok){ $('tpl').value = n.trim(); toast('Vorlage gespeichert'); } else toast(j.error); });
+    });
+  });
+  $('tplDel').addEventListener('click', function(){ var n = $('tpl').value; if(!n || !confirm('Vorlage "' + n + '" löschen?')) return; tplPost({action:'delete', name:n}).then(function(j){ toast(j.ok ? 'Vorlage gelöscht' : j.error); }); });
   function load(keep){
     Promise.all([fetch('/api/clubs', {cache:'no-store'}).then(function(r){ return r.json(); }), fetch('/state', {cache:'no-store'}).then(function(r){ return r.json(); }), fetch('/api/prep', {cache:'no-store'}).then(function(r){ return r.json(); })]).then(function(r){
       D = r[0]; ST = r[1] || {}; H = r[2] || {};
@@ -330,15 +360,10 @@ html.embed #authbar,html.embed #ph1,html.embed #pintro{display:none !important}h
         $('keepBtn').onclick = function(){ location.href = '/'; };
         $('newBtn').onclick = function(){ $('startbox').hidden = true; $('formwrap').hidden = false; window.scrollTo(0, 0); };
       }
-      sport = H.sport || ST.sport || 'fussball'; if(!SP[sport]) sport = 'fussball';
-      paintSports(); fillSide('h', H.h && H.h.c !== undefined ? H.h.c : undefined, H.h && H.h.t); fillSide('a', H.a && H.a.c !== undefined ? H.a.c : undefined, H.a && H.a.t);
-      ['liga', 'ort', 'sid', 'alt'].forEach(function(k){ if(H[k]) $(k).value = H[k]; });
-      if(H.zeit) $('zeit').value = H.zeit;
-      ['h', 'a'].forEach(function(sd){ var f = H[sd] || {}; if(f.n) $(sd + 'n').value = f.n; if(f.s) $(sd + 's').value = f.s; if(f.col) $(sd + 'col').value = f.col; });
+      fillForm(H, ST);
       var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); $('dat').value = d.toISOString().slice(0, 10);
-      $('askP').checked = ST.askPlayer !== false; $('rpl').checked = ST.replay !== false; $('goal').checked = ST.goalOverlay !== false;
       $('reset').checked = true;
-      preview(); check();
+      paintTpl(); preview(); check();
     });
   }
   fetch('/api/auth', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(a){

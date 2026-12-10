@@ -90,6 +90,8 @@ FT Groß-Midlum Clips bekommen im Highlight Editor immer den roten Hintergrund.
 - Standard OBS WebSocket Passwort: `highlight-desk`, änderbar in den Einstellungen unter System.
 - Installer lassen die ffmpeg Version wählen (neueste oder 7.1.1) und prüfen automatisch, welche läuft.
   Der Streaming PC "highlight-desk" hat eine GTX 1060 6GB mit Treiber 581.57: NVENC geht nur mit ffmpeg 7.1.1.
+- Updates für Highlight Desk (ab 2.54.0): Installierte Programme prüfen beim Start die GitHub Tags `desk-vX.Y.Z`.
+  Ein Tag ist eine Veröffentlichung an alle Geräte, also nur nach Silas' Freigabe setzen und pushen.
 - Viewer: Portable exe und zusätzlich Installer. An Kunden: eine ZIP mit Viewer, eine separate ZIP mit dem Spiel.
 - Silas kann exe Dateien aus dem Chat oft nicht herunterladen. Bei Claude Code einfach lokal in einen
   Ordner `dist/` bauen.
