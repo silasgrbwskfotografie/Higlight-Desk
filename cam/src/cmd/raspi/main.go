@@ -125,10 +125,15 @@ func (a *app) target() string {
 }
 
 // mpvBase sind die Einstellungen für beide mpv-Aufrufe: Vollbild direkt auf
-// dem Bildschirm, ohne Bedienelemente und ohne Tastatur.
+// dem Bildschirm, ohne Bedienelemente und ohne Tastatur. In einer
+// Desktop-Sitzung (z. B. RDP auf eine Test-VM) stattdessen ein Fenster.
 func (a *app) mpvBase() []string {
-	return []string{"--vo=" + a.vo, "--gpu-context=drm", "--fs", "--no-osc", "--osd-level=0",
-		"--no-input-default-bindings", "--input-terminal=no", "--no-terminal", "--no-audio"}
+	out := []string{"--vo=" + a.vo, "--gpu-context=drm", "--fs"}
+	if os.Getenv("DISPLAY") != "" || os.Getenv("WAYLAND_DISPLAY") != "" {
+		out = []string{"--vo=" + a.vo, "--title=Highlight-Desk Cam Empfänger", "--force-window=yes"}
+	}
+	return append(out, "--no-osc", "--osd-level=0",
+		"--no-input-default-bindings", "--input-terminal=no", "--no-terminal", "--no-audio")
 }
 
 func (a *app) showNoSignal() {

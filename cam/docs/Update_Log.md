@@ -1,5 +1,9 @@
 # Highlight-Desk Cam: Update Log
 
+## Version 1.2.2 (10.12.2026)
+- Raspberry-Pi-Empfänger: Läuft er in einer Desktop-Sitzung (zum Beispiel per RDP auf eine Ubuntu-Test-VM), zeigt er das Bild in einem normalen Fenster statt direkt auf dem Bildschirm. Auf dem Pi ohne Desktop ändert sich nichts.
+- Geprüft: automatischer Test der mpv-Einstellungen mit und ohne Desktop, für linux/amd64 gebaut. NICHT in einer echten RDP-Sitzung getestet.
+
 ## Version 1.2.1 (10.12.2026)
 - Update: Die geladene Datei (Setup bzw. Pi-Programm) wird zusätzlich mit der SHA-256-Prüfsumme verglichen, die GitHub zu jedem Anhang angibt. Eine beschädigte Datei mit richtiger Größe wird so erkannt und nicht installiert. Meldet der Server beim Download einen anderen Dateinamen als erwartet, wird ebenfalls abgebrochen.
 - Geprüft: automatische Tests auf Windows mit nachgebautem GitHub (richtige Datei, falsche Prüfsumme bei gleicher Größe, anderer Dateiname vom Server, dazu alle Tests aus 1.2.0 für core, Raspberry Pi und Windows-Oberfläche). Für linux/arm64 gebaut. NICHT gegen das echte GitHub und nicht auf einem Raspberry Pi getestet.

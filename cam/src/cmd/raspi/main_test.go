@@ -140,3 +140,16 @@ func TestFindsRealSenderAndPlays(t *testing.T) {
 		t.Fatalf("mpv bekam %q", got)
 	}
 }
+
+func TestMpvBaseFenster(t *testing.T) {
+	a := &app{vo: "gpu"}
+	t.Setenv("DISPLAY", "")
+	t.Setenv("WAYLAND_DISPLAY", "")
+	if s := strings.Join(a.mpvBase(), " "); !strings.Contains(s, "--gpu-context=drm") || !strings.Contains(s, "--fs") {
+		t.Errorf("ohne Desktop erwartet DRM-Vollbild: %s", s)
+	}
+	t.Setenv("DISPLAY", ":10")
+	if s := strings.Join(a.mpvBase(), " "); strings.Contains(s, "drm") || strings.Contains(s, "--fs") {
+		t.Errorf("im Desktop erwartet Fenster: %s", s)
+	}
+}
