@@ -35,15 +35,14 @@ jobs:
 
       - name: Werkzeuge (NSIS, mingw-w64, rsrc)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends nsis mingw-w64 unzip
+          for i in 1 2 3; do sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends nsis mingw-w64 unzip && break; sleep 20; done
           go install github.com/akavel/rsrc@latest
 
       - name: ffmpeg laden (gyan.dev essentials, nicht im Repo)
         run: |
           for v in 9.0.2 7.1.1; do
             d=third_party/ffmpeg/$([ $v = 7.1.1 ] && echo 7.1.1 || echo latest)
-            curl -fsSL -o /tmp/ff.zip "https://github.com/GyanD/codexffmpeg/releases/download/$v/ffmpeg-$v-essentials_build.zip"
+            curl -fsSL --retry 3 -o /tmp/ff.zip "https://github.com/GyanD/codexffmpeg/releases/download/$v/ffmpeg-$v-essentials_build.zip"
             mkdir -p "$d"
             unzip -j -o /tmp/ff.zip '*/bin/ffmpeg.exe' -d "$d"
           done
