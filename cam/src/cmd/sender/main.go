@@ -178,6 +178,7 @@ func main() {
 		os.Exit(1)
 	}
 	a.view.Widget = a.pvW
+	gui.ClipChildren(a.pvW.Parent())
 	gui.SetIcon(a.mw)
 	a.devCB.SetModel([]string{a.set.Device, testLabel})
 	a.devCB.SetCurrentIndex(0)

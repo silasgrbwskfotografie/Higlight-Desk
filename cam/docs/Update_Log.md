@@ -1,5 +1,9 @@
 # Highlight-Desk Cam: Update Log
 
+## Version 1.3.1 (10.12.2026)
+- Sender und Empfänger: Die Vorschau bzw. das Bild flackerte jede Sekunde, weil das Fenster beim Aktualisieren der Statuszeile über das Bild malte. Behoben.
+- Geprüft: für Windows gebaut, Programm startet. Das Flackern selbst ist NICHT mit einer Kamera nachgeprüft.
+
 ## Version 1.3.0 (10.12.2026)
 - Neu: Raspberry-Pi-Empfänger auf einem Linux mit Desktop (zum Beispiel Ubuntu-Test-VM per RDP). install.sh erkennt den Desktop und richtet den Empfänger als festes Programm ein: Eintrag im Startmenü, Start nach jeder Anmeldung, Neustart nach einem Update. Das Bild erscheint im Fenster über die einfache Ausgabe x11, die auch ohne Grafikbeschleunigung läuft. Auf dem Pi ohne Desktop bleibt alles wie bisher.
 - Startet mpv nicht, verbindet sich der Empfänger erst nach 5 Sekunden neu statt jede Sekunde. Vorher flackerte dadurch die Anzeige im Sender.

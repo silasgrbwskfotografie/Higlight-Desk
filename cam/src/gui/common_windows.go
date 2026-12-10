@@ -21,6 +21,15 @@ import (
 	"hdcam/core"
 )
 
+// ClipChildren verhindert, dass die Fenster um w herum beim Neuzeichnen
+// (z. B. wenn sich ein Statustext ändert) über das Videobild malen. Ohne
+// WS_CLIPCHILDREN flackert die Vorschau.
+func ClipChildren(w walk.Window) {
+	for h := w.Handle(); h != 0; h = win.GetParent(h) {
+		win.SetWindowLong(h, win.GWL_STYLE, win.GetWindowLong(h, win.GWL_STYLE)|win.WS_CLIPCHILDREN)
+	}
+}
+
 // ---------- Pfade ----------
 
 func ExeDir() string {

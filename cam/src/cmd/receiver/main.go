@@ -136,6 +136,7 @@ func main() {
 		os.Exit(1)
 	}
 	a.view.Widget = a.videoW
+	gui.ClipChildren(a.videoW.Parent())
 	gui.SetIcon(a.mw)
 
 	// Doppelklick ins Bild = Vollbild, Esc = zurück

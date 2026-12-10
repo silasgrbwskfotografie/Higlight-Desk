@@ -1,6 +1,6 @@
 # Highlight-Desk Cam: Projektdokumentation
 
-Stand: 10.12.2026, Version 1.3.0
+Stand: 10.12.2026, Version 1.3.1
 
 Diese Datei fasst zusammen, was im Chat entwickelt, entschieden, getestet und behoben wurde.
 
@@ -96,6 +96,7 @@ Die vollständige Liste steht in `Update_Log.md`.
 - **1.2.1** Update prüft zusätzlich die SHA-256-Prüfsumme und den Dateinamen vom Server.
 - **1.2.2** Pi-Empfänger zeigt in einer Desktop-Sitzung (RDP) ein Fenster.
 - **1.3.0** Pi-Empfänger als festes Programm auf Linux mit Desktop (Startmenü, Autostart, Fenster über x11).
+- **1.3.1** Flackern der Vorschau in Sender und Empfänger behoben.
 
 ## 4. Probleme und Lösungen
 
