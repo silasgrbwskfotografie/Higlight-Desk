@@ -9,7 +9,7 @@
 | Empfänger (Windows, Kommentator) | `src/cmd/receiver` | `Highlight-Desk-Cam-Empfaenger-Setup-VERSION.exe` |
 | Raspberry Pi Empfänger (Monitor Kameramann) | `src/cmd/raspi`, Skripte in `raspi/` | `hdcam-raspi-arm64`, `Highlight-Desk-Cam-Raspi-VERSION.zip` |
 
-Version: steht in `src/core/proto.go` (`Version = "..."`), zurzeit **1.2.0**.
+Version: steht in `src/core/proto.go` (`Version = "..."`), zurzeit **1.2.1**.
 Dokumentation: `docs/Projektdokumentation.md`, `docs/Anleitung.md`, `docs/Update_Log.md`,
 Pi: `raspi/Anleitung.md`.
 
@@ -29,7 +29,7 @@ mit dem Tag-Präfix `cam-v` und bieten ein neueres Release zum Installieren an.
    `docs/Update_Log.md` wird der Text des Releases ("Was ist neu").
 3. Committen und nach `main` pushen.
 4. Erst nach Freigabe durch Silas den Tag setzen und pushen, z. B.:
-   `git tag cam-v1.2.0` und `git push origin cam-v1.2.0`.
+   `git tag cam-v1.2.1` und `git push origin cam-v1.2.1`.
    Der Tag muss genau zur Version in `proto.go` passen, sonst bricht der Workflow ab.
 5. Der Workflow baut beide Setups und das Pi-Paket und veröffentlicht das Release.
    Ab dann sehen alle Geräte den Hinweis.

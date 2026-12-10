@@ -2,6 +2,8 @@ package core
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -26,7 +28,12 @@ func TestNewerVersion(t *testing.T) {
 func fakeGitHub(t *testing.T, releases string, body []byte) *httptest.Server {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/repos/"+UpdateRepo+"/releases", func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, releases) })
-	mux.HandleFunc("/dl/", func(w http.ResponseWriter, r *http.Request) { w.Write(body) })
+	mux.HandleFunc("/dl/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/dl/umbenannt.exe" { // Server meldet einen anderen Dateinamen
+			w.Header().Set("Content-Disposition", "attachment; filename=boese.exe")
+		}
+		w.Write(body)
+	})
 	s := httptest.NewServer(mux)
 	t.Cleanup(s.Close)
 	t.Setenv("HDCAM_UPDATE_API", s.URL)
@@ -67,7 +74,9 @@ func TestDownloadAsset(t *testing.T) {
 	s := fakeGitHub(t, "[]", body)
 	dir := t.TempDir()
 	dst := filepath.Join(dir, "setup.exe")
-	ok := ReleaseAsset{Name: "setup.exe", Size: int64(len(body)), URL: s.URL + "/dl/setup.exe"}
+	sum := sha256.Sum256(body)
+	digest := "sha256:" + hex.EncodeToString(sum[:])
+	ok := ReleaseAsset{Name: "setup.exe", Size: int64(len(body)), URL: s.URL + "/dl/setup.exe", Digest: digest}
 	if err := DownloadAsset(context.Background(), ok, dst); err != nil {
 		t.Fatal(err)
 	}
@@ -79,6 +88,8 @@ func TestDownloadAsset(t *testing.T) {
 		"zu groß":         {Name: "setup.exe", Size: 3, URL: s.URL + "/dl/setup.exe"},
 		"falscher Name":   {Name: "setup.exe", Size: int64(len(body)), URL: s.URL + "/dl/anderes.exe"},
 		"leer im Release": {Name: "setup.exe", Size: 0, URL: s.URL + "/dl/setup.exe"},
+		"kaputter Inhalt": {Name: "setup.exe", Size: int64(len(body)), URL: s.URL + "/dl/setup.exe", Digest: "sha256:" + hex.EncodeToString(make([]byte, 32))},
+		"Server-Name":     {Name: "umbenannt.exe", Size: int64(len(body)), URL: s.URL + "/dl/umbenannt.exe", Digest: digest},
 	} {
 		os.Remove(dst)
 		if err := DownloadAsset(context.Background(), a, dst); err == nil {

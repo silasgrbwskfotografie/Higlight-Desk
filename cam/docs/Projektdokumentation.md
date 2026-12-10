@@ -1,6 +1,6 @@
 # Highlight-Desk Cam: Projektdokumentation
 
-Stand: 10.12.2026, Version 1.2.0
+Stand: 10.12.2026, Version 1.2.1
 
 Diese Datei fasst zusammen, was im Chat entwickelt, entschieden, getestet und behoben wurde.
 
@@ -93,6 +93,7 @@ Die vollständige Liste steht in `Update_Log.md`.
 - **1.1.0** Raspberry Pi als Monitor-Empfänger (mpv auf DRM/KMS, systemd-Dienst, Installationsskript).
 - **1.1.1** Pi-Empfänger auch auf Ubuntu x86_64 (VM) testbar, Einstellung HDCAM_VO.
 - **1.2.0** Update über GitHub Releases (Tag `cam-vX.Y.Z`) für Sender, Empfänger und Raspberry Pi, Release-Workflow `.github/workflows/cam-release.yml`.
+- **1.2.1** Update prüft zusätzlich die SHA-256-Prüfsumme und den Dateinamen vom Server.
 
 ## 4. Probleme und Lösungen
 

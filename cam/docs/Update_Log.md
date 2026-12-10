@@ -1,5 +1,9 @@
 # Highlight-Desk Cam: Update Log
 
+## Version 1.2.1 (10.12.2026)
+- Update: Die geladene Datei (Setup bzw. Pi-Programm) wird zusätzlich mit der SHA-256-Prüfsumme verglichen, die GitHub zu jedem Anhang angibt. Eine beschädigte Datei mit richtiger Größe wird so erkannt und nicht installiert. Meldet der Server beim Download einen anderen Dateinamen als erwartet, wird ebenfalls abgebrochen.
+- Geprüft: automatische Tests auf Windows mit nachgebautem GitHub (richtige Datei, falsche Prüfsumme bei gleicher Größe, anderer Dateiname vom Server, dazu alle Tests aus 1.2.0 für core, Raspberry Pi und Windows-Oberfläche). Für linux/arm64 gebaut. NICHT gegen das echte GitHub und nicht auf einem Raspberry Pi getestet.
+
 ## Version 1.2.0 (10.12.2026)
 - Neu: Update über GitHub. Sender und Empfänger prüfen kurz nach dem Start und danach alle 6 Stunden, ob es auf GitHub eine neuere Version gibt (Releases mit dem Tag cam-vX.Y.Z, keine Entwürfe oder Vorabversionen). Ohne Internet läuft alles still weiter.
 - Gibt es eine neue Version, erscheint oben eine Leiste mit "Jetzt aktualisieren" und "Was ist neu". Installiert wird nur nach dem Klick und nur, wenn der Sender gestoppt bzw. der Empfänger getrennt ist. Das neue Setup wird geladen, Name, Größe und Inhalt werden geprüft, dann läuft es still (/S). Windows fragt einmal nach Administratorrechten, danach startet das Programm neu. Schlägt etwas fehl, gibt es eine Meldung und die bisherige Version läuft weiter.

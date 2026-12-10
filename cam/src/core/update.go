@@ -6,9 +6,12 @@ package core
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
+	"mime"
 	"net/http"
 	"os"
 	"path"
@@ -27,6 +30,8 @@ type ReleaseAsset struct {
 	Name string `json:"name"`
 	Size int64  `json:"size"`
 	URL  string `json:"browser_download_url"`
+	// Digest ist "sha256:..." (liefert GitHub für Anhänge seit 2025). Fehlt er, wird nur die Größe geprüft.
+	Digest string `json:"digest"`
 }
 
 type Release struct {
@@ -127,7 +132,7 @@ func (r *Release) Asset(name string) (ReleaseAsset, error) {
 	return ReleaseAsset{}, fmt.Errorf("im Release %s fehlt die Datei %s", r.Tag, name)
 }
 
-// DownloadAsset lädt den Anhang nach dst und prüft Name und Größe.
+// DownloadAsset lädt den Anhang nach dst und prüft Name, Größe und Prüfsumme (SHA-256).
 // Bei einem Fehler wird dst wieder gelöscht.
 func DownloadAsset(ctx context.Context, a ReleaseAsset, dst string) (err error) {
 	if path.Base(a.URL) != a.Name {
@@ -146,6 +151,9 @@ func DownloadAsset(ctx context.Context, a ReleaseAsset, dst string) (err error) 
 	if resp.StatusCode != 200 {
 		return fmt.Errorf("Download fehlgeschlagen: %s", resp.Status)
 	}
+	if _, p, err := mime.ParseMediaType(resp.Header.Get("Content-Disposition")); err == nil && p["filename"] != "" && p["filename"] != a.Name {
+		return fmt.Errorf("Server liefert %q statt %s", p["filename"], a.Name)
+	}
 	f, err := os.Create(dst)
 	if err != nil {
 		return err
@@ -158,12 +166,16 @@ func DownloadAsset(ctx context.Context, a ReleaseAsset, dst string) (err error) 
 			os.Remove(dst)
 		}
 	}()
-	n, err := io.Copy(f, io.LimitReader(resp.Body, a.Size+1))
+	h := sha256.New()
+	n, err := io.Copy(io.MultiWriter(f, h), io.LimitReader(resp.Body, a.Size+1))
 	if err != nil {
 		return fmt.Errorf("Download abgebrochen: %v", err)
 	}
 	if n != a.Size {
 		return fmt.Errorf("Datei %s ist unvollständig oder beschädigt (%d statt %d Bytes)", a.Name, n, a.Size)
+	}
+	if want, ok := strings.CutPrefix(a.Digest, "sha256:"); ok && !strings.EqualFold(want, hex.EncodeToString(h.Sum(nil))) {
+		return fmt.Errorf("Datei %s ist beschädigt (Prüfsumme stimmt nicht)", a.Name)
 	}
 	return nil
 }
