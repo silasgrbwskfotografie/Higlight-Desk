@@ -25,9 +25,11 @@ jobs:
           echo "VERSION=$V" >> "$GITHUB_ENV"
       - name: NSIS und Electron holen
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q nsis
+          # Paketspiegel haben manchmal Aussetzer: bis zu 3 Versuche
+          for i in 1 2 3; do sudo apt-get update -q && sudo apt-get install -y -q nsis && break; sleep 20; done
+          command -v makensis
           EV=39.2.0   # Electron-Version wie in viewer/docs/Entwicklung.md
-          curl -fsSL -o /tmp/electron.zip "https://github.com/electron/electron/releases/download/v$EV/electron-v$EV-win32-x64.zip"
+          curl -fsSL --retry 3 -o /tmp/electron.zip "https://github.com/electron/electron/releases/download/v$EV/electron-v$EV-win32-x64.zip"
       - name: Bauen
         run: MAKENSIS=/usr/bin/makensis ELECTRON_ZIP=/tmp/electron.zip bash build.sh
       - name: ZIP packen
