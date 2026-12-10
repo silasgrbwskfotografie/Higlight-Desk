@@ -277,6 +277,9 @@ body.dragging .drop-overlay { opacity: 1; }
 
 .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 80; display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-radius: 12px; background: var(--toast-bg); color: var(--toast-fg); font-weight: 700; box-shadow: 0 12px 34px rgba(0,0,0,.5); animation: toast-in .25s ease-out; }
 .toast button { background: transparent; border: 0; color: var(--goal2); padding: 2px 4px; font-weight: 800; }
+.upd { position: fixed; right: 18px; bottom: 18px; z-index: 79; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; background: var(--toast-bg); color: var(--toast-fg); font-weight: 700; box-shadow: 0 12px 34px rgba(0,0,0,.5); }
+.upd button, .upd a { background: transparent; border: 0; color: var(--goal2); padding: 2px 4px; font-weight: 800; text-decoration: none; cursor: pointer; }
+.upd[hidden], body.playing .upd { display: none; }
 .toast.err { background: var(--red); color: #fff; }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 10px); } }
 

@@ -189,6 +189,8 @@ class MainActivity : AppCompatActivity() {
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
 
+        setupUpdates()
+
         val needed = mutableListOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
         val missing = needed.filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
         if (missing.isEmpty()) startCamera() else permissionRequest.launch(missing.toTypedArray())
@@ -198,6 +200,175 @@ class MainActivity : AppCompatActivity() {
         handler.removeCallbacksAndMessages(null)
         uvc?.release()
         super.onDestroy()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Zurück aus den Android Einstellungen ("Apps aus dieser Quelle"): Update fortsetzen
+        if (wantInstall && packageManager.canRequestPackageInstalls()) installUpdate()
+    }
+
+    // ---------------------------------------------------------------- Updates (GitHub, Tag android-vX.Y.Z)
+
+    private lateinit var updateBox: LinearLayout
+    private lateinit var updateText: TextView
+    private lateinit var updateNow: Button
+    private lateinit var updateCheck: CheckBox
+    private var update: Updater.Release? = null
+    private var updateBusy = false
+    private var wantInstall = false
+
+    private val updateTick = object : Runnable {
+        override fun run() {
+            checkUpdate()
+            handler.postDelayed(this, 6 * 3600 * 1000L)
+        }
+    }
+
+    private fun installedVersion(): String = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+
+    private fun setupUpdates() {
+        updateBox = findViewById(R.id.updateBox)
+        updateText = findViewById(R.id.updateText)
+        updateNow = findViewById(R.id.updateNow)
+        updateCheck = findViewById(R.id.updateCheck)
+        val notes = findViewById<Button>(R.id.updateNotes)
+        Ui.styleButton(updateNow, Ui.GOAL, dp(10))
+        Ui.styleButton(notes, Ui.NEUTRAL, dp(10))
+        findViewById<TextView>(R.id.versionText).text = "Version " + installedVersion()
+        val prefs = getSharedPreferences("hd", Context.MODE_PRIVATE)
+        updateCheck.isChecked = prefs.getBoolean("update_check", true)
+        updateCheck.setOnCheckedChangeListener { _, on ->
+            prefs.edit().putBoolean("update_check", on).apply()
+            if (on) checkUpdate() else showUpdate()
+        }
+        updateNow.setOnClickListener { installUpdate() }
+        notes.setOnClickListener {
+            val u = update ?: return@setOnClickListener
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u.htmlUrl)))
+            } catch (e: Exception) {
+                Toast.makeText(this, "Kein Browser gefunden", Toast.LENGTH_SHORT).show()
+            }
+        }
+        handler.postDelayed(updateTick, 5000)
+    }
+
+    /** Fragt GitHub im Hintergrund. Kein Netz oder Fehler: still weiter, nichts blockiert. */
+    private fun checkUpdate() {
+        if (!updateCheck.isChecked) return
+        val installed = installedVersion()
+        thread {
+            val r = Updater.check(installed = installed)
+            runOnUiThread {
+                if (!isDestroyed) {
+                    update = r
+                    showUpdate()
+                }
+            }
+        }
+    }
+
+    /** Hinweis nur zeigen, wenn ein Update da ist, die Suche an ist und gerade kein Play aufgenommen wird. */
+    private fun showUpdate() {
+        if (!::updateBox.isInitialized) return
+        val u = update
+        val show = u != null && updateCheck.isChecked && !clipBusy
+        updateBox.visibility = if (show) View.VISIBLE else View.GONE
+        if (u != null) updateText.text = "Highlight Desk Training ${u.version} ist verfügbar (installiert: ${installedVersion()})."
+        updateNow.isEnabled = !updateBusy
+    }
+
+    private fun installUpdate() {
+        val u = update ?: return
+        wantInstall = false
+        if (clipBusy) {
+            Toast.makeText(this, "Erst den Play beenden", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (updateBusy) return
+        if (!packageManager.canRequestPackageInstalls()) {
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Installation erlauben")
+                .setMessage(
+                    "Damit die App sich selbst aktualisieren kann, braucht sie einmalig die Erlaubnis " +
+                        "\"Apps aus dieser Quelle installieren\".\n\nIm nächsten Fenster den Schalter einschalten " +
+                        "und dann zurück tippen. Das Update geht danach von allein weiter."
+                )
+                .setPositiveButton("Weiter") { _, _ ->
+                    wantInstall = true
+                    try {
+                        startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+                    } catch (e: Exception) {
+                        wantInstall = false
+                        setStatus("Einstellung nicht gefunden. Bitte in den Android Einstellungen bei dieser App \"Unbekannte Apps installieren\" erlauben.")
+                    }
+                }
+                .setNegativeButton("Abbrechen", null)
+                .show()
+            return
+        }
+        updateBusy = true
+        showUpdate()
+        setStatus("Update ${u.version} wird geladen ...")
+        val dir = File(cacheDir, "update")
+        thread {
+            try {
+                dir.listFiles()?.forEach { it.delete() } // nur alte Update Downloads der App selbst
+                val apk = Updater.download(u, dir)
+                checkApk(apk)
+                runOnUiThread {
+                    updateBusy = false
+                    showUpdate()
+                    setStatus("Update ${u.version} geladen. Bitte im Android Fenster \"Installieren\" und danach \"Öffnen\" tippen.")
+                    openInstaller(apk)
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    updateBusy = false
+                    showUpdate()
+                    setStatus("Update fehlgeschlagen: " + (e.message ?: e.javaClass.simpleName) + ". Die App läuft weiter wie bisher.")
+                }
+            }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun signers(p: android.content.pm.PackageInfo): Set<String> {
+        val sigs = if (android.os.Build.VERSION.SDK_INT >= 28) p.signingInfo?.apkContentsSigners else p.signatures
+        return sigs?.map { it.toCharsString() }?.toSet() ?: emptySet()
+    }
+
+    /** Prüft das geladene APK: richtige App, neuere Version, gleicher Schlüssel. */
+    @Suppress("DEPRECATION")
+    private fun checkApk(apk: File) {
+        val flags = if (android.os.Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+        val neu = packageManager.getPackageArchiveInfo(apk.path, flags)
+            ?: throw IllegalStateException("Die geladene Datei ist keine gültige App")
+        val alt = packageManager.getPackageInfo(packageName, flags)
+        if (neu.packageName != packageName) throw IllegalStateException("Die geladene App ist nicht Highlight Desk Training")
+        if (androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(neu) <= androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(alt)) {
+            throw IllegalStateException("Die geladene App ist nicht neuer als die installierte")
+        }
+        val sNeu = signers(neu)
+        if (sNeu.isNotEmpty() && sNeu != signers(alt)) {
+            throw IllegalStateException(
+                "Das Update ist mit einem anderen Schlüssel signiert. Einmalig die App deinstallieren (Clips vorher sichern) " +
+                    "und die APK aus dem Release von Hand installieren"
+            )
+        }
+    }
+
+    private fun openInstaller(apk: File) {
+        try {
+            val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.files", apk)
+            val i = Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            startActivity(i)
+        } catch (e: Exception) {
+            setStatus("Installation konnte nicht gestartet werden: " + (e.message ?: e.javaClass.simpleName) + ". Die App läuft weiter wie bisher.")
+        }
     }
 
     // ---------------------------------------------------------------- Kamera
@@ -572,6 +743,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderTags() {
+        showUpdate()
         tagsLayout.removeAllViews()
         val c = clip
         if (c == null) {

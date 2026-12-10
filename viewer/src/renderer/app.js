@@ -28,7 +28,7 @@ const TYPE_COLORS = {
   'punt': '#9aa3b2', 'kickoff': '#9aa3b2', 'anpfiff': '#d0d4db', 'halbzeit': '#d0d4db', 'abpfiff': '#d0d4db',
   'analyse': '#ffffff', 'notiz': '#c8ccd4'
 };
-const DEFAULT_SETTINGS = { pre: 3, dur: 10, autoplay: true, autostop: true, lowerThird: true, keepDrawing: false, width: 5, color: '#ff3b3b', sidebar: true, volume: 1 };
+const DEFAULT_SETTINGS = { pre: 3, dur: 10, autoplay: true, autostop: true, lowerThird: true, keepDrawing: false, width: 5, color: '#ff3b3b', sidebar: true, volume: 1, updateCheck: true };
 
 const S = {
   game: emptyGame(),
@@ -1557,6 +1557,7 @@ function openSettings() {
   $('#sPre').value = String(s.pre); $('#sDur').value = String(s.dur);
   $('#sAutoplay').checked = s.autoplay; $('#sAutostop').checked = s.autostop;
   $('#sLowerThird').checked = s.lowerThird; $('#sKeepDrawing').checked = s.keepDrawing;
+  $('#sUpdate').checked = s.updateCheck;
   $('#settingsDialog').showModal();
 }
 $('#settingsDialog').addEventListener('change', () => {
@@ -1564,13 +1565,15 @@ $('#settingsDialog').addEventListener('change', () => {
   s.pre = +$('#sPre').value; s.dur = +$('#sDur').value;
   s.autoplay = $('#sAutoplay').checked; s.autostop = $('#sAutostop').checked;
   s.lowerThird = $('#sLowerThird').checked; s.keepDrawing = $('#sKeepDrawing').checked;
-  saveSettings();
+  const updChanged = s.updateCheck !== $('#sUpdate').checked;
+  s.updateCheck = $('#sUpdate').checked;
+  saveSettings().then(() => { if (updChanged && api) api.updateCheck(); });
   updateActive(true); updateLoopRegion();
   if (!s.lowerThird) $('#lowerThird').hidden = true;
 });
 async function saveSettings() {
   const s = { ...S.settings };
-  if (api) api.saveSettings(s); else try { localStorage.setItem('hdv-settings', JSON.stringify(s)); } catch {}
+  if (api) await api.saveSettings(s); else try { localStorage.setItem('hdv-settings', JSON.stringify(s)); } catch {}
 }
 
 /* ============ Toast ============ */
@@ -1584,6 +1587,26 @@ function toast(msg, err, actionLabel, action) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { t.hidden = true; }, err ? 6000 : 4200);
 }
+
+/* ============ Update-Hinweis ============ */
+function renderUpdate(u) {
+  const bar = $('#updBar');
+  const i = u && u.info;
+  if (!i || !S.settings.updateCheck) { bar.hidden = true; return; }
+  const link = /^https:\/\//.test(i.url) ? i.url : '';
+  if (u.busy) bar.innerHTML = `<span>Update auf ${esc(i.version)} wird geladen ...</span>`;
+  else if (u.portable) bar.innerHTML = `<span>Neue Version ${esc(i.version)} verfügbar</span>${link ? `<a href="${esc(link)}" target="_blank">Herunterladen</a>` : ''}<button data-x title="Ausblenden">✕</button>`;
+  else bar.innerHTML = `<span>Highlight Desk Viewer ${esc(i.version)} ist verfügbar (installiert: ${esc(S.version || '')})</span><button data-go>Jetzt aktualisieren</button>${link ? `<a href="${esc(link)}" target="_blank">Was ist neu</a>` : ''}<button data-x title="Ausblenden">✕</button>`;
+  bar.hidden = !!S.updHidden && !u.busy;
+}
+$('#updBar').addEventListener('click', async (e) => {
+  if (e.target.closest('[data-x]')) { S.updHidden = true; $('#updBar').hidden = true; return; }
+  if (!e.target.closest('[data-go]')) return;
+  const u = await api.updateState();
+  if (!confirm(`Viewer auf Version ${u.info.version} aktualisieren?\n\nWindows fragt einmal nach der Admin-Freigabe. Danach startet der Viewer neu. Einstellungen und Spiele bleiben erhalten.`)) return;
+  const r = await api.updateInstall(!!video.src && !video.paused);
+  if (!r.ok) toast(r.error, true);
+});
 
 /* ============ Seitenleiste & Vollbild ============ */
 function toggleSidebar(v) {
@@ -1784,6 +1807,8 @@ async function init() {
     S.version = await api.version();
     $('#versionLabel').textContent = 'Version ' + S.version;
     api.onOpenPath((p) => openPath(p));
+    api.onUpdate(renderUpdate);
+    renderUpdate(await api.updateState());
     api.onSaveAndClose(async () => { if (await save(false)) api.closeNow(); });
     const recent = await api.recent();
     if (recent.length) {

@@ -242,6 +242,7 @@
     <label class="chk"><input type="checkbox" id="sAutostop"> An gespeicherten Zeichnungen automatisch anhalten</label>
     <label class="chk"><input type="checkbox" id="sLowerThird"> Szenentitel im Video einblenden</label>
     <label class="chk"><input type="checkbox" id="sKeepDrawing"> Zeichnung beim Weiterspielen stehen lassen</label>
+    <label class="chk"><input type="checkbox" id="sUpdate"> Nach neuen Versionen suchen (fragt nur GitHub, sendet keine Daten)</label>
     <div class="dlg-actions"><span class="grow"></span><button class="pri">Fertig</button></div>
   </form>
 </dialog>
@@ -285,6 +286,7 @@
 </dialog>
 
 <div class="toast" id="toast" hidden></div>
+<div class="upd" id="updBar" hidden></div>
 <input type="file" id="fallbackFile" multiple hidden accept=".zip,.hdspiel,.json,.csv,video/*">
 <script src="nutzungshinweis.js"></script>
 <script src="app.js"></script>

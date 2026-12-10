@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
 const { listZip, extractZip } = require('./zip');
+const upd = require('./update');
 
 const VIDEO_EXT = ['mp4', 'm4v', 'mov', 'mkv', 'webm', 'ogv'];
 const SPIEL_EXT = ['hdspiel', 'json', 'csv'];
@@ -101,6 +102,7 @@ app.on('second-instance', (_e, argv) => {
 app.whenReady().then(() => {
   pendingOpen = fileFromArgv(process.argv);
   createWindow();
+  setTimeout(updateLoop, 15000);
 });
 app.on('window-all-closed', () => app.quit());
 
@@ -331,3 +333,51 @@ ipcMain.handle('consent-set', (_e, id, eintrag) => {
 ipcMain.handle('consent-user', () => { try { return require('os').userInfo().username; } catch { return ''; } });
 ipcMain.handle('load-settings', () => { try { return JSON.parse(fs.readFileSync(settingsFile(), 'utf8')); } catch { return {}; } });
 ipcMain.handle('save-settings', (_e, s) => { try { fs.writeFileSync(settingsFile(), JSON.stringify(s, null, 2)); } catch {} });
+
+/* ---------- Updates über GitHub Releases (Tags viewer-vX.Y.Z) ---------- */
+const UPD_API = (process.env.HD_UPDATE_API || 'https://api.github.com').replace(/\/+$/, '');
+// Portable läuft aus %LOCALAPPDATA%\Highlight Desk Viewer\Programm\<Version> und zeigt nur einen Link
+const PORTABLE = !app.isPackaged || process.env.HD_UPDATE_PORTABLE === '1' ||
+  path.resolve(process.execPath).toLowerCase().startsWith(path.join(process.env.LOCALAPPDATA || '-', 'Highlight Desk Viewer', 'Programm').toLowerCase());
+const UPD = { info: null, busy: false, portable: PORTABLE };
+
+function updateEnabled() {
+  try { return JSON.parse(fs.readFileSync(settingsFile(), 'utf8')).updateCheck !== false; } catch { return true; }
+}
+function updateSend() { if (win) win.webContents.send('update-info', UPD); }
+async function updateCheck() {
+  if (!updateEnabled()) { UPD.info = null; updateSend(); return; }
+  try { UPD.info = await upd.check(UPD_API, app.getVersion()); updateSend(); }
+  catch (e) { console.log('Update-Prüfung:', e.message); } // kein Netz: still weiter
+}
+function updateLoop() { updateCheck(); setTimeout(updateLoop, 6 * 3600 * 1000); }
+
+ipcMain.handle('update-state', () => UPD);
+ipcMain.handle('update-check', () => updateCheck());
+ipcMain.handle('update-install', async (_e, playing) => {
+  const info = UPD.info;
+  if (!info) return { ok: false, error: 'Kein neues Update gefunden.' };
+  if (UPD.portable) return { ok: false, error: 'Die portable Version aktualisiert sich nicht selbst. Bitte die neue Version herunterladen.' };
+  if (playing) return { ok: false, error: 'Bitte zuerst das Video anhalten.' };
+  if (dirty) return { ok: false, error: 'Es gibt ungespeicherte Änderungen. Bitte zuerst speichern.' };
+  if (UPD.busy) return { ok: false, error: 'Das Update läuft schon.' };
+  UPD.busy = true; updateSend();
+  try {
+    const exe = await upd.download(info, path.join(app.getPath('userData'), 'Update'));
+    // Setup still (/S) mit Admin-Freigabe starten; es beendet den Viewer und startet ihn danach neu
+    const q = (s) => "'" + s.replace(/'/g, "''") + "'";
+    const code = await new Promise((res) => {
+      const p = require('child_process').spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+        `try { Start-Process -FilePath ${q(exe)} -ArgumentList '/S' -Verb RunAs -ErrorAction Stop; exit 0 } catch { exit 1 }`], { windowsHide: true });
+      p.on('error', () => res(1));
+      p.on('exit', (c) => res(c));
+    });
+    if (code !== 0) throw new Error('Das Setup wurde nicht gestartet. Ohne Admin-Freigabe kann der Viewer nicht aktualisiert werden.');
+    forceClose = true;
+    setTimeout(() => app.quit(), 1500);
+    return { ok: true };
+  } catch (e) {
+    UPD.busy = false; updateSend();
+    return { ok: false, error: 'Update fehlgeschlagen: ' + e.message + ' Der Viewer bleibt auf Version ' + app.getVersion() + '.' };
+  }
+});

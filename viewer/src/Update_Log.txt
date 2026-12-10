@@ -2,6 +2,29 @@ Highlight Desk Viewer · Update Log
 silasgrbwsk. Fotografie
 ==================================
 
+Version 3.1.0 (10.12.2026)
+--------------------------
+- Neu: Der Viewer sucht kurz nach dem Start und danach alle 6 Stunden bei
+  GitHub nach einer neuen Version. Ist eine da, erscheint unten rechts ein
+  Hinweis mit "Jetzt aktualisieren" und "Was ist neu".
+- Installierte Version: Ein Klick lädt das neue Setup, prüft Name, Größe und
+  Inhalt und installiert es still. Windows fragt einmal nach der
+  Admin-Freigabe, danach startet der Viewer neu. Einstellungen, Spiele und
+  Zustimmungen bleiben erhalten. Geht etwas schief, bleibt die alte Version
+  und es kommt eine Meldung.
+- Portable Version: zeigt nur "Neue Version verfügbar" mit Link zum
+  Herunterladen.
+- Kein Update, solange ein Video läuft oder ungespeicherte Änderungen da sind.
+- Abschaltbar in den Einstellungen ("Nach neuen Versionen suchen"). Der
+  Nutzungshinweis erwähnt die Prüfung. Es werden keine Daten gesendet.
+- Neue Releases baut GitHub selbst, sobald ein Tag viewer-vX.Y.Z gesetzt wird.
+
+Geprüft: Update-Logik (Release-Auswahl, Versionsvergleich, Download mit
+Weiterleitung, falscher Dateiname, unvollständige und kaputte Datei, kein Netz)
+mit einem nachgebauten GitHub an einer Kopie des Programms. Nicht geprüft:
+Hinweisleiste im laufenden Electron, Admin-Abfrage, stilles Setup und Neustart
+unter echtem Windows, Bau im GitHub-Workflow.
+
 Version 3.0.0 (21.10.2026)
 --------------------------
 - Neu: Nutzungshinweis für Viewer-Pakete. Beim ersten Öffnen eines Pakets

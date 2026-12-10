@@ -1,0 +1,23 @@
+Version 0.6.0 (10.12.2026)
+Neu: Updates über GitHub.
+- Die App fragt kurz nach dem Start und danach alle 6 Stunden bei GitHub nach einem neuen Release (Tag android-vX.Y.Z).
+- Ist eine neuere Version da, erscheint oben ein Hinweis mit "Jetzt aktualisieren" und "Was ist neu". Während ein Play aufgenommen wird, bleibt der Hinweis versteckt und das Update startet nicht.
+- Beim Tippen auf "Jetzt aktualisieren": Erlaubnis "Apps aus dieser Quelle" wird einmal erklärt und angefragt, dann wird die APK geladen und geprüft (Name, Größe, echte App, gleiche App, neuere Version, gleicher Schlüssel) und der Android Installationsdialog geöffnet.
+- Schlägt etwas fehl, läuft die alte Version weiter und unten steht eine Meldung auf Deutsch. Clips, Ordner und Einstellungen bleiben erhalten.
+- Abschaltbar über "Nach Updates suchen (GitHub)" unten im Bedienfeld. Die installierte Version steht darunter.
+- versionCode wird jetzt aus der Version berechnet (0.6.0 = 600) und steigt mit jeder Version.
+- Neuer Workflow .github/workflows/android-release.yml baut bei Tag android-vX.Y.Z eine signierte APK und hängt sie ans Release.
+Geprüft: Unit-Tests gegen ein nachgebautes GitHub (lokaler HTTP Server mit /releases und Anhang) laufen in GitHub Actions:
+neuestes Release mit Präfix android-v, Versionen als Zahlen (0.10.0 > 0.9.0), Entwürfe, Vorabversionen und fremde Präfixe werden ignoriert,
+Anhang mit falschem Namen wird nicht angeboten, kaputter Inhalt und falsche Größe werden abgelehnt ohne Reste, kein Netz gibt still kein Update.
+NICHT geprüft: die App selbst auf dem Tablet (Hinweis, Erlaubnis, Installationsdialog). Hier gibt es kein Android Gerät und kein Android SDK.
+Wichtig: Wer die App bisher aus einem Debug Build hat, muss sie einmal deinstallieren und die APK aus dem Release installieren, weil der Schlüssel neu ist. Vorher intern gespeicherte Clips sichern.
+
+Version 0.5.1
+Analyse zeigt alle Plays der aktuellen Session. Nicht kompiliert und nicht getestet.
+
+Version 0.5.0
+Clip pro Play mit Plays.csv. Nicht kompiliert und nicht getestet.
+
+Version 0.4.0
+USB Kamera (UVC) über "Extern (USB)". Hat gebaut.

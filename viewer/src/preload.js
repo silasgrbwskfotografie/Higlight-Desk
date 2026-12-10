@@ -24,5 +24,9 @@ contextBridge.exposeInMainWorld('api', {
   onUnpackProgress: (cb) => ipcRenderer.on('unpack-progress', (_e, v) => cb(v)),
   consentGet: () => ipcRenderer.invoke('consent-get'),
   consentSet: (id, e) => ipcRenderer.invoke('consent-set', id, e),
-  consentUser: () => ipcRenderer.invoke('consent-user')
+  consentUser: () => ipcRenderer.invoke('consent-user'),
+  updateState: () => ipcRenderer.invoke('update-state'),
+  updateCheck: () => ipcRenderer.invoke('update-check'),
+  updateInstall: (playing) => ipcRenderer.invoke('update-install', playing),
+  onUpdate: (cb) => ipcRenderer.on('update-info', (_e, v) => cb(v))
 });

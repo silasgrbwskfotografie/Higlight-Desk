@@ -5,12 +5,12 @@ silasgrbwsk. Fotografie
 1. STARTEN
    Es gibt den Viewer in zwei Varianten, beide können dasselbe:
 
-   Portabel: Highlight-Desk-Viewer-Portable-3.0.0.exe per Doppelklick
+   Portabel: Highlight-Desk-Viewer-Portable-3.1.0.exe per Doppelklick
    starten. Keine Installation, keine Adminrechte. Die Exe kann überall
    liegen: Desktop, Downloads oder USB-Stick. Beim ersten Start wird der
    Viewer einige Sekunden vorbereitet, danach startet er sofort.
 
-   Installer: Highlight-Desk-Viewer-Setup-3.0.0.exe ausführen. Legt eine
+   Installer: Highlight-Desk-Viewer-Setup-3.1.0.exe ausführen. Legt eine
    Verknüpfung auf dem Desktop und im Startmenü an, .hdspiel-Dateien
    öffnen sich danach per Doppelklick. Ein neuer Installer aktualisiert
    eine vorhandene Installation.

@@ -1,6 +1,6 @@
 # Entwicklung · Highlight Desk Viewer
 
-Technische Notizen zu Aufbau, Bauen und Testen. Stand Version 3.0.0.
+Technische Notizen zu Aufbau, Bauen und Testen. Stand Version 3.1.0.
 
 
 ## Aufbau
@@ -11,6 +11,7 @@ Der Viewer ist eine Electron-Anwendung (Electron 39.2.0, Windows x64). Es gibt k
 |---|---|
 | `main.js` | Hauptprozess: Fenster, Dateien öffnen und speichern, Video und Spieldatei im Ordner finden, ZIP-Pakete entpacken, zuletzt geöffnete Spiele, Einstellungen, Zustimmungen zum Nutzungshinweis, Schutz vor ungespeicherten Änderungen beim Schließen |
 | `preload.js` | sichere Brücke zwischen Oberfläche und Hauptprozess (`window.api`) |
+| `update.js` | Update über GitHub Releases: neuestes Release mit Tag `viewer-v`, Download und Prüfung des Setups (Name, Größe, Exe-Kopf). Nur Node, ohne Electron testbar |
 | `zip.js` | eigener ZIP-Entpacker ohne Zusatzpakete: Stored und Deflate, ZIP64 (Videos über 4 GB), Datenbeschreiber, UTF-8 und CP437 Dateinamen, Schutz vor Pfaden außerhalb des Zielordners |
 | `renderer/index.html` | Aufbau der Oberfläche |
 | `renderer/styles.css` | Design wie das Highlight Desk (Farben aus der Trainer-Seite) |
@@ -45,12 +46,16 @@ Die portable Exe entpackt das Programm beim ersten Start nach `%LOCALAPPDATA%\Hi
 
 **ZIP-Paket (seit 2.0.0):** Ziel ist ein Ordner neben der ZIP-Datei. Vorhandene Dateien gleicher Größe und eine vorhandene `.hdspiel` werden nicht überschrieben, so bleiben eigene Szenen und Zeichnungen erhalten. Danach wird bevorzugt die `.hdspiel` geöffnet.
 
+**Update (seit 3.1.0):** `main.js` fragt 15 s nach dem Start und dann alle 6 Stunden `GET /repos/silasgrbwskfotografie/Higlight-Desk/releases` ab (ohne Token). Gezählt werden nur Tags `viewer-vX.Y.Z`, keine Entwürfe und Vorabversionen. Ohne Netz läuft der Viewer still weiter. Installierte Version: das Setup `Highlight-Desk-Viewer-Setup-<Version>.exe` wird nach `%APPDATA%\Highlight Desk Viewer\Update` geladen, geprüft und mit `Start-Process -Verb RunAs ... /S` gestartet. Das Setup beendet den Viewer und startet ihn im stillen Modus selbst neu. Portable (läuft aus `%LOCALAPPDATA%\Highlight Desk Viewer\Programm`) zeigt nur einen Link. Abschalten: Einstellungen, Schalter `updateCheck` in `einstellungen.json`. Zum Testen: `HD_UPDATE_API=http://127.0.0.1:8799` zeigt auf ein nachgebautes GitHub, `HD_UPDATE_PORTABLE=1` erzwingt den Portable-Hinweis.
+
+`electron-updater` wird bewusst nicht benutzt: Er braucht electron-builder samt `latest.yml`, der Viewer baut aber mit eigenen NSIS-Skripten und ohne npm-Pakete.
+
 **Nutzungshinweis (seit 3.0.0):** Wird nach dem Laden einer `.hdspiel` geprüft. Solange er offen ist, blockiert `play()` und alle Videos werden pausiert (außer dem Mess-Video mit `data-nh-ignore`).
 
 
 ## Bauen
 
-Gebaut wird unter Linux, das Ergebnis sind Windows-Exe-Dateien.
+Gebaut wird unter Linux, das Ergebnis sind Windows-Exe-Dateien. Für ein Release macht das GitHub selbst: Tag `viewer-vX.Y.Z` pushen, der Workflow `.github/workflows/viewer-release.yml` baut mit `makensis` aus apt und hängt Portable, Setup, ZIP und `Update_Log.txt` an das Release.
 
 Benötigt:
 - Electron für Windows als ZIP: `electron-v39.2.0-win32-x64.zip` (GitHub, electron/electron Releases)
@@ -60,6 +65,8 @@ Benötigt:
 ```bash
 cd Quellcode
 TOOLS=/pfad/zu/tools ELECTRON_ZIP=/pfad/zu/electron-v39.2.0-win32-x64.zip ./build.sh
+# oder mit installiertem NSIS:
+MAKENSIS=/usr/bin/makensis ELECTRON_ZIP=/pfad/zu/electron-v39.2.0-win32-x64.zip ./build.sh
 ```
 
 `TOOLS` ist der Ordner, der `nsis/` enthält. Die Version kommt aus `package.json`. Ergebnis im Ordner `dist/`:

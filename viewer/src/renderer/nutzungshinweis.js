@@ -133,7 +133,7 @@
     if (modus === 'zustimmen') {
       fuss = '<label class="nh-chk"><input type="checkbox" id="nhChk"><span>Ich habe den Nutzungshinweis gelesen und nutze die Aufnahmen nur wie beschrieben.</span></label>' +
         '<div class="nh-row"><button type="button" class="nh-btn" id="nhNein">Ablehnen</button><span class="nh-grow"></span><button type="button" class="nh-btn nh-pri" id="nhJa" disabled>Akzeptieren und Viewer öffnen</button></div>' +
-        '<div class="nh-hint">Die Zustimmung wird mit Datum und Uhrzeit auf diesem Gerät gespeichert. Es werden keine Daten verschickt.</div>';
+        '<div class="nh-hint">Die Zustimmung wird mit Datum und Uhrzeit auf diesem Gerät gespeichert. Es werden keine Daten verschickt. Der Viewer fragt nur bei GitHub nach, ob es eine neue Programmversion gibt (abschaltbar in den Einstellungen).</div>';
     } else {
       fuss = '<div class="nh-row"><span class="nh-ok nh-grow">' + (eintrag ? 'Akzeptiert am <b>' + esc(fmtZeit(eintrag.zeit)) + '</b>' + (eintrag.benutzer ? ' von ' + esc(eintrag.benutzer) : '') : 'Für dieses Paket liegt noch keine Zustimmung vor.') + '</span>' +
         '<button type="button" class="nh-btn nh-pri" id="nhZu">Schließen</button></div>';

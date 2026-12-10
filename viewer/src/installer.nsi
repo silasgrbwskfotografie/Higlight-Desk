@@ -130,6 +130,11 @@ Section "Install"
   CreateShortCut "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\icon.ico" 0
   CreateShortCut "$SMPROGRAMS\${APPNAME}\Kurzanleitung.lnk" "$INSTDIR\LIESMICH.txt"
   CreateShortCut "$SMPROGRAMS\${APPNAME}\${APPNAME} deinstallieren.lnk" "$INSTDIR\Deinstallieren.exe"
+
+  ; Update aus dem Viewer (still mit /S): Viewer danach ohne Admin-Rechte neu starten
+  ${If} ${Silent}
+    Call StartApp
+  ${EndIf}
 SectionEnd
 
 Section "Uninstall"

@@ -3,6 +3,9 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// Version nur hier ändern. versionCode wird daraus berechnet und steigt so immer mit (0.6.0 -> 600).
+val appVersion = "0.6.0"
+
 android {
     namespace = "de.highlightdesk.training"
     compileSdk = 34
@@ -11,13 +14,27 @@ android {
         applicationId = "de.highlightdesk.training"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.5.1"
+        versionCode = appVersion.split(".").fold(0) { acc, p -> acc * 100 + p.toInt() }
+        versionName = appVersion
     }
 
+    // Fester Schlüssel für Releases, kommt im Workflow aus den GitHub Secrets (siehe README).
+    // Ohne festen Schlüssel kann Android ein Update nicht über die alte App installieren.
+    val keystore = System.getenv("HD_KEYSTORE")
+    signingConfigs {
+        create("release") {
+            if (keystore != null) {
+                storeFile = file(keystore)
+                storePassword = System.getenv("HD_KEYSTORE_PASS")
+                keyAlias = System.getenv("HD_KEY_ALIAS")
+                keyPassword = System.getenv("HD_KEY_PASS")
+            }
+        }
+    }
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (keystore != null) signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {
@@ -44,4 +61,8 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:$camerax")
     implementation("androidx.camera:camera-video:$camerax")
     implementation("androidx.camera:camera-view:$camerax")
+
+    testImplementation("junit:junit:4.13.2")
+    // Echtes org.json für die Unit-Tests (in Android ist es eingebaut)
+    testImplementation("org.json:json:20240303")
 }

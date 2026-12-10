@@ -36,7 +36,7 @@ Beispiel:
 
 ## Wo die Zustimmung gespeichert wird
 
-Datei `nutzungshinweis-zustimmungen.json` im Benutzerordner des Viewers (`%APPDATA%\Highlight Desk Viewer`). Pro Paket-ID werden Zeitpunkt, Spiel, Datum, Empfänger, Stand des Textes, Windows-Benutzername und Viewer-Version gespeichert. Es werden keine Daten verschickt.
+Datei `nutzungshinweis-zustimmungen.json` im Benutzerordner des Viewers (`%APPDATA%\Highlight Desk Viewer`). Pro Paket-ID werden Zeitpunkt, Spiel, Datum, Empfänger, Stand des Textes, Windows-Benutzername und Viewer-Version gespeichert. Es werden keine Daten verschickt. Seit 3.1.0 steht im Hinweis zusätzlich, dass der Viewer bei GitHub nach neuen Programmversionen fragt (ohne Kundendaten, abschaltbar in den Einstellungen).
 
 ```json
 {

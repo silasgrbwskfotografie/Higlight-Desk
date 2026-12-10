@@ -1,0 +1,58 @@
+name: Training App Release
+
+# Baut bei einem Tag android-vX.Y.Z die signierte APK und hängt sie ans GitHub Release.
+# Die App findet das Release über die GitHub API und bietet das Update an.
+on:
+  push:
+    tags: ['android-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tag und Version prüfen
+        run: |
+          VER="${GITHUB_REF_NAME#android-v}"
+          APP=$(sed -n 's/^val appVersion = "\(.*\)"/\1/p' app/build.gradle.kts)
+          if [ "$VER" != "$APP" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME passt nicht zu appVersion $APP in app/build.gradle.kts"; exit 1
+          fi
+          echo "VER=$VER" >> "$GITHUB_ENV"
+      - name: Schlüssel aus den Secrets holen
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KS" ]; then
+            echo "::error::Secret ANDROID_KEYSTORE_B64 fehlt. Ohne festen Schlüssel lassen sich Updates nicht installieren (siehe android/README.md)."; exit 1
+          fi
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "HD_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Testen und APK bauen
+        env:
+          HD_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          HD_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          HD_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+        run: gradle testReleaseUnitTest assembleRelease --stacktrace
+      - name: Release anlegen und APK anhängen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK="Highlight-Desk-Training-$VER.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$APK"
+          # Was ist neu: oberster Eintrag aus Update_Log.txt (bis zur ersten Leerzeile vor dem nächsten Eintrag)
+          awk 'NR>1 && /^Version /{exit} {print}' Update_Log.txt > notes.txt
+          gh release create "$GITHUB_REF_NAME" "$APK" --title "Highlight Desk Training $VER" --notes-file notes.txt
