@@ -4,6 +4,7 @@
 Version 1.2.2 (10.12.2026)
 --------------------------
 * Raspberry-Pi-Empfänger: Läuft er in einer Desktop-Sitzung (zum Beispiel per RDP auf eine Ubuntu-Test-VM), zeigt er das Bild in einem normalen Fenster statt direkt auf dem Bildschirm. Auf dem Pi ohne Desktop ändert sich nichts.
+* Raspberry-Pi-Empfänger: Beendet sich mpv unerwartet, steht seine Fehlermeldung jetzt im Log (vorher wurde sie verschluckt).
 * Geprüft: automatischer Test der mpv-Einstellungen mit und ohne Desktop, für linux/amd64 gebaut. NICHT in einer echten RDP-Sitzung getestet.
 
 Version 1.2.1 (10.12.2026)

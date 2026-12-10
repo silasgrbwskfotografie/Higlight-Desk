@@ -133,7 +133,7 @@ func (a *app) mpvBase() []string {
 		out = []string{"--vo=" + a.vo, "--title=Highlight-Desk Cam Empfänger", "--force-window=yes"}
 	}
 	return append(out, "--no-osc", "--osd-level=0",
-		"--no-input-default-bindings", "--input-terminal=no", "--no-terminal", "--no-audio")
+		"--no-input-default-bindings", "--input-terminal=no", "--msg-level=all=error", "--no-audio")
 }
 
 func (a *app) showNoSignal() {
@@ -149,13 +149,15 @@ func (a *app) showNoSignal() {
 	}
 	args = append(args, a.noSignal)
 	cmd := exec.Command(a.player, args...)
+	errs := &mpvErrors{}
+	cmd.Stdout, cmd.Stderr = errs, errs
 	if err := cmd.Start(); err != nil {
 		log.Printf("mpv startet nicht (%s): %v", a.player, err)
 		return
 	}
 	done := make(chan struct{})
 	a.idle, a.idleDone = cmd, done
-	go func() { cmd.Wait(); close(done) }()
+	go func() { cmd.Wait(); errs.log(); close(done) }()
 }
 
 func (a *app) hideNoSignal() {
@@ -194,6 +196,8 @@ func (a *app) play(addr string) error {
 	args := append(a.mpvBase(), "--profile=low-latency", "--untimed", "--no-cache",
 		"--hwdec="+a.hwdec, "--demuxer-lavf-format=mpegts", "-")
 	cmd := exec.Command(a.player, args...)
+	errs := &mpvErrors{}
+	cmd.Stdout, cmd.Stderr = errs, errs
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		return err
@@ -205,7 +209,7 @@ func (a *app) play(addr string) error {
 	a.playing.Store(true)
 	defer a.playing.Store(false)
 	exited := make(chan struct{})
-	go func() { cmd.Wait(); close(exited) }()
+	go func() { cmd.Wait(); errs.log(); close(exited) }()
 	defer func() {
 		stdin.Close()
 		cmd.Process.Kill()
@@ -247,5 +251,30 @@ func (a *app) play(addr string) error {
 				return fmt.Errorf("seit %d Sekunden kein Bild", int(stallTimeout.Seconds()))
 			}
 		}
+	}
+}
+
+// mpvErrors sammelt die Fehlermeldungen von mpv (höchstens 4 KB), damit im Log
+// steht, warum mpv sich beendet hat.
+type mpvErrors struct {
+	mu  sync.Mutex
+	buf []byte
+}
+
+func (m *mpvErrors) Write(p []byte) (int, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.buf = append(m.buf, p...)
+	if len(m.buf) > 4096 {
+		m.buf = m.buf[len(m.buf)-4096:]
+	}
+	return len(p), nil
+}
+
+func (m *mpvErrors) log() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if t := strings.TrimSpace(string(m.buf)); t != "" {
+		log.Printf("mpv meldet: %s", t)
 	}
 }
