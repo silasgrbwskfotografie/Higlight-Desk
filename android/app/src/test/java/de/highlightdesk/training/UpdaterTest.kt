@@ -1,6 +1,5 @@
 package de.highlightdesk.training
 
-import com.sun.net.httpserver.HttpServer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -10,12 +9,13 @@ import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import java.io.File
-import java.net.InetSocketAddress
+import java.net.InetAddress
+import java.net.ServerSocket
 import java.nio.file.Files
 
 /** Prüft Updater gegen ein nachgebautes GitHub (lokaler HTTP Server mit /releases und Anhängen). */
 class UpdaterTest {
-    private lateinit var server: HttpServer
+    private lateinit var server: ServerSocket
     private lateinit var base: String
     private lateinit var dir: File
     private val files = mutableMapOf<String, ByteArray>()
@@ -26,24 +26,34 @@ class UpdaterTest {
 
     @Before
     fun start() {
-        server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        server.createContext("/") { ex ->
-            val p = ex.requestURI.path
-            val body = if (p == "/releases") releasesJson.toByteArray() else files[p]
-            if (body == null) ex.sendResponseHeaders(404, -1) else {
-                ex.sendResponseHeaders(200, body.size.toLong())
-                ex.responseBody.use { it.write(body) }
+        // Kleiner HTTP Server nur mit java.net (com.sun.net.httpserver fehlt im Android Testklassenpfad)
+        server = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
+        Thread {
+            while (!server.isClosed) {
+                val sock = try { server.accept() } catch (e: Exception) { break }
+                sock.use { s ->
+                    val rd = s.getInputStream().bufferedReader()
+                    val path = (rd.readLine() ?: "").split(" ").getOrElse(1) { "" }.substringBefore("?")
+                    while (!rd.readLine().isNullOrEmpty()) { /* Kopfzeilen überspringen */ }
+                    val body = if (path == "/releases") releasesJson.toByteArray() else files[path]
+                    val out = s.getOutputStream()
+                    if (body == null) {
+                        out.write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
+                    } else {
+                        out.write("HTTP/1.1 200 OK\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n".toByteArray())
+                        out.write(body)
+                    }
+                    out.flush()
+                }
             }
-            ex.close()
-        }
-        server.start()
-        base = "http://127.0.0.1:${server.address.port}"
+        }.apply { isDaemon = true }.start()
+        base = "http://127.0.0.1:${server.localPort}"
         dir = Files.createTempDirectory("upd").toFile()
     }
 
     @After
     fun stop() {
-        server.stop(0)
+        server.close()
         dir.deleteRecursively()
     }
 
