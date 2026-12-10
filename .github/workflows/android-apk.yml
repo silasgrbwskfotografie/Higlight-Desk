@@ -22,7 +22,16 @@ jobs:
         with:
           gradle-version: 8.9
       - name: APK bauen
-        run: gradle testDebugUnitTest assembleDebug --stacktrace
+        run: |
+          # Fehlerzeilen als Annotation ausgeben: die ist ohne Anmeldung lesbar, das Log nicht
+          set +e
+          gradle testDebugUnitTest assembleDebug --stacktrace 2>&1 | tee build.log
+          rc=${PIPESTATUS[0]}
+          if [ $rc -ne 0 ]; then
+            msg=$(grep -E -A4 '^e: |What went wrong|FAILED|AssertionError' build.log | head -120 | sed -e ':a;N;$!ba' -e 's/%/%25/g; s/\r/%0D/g; s/\n/%0A/g')
+            echo "::error title=Gradle Fehler::$msg"
+          fi
+          exit $rc
       - uses: actions/upload-artifact@v4
         with:
           name: Highlight-Desk-Training-APK

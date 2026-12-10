@@ -46,7 +46,16 @@ jobs:
           HD_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           HD_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           HD_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
-        run: gradle testReleaseUnitTest assembleRelease --stacktrace
+        run: |
+          # Fehlerzeilen als Annotation ausgeben: die ist ohne Anmeldung lesbar, das Log nicht
+          set +e
+          gradle testReleaseUnitTest assembleRelease --stacktrace 2>&1 | tee build.log
+          rc=${PIPESTATUS[0]}
+          if [ $rc -ne 0 ]; then
+            msg=$(grep -E -A4 '^e: |What went wrong|FAILED|AssertionError' build.log | head -120 | sed -e ':a;N;$!ba' -e 's/%/%25/g; s/\r/%0D/g; s/\n/%0A/g')
+            echo "::error title=Gradle Fehler::$msg"
+          fi
+          exit $rc
       - name: Release anlegen und APK anhängen
         env:
           GH_TOKEN: ${{ github.token }}
