@@ -1,5 +1,10 @@
 # Highlight-Desk Cam: Update Log
 
+## Version 1.3.2 (10.12.2026)
+- Sender und Empfänger: Flackern jetzt an der Ursache behoben. Die Statuszeilen (Datenrate, Empfänger, IP) ändern sich jede Sekunde, und jedes Mal wurde das ganze Fenster neu angeordnet. Jetzt wird nur noch der Text getauscht. Die Änderung aus 1.3.1 ist zurückgenommen, sie ließ stattdessen die Einstellungen flackern.
+- Sender: Wurde das Programm nicht über das Setup installiert, steht bei Grafikkarte jetzt "nicht geprüft" statt "keine NVIDIA-Karte erkannt".
+- Geprüft: Setups gebaut, Sender startet. Das Flackern ist NICHT mit laufender Kamera nachgeprüft.
+
 ## Version 1.3.1 (10.12.2026)
 - Sender und Empfänger: Die Vorschau bzw. das Bild flackerte jede Sekunde, weil das Fenster beim Aktualisieren der Statuszeile über das Bild malte. Behoben.
 - Geprüft: für Windows gebaut, Programm startet. Das Flackern selbst ist NICHT mit einer Kamera nachgeprüft.

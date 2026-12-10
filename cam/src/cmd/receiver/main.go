@@ -136,7 +136,6 @@ func main() {
 		os.Exit(1)
 	}
 	a.view.Widget = a.videoW
-	gui.ClipChildren(a.videoW.Parent())
 	gui.SetIcon(a.mw)
 
 	// Doppelklick ins Bild = Vollbild, Esc = zurück
@@ -308,7 +307,7 @@ func (a *app) statusLoop() {
 			}
 			r := a.recv
 			if r == nil {
-				a.infoL.SetText(fmt.Sprintf("%d Sender im Netz gefunden", len(list)))
+				gui.SetLabel(a.infoL, fmt.Sprintf("%d Sender im Netz gefunden", len(list)))
 				return
 			}
 			st := r.Status()
@@ -318,7 +317,7 @@ func (a *app) statusLoop() {
 				if name == "" {
 					name = st.Addr
 				}
-				a.statusL.SetText("Verbunden mit " + name)
+				gui.SetLabel(a.statusL, "Verbunden mit " + name)
 				a.set.LastName = st.Info.Name
 				cam := ""
 				if a.camChk.Checked() && a.camMgr != "" {
@@ -328,13 +327,13 @@ func (a *app) statusLoop() {
 						cam = " | Kamera startet"
 					}
 				}
-				a.infoL.SetText(fmt.Sprintf("%s | %.1f Mbit/s | %.0f fps | Dekodierung: %s | ffmpeg %s%s", st.Info, st.KbitRate/1000, st.FPS, st.Decode, st.FFLabel, cam))
+				gui.SetLabel(a.infoL, fmt.Sprintf("%s | %.1f Mbit/s | %.0f fps | Dekodierung: %s | ffmpeg %s%s", st.Info, st.KbitRate/1000, st.FPS, st.Decode, st.FFLabel, cam))
 			default:
 				if a.discP.Load() == nil && st.State == "suche" {
 					st.Message = "Automatische Suche nicht möglich (Port 9711 belegt). Bitte IP des Senders eintragen."
 				}
-				a.statusL.SetText(st.Message)
-				a.infoL.SetText("")
+				gui.SetLabel(a.statusL, st.Message)
+				gui.SetLabel(a.infoL, "")
 				a.videoW.Invalidate()
 			}
 		})

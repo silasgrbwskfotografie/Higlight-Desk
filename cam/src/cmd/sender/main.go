@@ -18,14 +18,14 @@ import (
 )
 
 type settings struct {
-	Device   string
-	Res      int // Index in resolutions
-	FPS      int // Index in fpsList
-	Encoder  int // 0 = automatisch, sonst Index+1 in core.Encoders
-	LocalCam bool
-	FFChoice int    // 0 automatisch, 1 = 7.1.1, 2 = neueste
-	LastEnc  string // zuletzt erfolgreicher Encoder (bei automatisch)
-	LastFF   string // "7.1.1" oder "latest"
+	Device    string
+	Res       int // Index in resolutions
+	FPS       int // Index in fpsList
+	Encoder   int // 0 = automatisch, sonst Index+1 in core.Encoders
+	LocalCam  bool
+	FFChoice  int    // 0 automatisch, 1 = 7.1.1, 2 = neueste
+	LastEnc   string // zuletzt erfolgreicher Encoder (bei automatisch)
+	LastFF    string // "7.1.1" oder "latest"
 	PixChoice int    // 0 automatisch, sonst Index in core.PixFormats
 	LastPix   string // zuletzt funktionierendes Farbformat (bei automatisch)
 	NoUpdate  bool   // nicht auf GitHub nach Updates suchen
@@ -40,7 +40,6 @@ var (
 )
 
 const testLabel = "Testbild (zum Ausprobieren ohne OBS)"
-
 
 type app struct {
 	mw       *walk.MainWindow
@@ -178,7 +177,6 @@ func main() {
 		os.Exit(1)
 	}
 	a.view.Widget = a.pvW
-	gui.ClipChildren(a.pvW.Parent())
 	gui.SetIcon(a.mw)
 	a.devCB.SetModel([]string{a.set.Device, testLabel})
 	a.devCB.SetCurrentIndex(0)
@@ -203,6 +201,9 @@ func (a *app) camText() string {
 }
 
 func (a *app) gpuText() string {
+	if !a.hw.Found {
+		return "nicht geprüft (das prüft das Setup bei der Installation)"
+	}
 	if a.hw.GPU == "" {
 		return "keine NVIDIA-Karte erkannt"
 	}
@@ -414,18 +415,18 @@ func (a *app) toggle() {
 func (a *app) statusLoop() {
 	for range time.Tick(time.Second) {
 		a.mw.Synchronize(func() {
-			a.ipL.SetText(strings.Join(core.LocalIPv4(), ", "))
+			gui.SetLabel(a.ipL, strings.Join(core.LocalIPv4(), ", "))
 			s := a.sender
 			if s == nil {
-				a.clientsL.SetText("keiner verbunden")
-				a.rateL.SetText("-")
+				gui.SetLabel(a.clientsL, "keiner verbunden")
+				gui.SetLabel(a.rateL, "-")
 				return
 			}
 			st := s.Status()
-			a.statusL.SetText(st.Message)
-			a.activeL.SetText("aktiv: " + st.Active)
+			gui.SetLabel(a.statusL, st.Message)
+			gui.SetLabel(a.activeL, "aktiv: "+st.Active)
 			if st.Pix != "" {
-				a.pixL.SetText("aktiv: " + st.Pix)
+				gui.SetLabel(a.pixL, "aktiv: "+st.Pix)
 			}
 			if st.Failed {
 				// Start endgültig gescheitert: anhalten, Meldung zeigen, kein Endlos-Neustart
@@ -433,8 +434,8 @@ func (a *app) statusLoop() {
 				gui.SaveJSON("sender.json", a.set)
 				a.sender = nil
 				a.setControls(false)
-				a.statusL.SetText("Gestoppt: " + st.Message)
-				a.activeL.SetText("aktiv: -")
+				gui.SetLabel(a.statusL, "Gestoppt: "+st.Message)
+				gui.SetLabel(a.activeL, "aktiv: -")
 				go s.Stop()
 				if !a.failMsg {
 					a.failMsg = true
@@ -443,19 +444,19 @@ func (a *app) statusLoop() {
 				return
 			}
 			if st.Note != "" {
-				a.hintL.SetText(st.Note)
+				gui.SetLabel(a.hintL, st.Note)
 			}
 			if len(st.Clients) == 0 {
-				a.clientsL.SetText("keiner verbunden")
+				gui.SetLabel(a.clientsL, "keiner verbunden")
 			} else {
-				a.clientsL.SetText(fmt.Sprintf("%d verbunden (%s)", len(st.Clients), strings.Join(st.Clients, ", ")))
+				gui.SetLabel(a.clientsL, fmt.Sprintf("%d verbunden (%s)", len(st.Clients), strings.Join(st.Clients, ", ")))
 			}
-			a.rateL.SetText(fmt.Sprintf("%.1f Mbit/s, Vorschau %.0f fps", st.KbitRate/1000, st.FPS))
+			gui.SetLabel(a.rateL, fmt.Sprintf("%.1f Mbit/s, Vorschau %.0f fps", st.KbitRate/1000, st.FPS))
 			if a.set.LocalCam && a.camMgr != "" {
 				if st.CamOK {
-					a.camL.SetText("Highlight-Desk Cam erhält Bild")
+					gui.SetLabel(a.camL, "Highlight-Desk Cam erhält Bild")
 				} else {
-					a.camL.SetText("Highlight-Desk Cam startet ...")
+					gui.SetLabel(a.camL, "Highlight-Desk Cam startet ...")
 				}
 			}
 		})

@@ -21,13 +21,31 @@ import (
 	"hdcam/core"
 )
 
-// ClipChildren verhindert, dass die Fenster um w herum beim Neuzeichnen
-// (z. B. wenn sich ein Statustext ändert) über das Videobild malen. Ohne
-// WS_CLIPCHILDREN flackert die Vorschau.
-func ClipChildren(w walk.Window) {
-	for h := w.Handle(); h != 0; h = win.GetParent(h) {
-		win.SetWindowLong(h, win.GWL_STYLE, win.GetWindowLong(h, win.GWL_STYLE)|win.WS_CLIPCHILDREN)
+var labelMax = map[win.HWND]int{}
+
+// SetLabel ändert den Text eines Labels, ohne das ganze Fenster neu
+// anzuordnen. walk ordnet bei jedem SetText alles neu an, das ließ Vorschau
+// und Einstellungen im Sekundentakt flackern. Nur wenn der Text länger ist
+// als je zuvor, wird neu angeordnet, damit er hineinpasst.
+// shortcut: misst Zeichen statt Pixel, bei sehr unterschiedlich breiten Zeichen kann das Ende knapp abgeschnitten sein.
+func SetLabel(l interface {
+	Handle() win.HWND
+	SetText(string) error
+}, text string) {
+	n := len([]rune(text))
+	st := win.GetWindow(l.Handle(), win.GW_CHILD)
+	if n > labelMax[l.Handle()] || st == 0 {
+		labelMax[l.Handle()] = n
+		l.SetText(text)
+		return
 	}
+	p, err := syscall.UTF16PtrFromString(text)
+	if err != nil {
+		return
+	}
+	// beide setzen: walk vergleicht spätere SetText-Aufrufe mit dem Text des äußeren Fensters
+	procSetWindowTextW.Call(uintptr(l.Handle()), uintptr(unsafe.Pointer(p)))
+	procSetWindowTextW.Call(uintptr(st), uintptr(unsafe.Pointer(p)))
 }
 
 // ---------- Pfade ----------
@@ -71,6 +89,7 @@ func FF711Version() core.FFVersion {
 
 // HardwareInfo enthält das Ergebnis der Prüfung durch das Setup (hardware.ini).
 type HardwareInfo struct {
+	Found   bool // hardware.ini da, also über das Setup installiert
 	GPU     string
 	Treiber string
 	Auswahl string // "7.1.1" oder "latest"
@@ -87,6 +106,7 @@ func LoadHardware() HardwareInfo {
 	if err != nil {
 		return h
 	}
+	h.Found = true
 	txt := strings.TrimPrefix(string(b), "\ufeff")
 	for _, line := range strings.Split(txt, "\n") {
 		k, v, ok := strings.Cut(strings.TrimSpace(line), "=")
@@ -213,10 +233,11 @@ func (l *Logger) Open() {
 // ---------- Videoanzeige ----------
 
 var (
-	gdi32             = syscall.NewLazyDLL("gdi32.dll")
-	user32            = syscall.NewLazyDLL("user32.dll")
-	procStretchDIBits = gdi32.NewProc("StretchDIBits")
-	procFillRect      = user32.NewProc("FillRect")
+	gdi32              = syscall.NewLazyDLL("gdi32.dll")
+	user32             = syscall.NewLazyDLL("user32.dll")
+	procStretchDIBits  = gdi32.NewProc("StretchDIBits")
+	procFillRect       = user32.NewProc("FillRect")
+	procSetWindowTextW = user32.NewProc("SetWindowTextW")
 )
 
 var (
