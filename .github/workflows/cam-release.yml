@@ -3,9 +3,12 @@ name: Highlight-Desk Cam Release bauen
 # Läuft, wenn ein Tag cam-vX.Y.Z gepusht wird. Baut Sender- und Empfänger-Setup
 # (Windows) und den Raspberry-Pi-Empfänger und hängt alles an das Release.
 # Sobald das Release veröffentlicht ist, bieten alle Geräte das Update an.
+# Bei Push auf main (Änderungen in cam/) laufen nur die Tests.
 on:
   push:
     tags: ['cam-v*']
+    branches: [main]
+    paths: ['cam/**', '.github/workflows/cam-release.yml']
 
 permissions:
   contents: write
@@ -24,7 +27,19 @@ jobs:
           go-version-file: cam/src/go.mod
           cache-dependency-path: cam/src/go.sum
 
+      - name: Tests
+        shell: bash
+        run: |
+          go test ./core ./cmd/raspi 2>&1 | tee /tmp/test.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" != 0 ]; then
+            # Fehler als Annotation, damit sie ohne Anmeldung sichtbar sind
+            grep -E -- '--- FAIL|_test\.go:[0-9]+|panic|cannot|undefined' /tmp/test.log | head -20 | while IFS= read -r l; do echo "::error::$l"; done
+            exit 1
+          fi
+
       - name: Tag und Version vergleichen
+        if: startsWith(github.ref, 'refs/tags/cam-v')
         run: |
           V=$(grep 'Version       =' core/proto.go | sed 's/.*"\(.*\)".*/\1/')
           echo "VERSION=$V" >> "$GITHUB_ENV"
@@ -34,11 +49,13 @@ jobs:
           fi
 
       - name: Werkzeuge (NSIS, mingw-w64, rsrc)
+        if: startsWith(github.ref, 'refs/tags/cam-v')
         run: |
           for i in 1 2 3; do sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends nsis mingw-w64 unzip && break; sleep 20; done
           go install github.com/akavel/rsrc@latest
 
       - name: ffmpeg laden (gyan.dev essentials, nicht im Repo)
+        if: startsWith(github.ref, 'refs/tags/cam-v')
         run: |
           for v in 9.0.2 7.1.1; do
             d=third_party/ffmpeg/$([ $v = 7.1.1 ] && echo 7.1.1 || echo latest)
@@ -49,6 +66,7 @@ jobs:
           echo 9.0.2 > third_party/ffmpeg/latest/version.txt
 
       - name: Virtuelle Kamera bauen
+        if: startsWith(github.ref, 'refs/tags/cam-v')
         run: |
           bash hdvcam/build.sh
           for a in x64:x86_64 x86:i686; do
@@ -56,16 +74,16 @@ jobs:
             cp hdvcam/out/${a#*:}/hdcam-vcam.dll hdvcam/out/${a#*:}/hdcam-vcam-feed.exe third_party/hdvcam/${a%%:*}/
           done
 
-      - name: Tests
-        run: go test ./core ./cmd/raspi
-
       - name: Programme und Setups bauen
+        if: startsWith(github.ref, 'refs/tags/cam-v')
         run: sh build.sh
 
       - name: Raspberry Pi Paket bauen
+        if: startsWith(github.ref, 'refs/tags/cam-v')
         run: sh ../raspi/build.sh
 
       - name: Release anlegen
+        if: startsWith(github.ref, 'refs/tags/cam-v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
