@@ -12,7 +12,12 @@
 //	              der Pi 5 fällt dabei von selbst auf die CPU zurück)
 //	HDCAM_VO      mpv-Bildausgabe, Standard gpu (Grafikchip), drm = ohne
 //	              Grafikbeschleunigung, z. B. in einer virtuellen Maschine
+//	HDCAM_UPDATE  0 = nicht nach Updates suchen (Standard: suchen)
 //	HDCAM_PLAYER  Pfad zu mpv (nur für Tests ändern)
+//
+// Updates: Gibt es auf GitHub ein neueres Release, steht auf dem Bild
+// "Kein Signal" ein Hinweis mit der Adresse http://<IP des Pi>:9712. Dort
+// startet ein Klick das Update (nie, solange ein Bild läuft).
 package main
 
 import (
@@ -24,6 +29,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -42,9 +48,20 @@ type app struct {
 	disc     *core.Discovery
 	idle     *exec.Cmd // mpv mit dem Bild "Kein Signal"
 	idleDone chan struct{}
+
+	playing  atomic.Bool // gerade läuft ein Bild vom Sender
+	osdDirty atomic.Bool // Hinweistext hat sich geändert, "Kein Signal" neu zeigen
+	updMu    sync.Mutex
+	updRel   *core.Release
+	updMsg   string
+	updBusy  bool
 }
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "--version" {
+		fmt.Println(core.Version) // dient beim Update als Startprüfung der neuen Datei
+		return
+	}
 	log.SetFlags(0) // journald setzt die Zeit selbst
 	log.Printf("%s Raspberry Pi Empfänger %s", core.AppName, core.Version)
 	exe, _ := os.Executable()
@@ -60,6 +77,10 @@ func main() {
 		log.Printf("Suche im Netz nicht möglich (UDP %d): %v", core.DiscoveryPort, err)
 	} else {
 		a.disc = d
+	}
+	if os.Getenv("HDCAM_UPDATE") != "0" {
+		go a.serveUpdate()
+		go core.UpdateLoop(func() bool { return true }, a.updateFound, func(s string) { log.Print(s) })
 	}
 	searching := false
 	for {
@@ -111,10 +132,17 @@ func (a *app) mpvBase() []string {
 }
 
 func (a *app) showNoSignal() {
+	if a.osdDirty.Swap(false) {
+		a.hideNoSignal()
+	}
 	if a.idle != nil {
 		return
 	}
-	args := append(a.mpvBase(), "--image-display-duration=inf", "--loop-file=inf", a.noSignal)
+	args := append(a.mpvBase(), "--image-display-duration=inf", "--loop-file=inf")
+	if t := a.updateHint(); t != "" {
+		args = append(args, "--osd-level=1", "--osd-font-size=36", "--osd-align-y=bottom", "--osd-msg1="+t)
+	}
+	args = append(args, a.noSignal)
 	cmd := exec.Command(a.player, args...)
 	if err := cmd.Start(); err != nil {
 		log.Printf("mpv startet nicht (%s): %v", a.player, err)
@@ -169,6 +197,8 @@ func (a *app) play(addr string) error {
 	if err := cmd.Start(); err != nil {
 		return fmt.Errorf("mpv startet nicht (%s): %v", a.player, err)
 	}
+	a.playing.Store(true)
+	defer a.playing.Store(false)
 	exited := make(chan struct{})
 	go func() { cmd.Wait(); close(exited) }()
 	defer func() {

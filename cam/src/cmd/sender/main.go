@@ -28,6 +28,7 @@ type settings struct {
 	LastFF   string // "7.1.1" oder "latest"
 	PixChoice int    // 0 automatisch, sonst Index in core.PixFormats
 	LastPix   string // zuletzt funktionierendes Farbformat (bei automatisch)
+	NoUpdate  bool   // nicht auf GitHub nach Updates suchen
 }
 
 var (
@@ -54,6 +55,8 @@ type app struct {
 	hintL    *walk.TextLabel
 	gpuL     *walk.Label
 	camChk   *walk.CheckBox
+	updChk   *walk.CheckBox
+	upd      *gui.Updater
 	startBtn *walk.PushButton
 	statusL  *walk.TextLabel
 	ipL      *walk.Label
@@ -77,6 +80,12 @@ func main() {
 	a := &app{log: gui.NewLogger("sender.log")}
 	a.set = settings{Res: 0, FPS: 1, LocalCam: true, Device: "OBS Virtual Camera"}
 	gui.LoadJSON("sender.json", &a.set)
+	a.upd = &gui.Updater{Comp: "Sender", Log: a.log, Enabled: func() bool { return !a.set.NoUpdate }, Busy: func() string {
+		if a.sender != nil {
+			return "Der Sender läuft gerade. Update erst nach dem Spiel: zuerst auf Stop klicken."
+		}
+		return ""
+	}}
 	a.camMgr = gui.CamManager()
 	go gui.EnsurePicture(a.camMgr)
 	a.hw = gui.LoadHardware()
@@ -111,6 +120,7 @@ func main() {
 		Font:     Font{Family: "Segoe UI", PointSize: 9},
 		Layout:   VBox{},
 		Children: []Widget{
+			a.upd.Widget(),
 			GroupBox{
 				Title:  "Einstellungen",
 				Layout: Grid{Columns: 3},
@@ -132,6 +142,8 @@ func main() {
 					Label{AssignTo: &a.pixL, Text: "aktiv: -"},
 					CheckBox{AssignTo: &a.camChk, ColumnSpan: 3, Checked: a.set.LocalCam,
 						Text: "Highlight-Desk Cam auch auf diesem PC bereitstellen"},
+					CheckBox{AssignTo: &a.updChk, ColumnSpan: 3, Checked: !a.set.NoUpdate,
+						Text: "Automatisch nach Updates suchen (GitHub)", OnCheckedChanged: func() { a.set.NoUpdate = !a.updChk.Checked() }},
 				},
 			},
 			PushButton{AssignTo: &a.startBtn, Text: "Start", MinSize: Size{Height: 44}, Font: Font{Family: "Segoe UI", PointSize: 12, Bold: true},
@@ -171,6 +183,7 @@ func main() {
 	a.devCB.SetCurrentIndex(0)
 	go a.loadDevices()
 	go a.statusLoop()
+	a.upd.Start(a.mw)
 
 	a.mw.Closing().Attach(func(canceled *bool, _ walk.CloseReason) {
 		a.saveSettings()

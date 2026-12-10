@@ -1,0 +1,79 @@
+name: Highlight-Desk Cam Release bauen
+
+# Läuft, wenn ein Tag cam-vX.Y.Z gepusht wird. Baut Sender- und Empfänger-Setup
+# (Windows) und den Raspberry-Pi-Empfänger und hängt alles an das Release.
+# Sobald das Release veröffentlicht ist, bieten alle Geräte das Update an.
+on:
+  push:
+    tags: ['cam-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cam/src
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: cam/src/go.mod
+          cache-dependency-path: cam/src/go.sum
+
+      - name: Tag und Version vergleichen
+        run: |
+          V=$(grep 'Version       =' core/proto.go | sed 's/.*"\(.*\)".*/\1/')
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+          if [ "${GITHUB_REF_NAME#cam-v}" != "$V" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME passt nicht zur Version $V in core/proto.go"
+            exit 1
+          fi
+
+      - name: Werkzeuge (NSIS, mingw-w64, rsrc)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends nsis mingw-w64 unzip
+          go install github.com/akavel/rsrc@latest
+
+      - name: ffmpeg laden (gyan.dev essentials, nicht im Repo)
+        run: |
+          for v in 9.0.2 7.1.1; do
+            d=third_party/ffmpeg/$([ $v = 7.1.1 ] && echo 7.1.1 || echo latest)
+            curl -fsSL -o /tmp/ff.zip "https://github.com/GyanD/codexffmpeg/releases/download/$v/ffmpeg-$v-essentials_build.zip"
+            mkdir -p "$d"
+            unzip -j -o /tmp/ff.zip '*/bin/ffmpeg.exe' -d "$d"
+          done
+          echo 9.0.2 > third_party/ffmpeg/latest/version.txt
+
+      - name: Virtuelle Kamera bauen
+        run: |
+          bash hdvcam/build.sh
+          for a in x64:x86_64 x86:i686; do
+            mkdir -p third_party/hdvcam/${a%%:*}
+            cp hdvcam/out/${a#*:}/hdcam-vcam.dll hdvcam/out/${a#*:}/hdcam-vcam-feed.exe third_party/hdvcam/${a%%:*}/
+          done
+
+      - name: Tests
+        run: go test ./core ./cmd/raspi
+
+      - name: Programme und Setups bauen
+        run: sh build.sh
+
+      - name: Raspberry Pi Paket bauen
+        run: sh ../raspi/build.sh
+
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk '/^## Version/{n++} n==1' ../docs/Update_Log.md > /tmp/notes.md
+          gh release create "$GITHUB_REF_NAME" --title "Highlight-Desk Cam $VERSION" --notes-file /tmp/notes.md \
+            "dist/Highlight-Desk-Cam-Sender-Setup-$VERSION.exe" \
+            "dist/Highlight-Desk-Cam-Empfaenger-Setup-$VERSION.exe" \
+            ../raspi/dist/hdcam-raspi/hdcam-raspi-arm64 \
+            ../raspi/dist/hdcam-raspi/hdcam-raspi-amd64 \
+            "../raspi/dist/Highlight-Desk-Cam-Raspi-$VERSION.zip"

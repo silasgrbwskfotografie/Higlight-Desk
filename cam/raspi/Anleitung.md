@@ -57,13 +57,29 @@ In der Datei `/etc/hdcam-raspi.conf` (bearbeiten mit `sudo nano /etc/hdcam-raspi
 |---|---|
 | `HDCAM_SENDER=` | Feste IP des Streaming-PCs, z. B. `192.168.178.20`. Leer = automatisch suchen. Nur nötig, wenn der Pi in einem anderen Netzbereich hängt und den Rundruf nicht hört. |
 | `HDCAM_HWDEC=v4l2m2m-copy` | Dekodierung. Ruckelt das Bild auf dem Pi 4, `drm-copy` oder `no` (nur CPU) probieren. |
+| `HDCAM_UPDATE=1` | Nach Updates auf GitHub suchen. `0` schaltet das ab. |
 
 Danach `sudo systemctl restart hdcam-raspi`.
 
 ## Update
 
-Neue ZIP wie in Schritt 2 auf bootfs entpacken (alten Ordner ersetzen) und
-`sudo bash /boot/firmware/hdcam-raspi/install.sh` erneut ausführen. Die Einstellungen bleiben erhalten.
+Der Pi schaut kurz nach dem Start und danach alle 6 Stunden auf GitHub nach einer
+neuen Version (Internet nötig, es werden keine Daten gesendet). Gibt es eine, steht
+unten auf dem Bild "Kein Signal" zum Beispiel:
+
+`Update 1.3.0 verfügbar. Installieren im Browser: http://192.168.178.50:9712`
+
+1. Im Sender auf Stop klicken (während ein Bild läuft, wird nie aktualisiert).
+2. Die Adresse auf dem Handy oder Notebook im selben Netz öffnen.
+3. "Jetzt aktualisieren" klicken. Der Pi lädt die neue Version, prüft sie und startet
+   den Empfänger neu (etwa 1 Minute). Einstellungen bleiben erhalten.
+
+Klappt etwas nicht (kein Internet, Datei beschädigt), steht das auf der Seite und die
+bisherige Version läuft weiter. Die vorige Programmdatei bleibt als
+`/opt/hdcam-raspi/hdcam-raspi.alt` liegen.
+
+Von Hand geht es weiterhin: neue ZIP wie in Schritt 2 auf bootfs entpacken (alten Ordner
+ersetzen) und `sudo bash /boot/firmware/hdcam-raspi/install.sh` erneut ausführen.
 
 ## Vorab testen auf einer Ubuntu-VM (ohne Raspberry Pi)
 

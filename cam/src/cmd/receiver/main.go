@@ -26,6 +26,7 @@ type settings struct {
 	LocalCam bool
 	AutoConn bool
 	FFChoice int // 0 automatisch, 1 = 7.1.1, 2 = neueste
+	NoUpdate bool // nicht auf GitHub nach Updates suchen
 }
 
 type app struct {
@@ -36,6 +37,8 @@ type app struct {
 	ipEdit   *walk.LineEdit
 	connBtn  *walk.PushButton
 	camChk   *walk.CheckBox
+	updChk   *walk.CheckBox
+	upd      *gui.Updater
 	statusL  *walk.Label
 	infoL    *walk.Label
 	videoW   *walk.CustomWidget
@@ -59,6 +62,12 @@ func main() {
 	a := &app{log: gui.NewLogger("empfaenger.log")}
 	a.set = settings{LocalCam: true, AutoConn: true}
 	gui.LoadJSON("empfaenger.json", &a.set)
+	a.upd = &gui.Updater{Comp: "Empfaenger", Log: a.log, Enabled: func() bool { return !a.set.NoUpdate }, Busy: func() string {
+		if a.recv != nil {
+			return "Gerade läuft ein Bild. Bitte zuerst die Verbindung trennen."
+		}
+		return ""
+	}}
 	a.camMgr = gui.CamManager()
 	go gui.EnsurePicture(a.camMgr)
 	a.hw = gui.LoadHardware()
@@ -87,6 +96,7 @@ func main() {
 		Font:     Font{Family: "Segoe UI", PointSize: 9},
 		Layout:   VBox{MarginsZero: true, SpacingZero: true},
 		Children: []Widget{
+			a.upd.Widget(),
 			Composite{
 				AssignTo: &a.top,
 				Layout:   HBox{Margins: Margins{Left: 8, Top: 6, Right: 8, Bottom: 6}},
@@ -114,6 +124,8 @@ func main() {
 					Label{AssignTo: &a.statusL, Text: "Nicht verbunden", Font: Font{Family: "Segoe UI", PointSize: 9, Bold: true}},
 					HSpacer{},
 					Label{AssignTo: &a.infoL, Text: ""},
+					CheckBox{AssignTo: &a.updChk, Text: "Nach Updates suchen", Checked: !a.set.NoUpdate,
+						OnCheckedChanged: func() { a.set.NoUpdate = !a.updChk.Checked() }},
 					PushButton{Text: "Log", OnClicked: func() { a.log.Open() }},
 				},
 			},
@@ -158,6 +170,7 @@ func main() {
 		}
 	})
 	go a.statusLoop()
+	a.upd.Start(a.mw)
 	if a.set.AutoConn {
 		a.toggle()
 	}
@@ -179,6 +192,7 @@ func (a *app) toggleFS() {
 	goingFull := !a.fs.On()
 	a.top.SetVisible(!goingFull)
 	a.bottom.SetVisible(!goingFull)
+	a.upd.SetFullscreen(goingFull)
 	a.fs.Toggle(a.mw.Handle())
 	win.SetFocus(a.videoW.Handle())
 }

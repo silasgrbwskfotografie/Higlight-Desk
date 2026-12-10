@@ -1,6 +1,14 @@
 ﻿Highlight-Desk Cam: Update Log
 =============================
 
+Version 1.2.0 (10.12.2026)
+--------------------------
+* Neu: Update über GitHub. Sender und Empfänger prüfen kurz nach dem Start und alle 6 Stunden, ob es eine neuere Version gibt. Ohne Internet läuft alles still weiter.
+* Gibt es eine neue Version, erscheint oben eine Leiste mit "Jetzt aktualisieren" und "Was ist neu". Installiert wird nur nach dem Klick und nur, wenn der Sender gestoppt bzw. der Empfänger getrennt ist. Windows fragt einmal nach Administratorrechten, danach startet das Programm neu. Einstellungen bleiben erhalten. Schlägt etwas fehl, läuft die bisherige Version weiter.
+* Neue Einstellung: "Automatisch nach Updates suchen" (Sender) bzw. "Nach Updates suchen" (Empfänger).
+* Raspberry Pi: Hinweis auf dem Bild "Kein Signal", Update per Klick unter http://<IP des Pi>:9712. Abschaltbar mit HDCAM_UPDATE=0.
+* Geprüft: automatische Tests und Durchläufe an Programmkopien mit einem nachgebauten GitHub. NICHT getestet: echte Abfrage nach Administratorrechten mit dem echten Setup, Build auf GitHub, Raspberry Pi.
+
 Version 1.1.1 (04.12.2026)
 --------------------------
 * Raspberry Pi Empfänger lässt sich zum Testen auch auf einem PC oder in einer virtuellen Maschine mit Ubuntu Server (x86_64) installieren. Das Paket enthält dafür beide Programmversionen, install.sh wählt selbst die passende.

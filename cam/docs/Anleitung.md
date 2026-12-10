@@ -1,4 +1,4 @@
-# Highlight-Desk Cam 1.0.8: Kurzanleitung
+# Highlight-Desk Cam 1.2.0: Kurzanleitung
 
 **Was ist das?**
 
@@ -45,6 +45,17 @@ Die Programme sind nicht digital signiert.
 - Doppelklick ins Bild oder F11: Vollbild. Esc: zurück.
 - Findet er den Sender nicht: oben bei "oder IP" die IP-Adresse eintragen, die im
   Sender unter "Eigene IP" steht, und auf "Verbinden" klicken.
+
+
+## Updates
+- Sender und Empfänger schauen kurz nach dem Start und alle 6 Stunden auf GitHub nach
+  einer neuen Version. Gibt es eine, erscheint oben eine Leiste mit "Jetzt aktualisieren"
+  und "Was ist neu".
+- Aktualisiert wird nur nach dem Klick und nur, wenn gerade nichts läuft (Sender gestoppt,
+  Empfänger getrennt). Windows fragt einmal nach Administratorrechten, danach startet
+  das Programm von selbst neu. Einstellungen bleiben erhalten.
+- Abschalten: im Sender "Automatisch nach Updates suchen", im Empfänger unten
+  "Nach Updates suchen".
 
 
 ## 5. Kamera "Highlight-Desk Cam" in anderen Programmen

@@ -16,6 +16,10 @@ import (
 // Als "mpv" startet der Test sich selbst: mit "-" wird der Strom in eine
 // Datei geschrieben, sonst (Bild "Kein Signal") wartet er nur.
 func TestMain(m *testing.M) {
+	if len(os.Args) > 1 && os.Args[1] == "--version" { // als neue Programmdatei beim Update-Test
+		os.Stdout.WriteString(os.Getenv("HDCAM_FAKE_VERSION") + "\n")
+		os.Exit(0)
+	}
 	if out := os.Getenv("HDCAM_FAKE_OUT"); out != "" {
 		if os.Args[len(os.Args)-1] == "-" {
 			f, _ := os.Create(out)

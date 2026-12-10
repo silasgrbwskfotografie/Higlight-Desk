@@ -1,5 +1,13 @@
 # Highlight-Desk Cam: Update Log
 
+## Version 1.2.0 (10.12.2026)
+- Neu: Update über GitHub. Sender und Empfänger prüfen kurz nach dem Start und danach alle 6 Stunden, ob es auf GitHub eine neuere Version gibt (Releases mit dem Tag cam-vX.Y.Z, keine Entwürfe oder Vorabversionen). Ohne Internet läuft alles still weiter.
+- Gibt es eine neue Version, erscheint oben eine Leiste mit "Jetzt aktualisieren" und "Was ist neu". Installiert wird nur nach dem Klick und nur, wenn der Sender gestoppt bzw. der Empfänger getrennt ist. Das neue Setup wird geladen, Name, Größe und Inhalt werden geprüft, dann läuft es still (/S). Windows fragt einmal nach Administratorrechten, danach startet das Programm neu. Schlägt etwas fehl, gibt es eine Meldung und die bisherige Version läuft weiter.
+- Neue Einstellung: "Automatisch nach Updates suchen" (Sender) bzw. "Nach Updates suchen" (Empfänger).
+- Raspberry Pi: prüft ebenfalls alle 6 Stunden. Der Hinweis steht unten auf dem Bild "Kein Signal" mit der Adresse http://<IP des Pi>:9712. Dort startet "Jetzt aktualisieren" das Update (nie, solange ein Bild läuft): neue Programmdatei laden, prüfen (Größe, Programmformat, Startprobe mit Versionsabfrage), austauschen, Dienst startet neu. Die alte Datei bleibt als hdcam-raspi.alt liegen. Abschaltbar mit HDCAM_UPDATE=0 in /etc/hdcam-raspi.conf.
+- Neu: GitHub Workflow, der bei einem Tag cam-vX.Y.Z beide Setups und das Raspberry-Pi-Paket baut (ffmpeg wird dabei von gyan.dev bzw. GitHub geladen) und an das Release hängt.
+- Geprüft: automatische Tests auf Windows mit einem nachgebauten GitHub (Versionsvergleich, Entwürfe, Vorabversionen, fremde Präfixe, kein Netz, falscher Name, falsche Größe, kaputter Inhalt). Pi-Update an einer Programmkopie unter Windows durchgespielt (Hinweisseite, Klick, Austausch, kaputter Download lässt alte Version stehen). Sender-Kopie mit nachgebautem GitHub gestartet: Leiste erscheint, Klick mit beschädigtem Setup zeigt die Fehlermeldung. Setup-Start ohne Admin-Abfrage mit Ersatz-Setup getestet. NICHT getestet: echte Windows-Abfrage nach Administratorrechten mit dem echten Setup, der Workflow auf GitHub (NSIS-Build unter Linux), ein Raspberry Pi und eine Ubuntu-VM.
+
 ## Version 1.1.1 (04.12.2026)
 - Raspberry Pi Empfänger lässt sich zum Testen auch auf einem PC oder in einer virtuellen Maschine mit Ubuntu Server (x86_64) installieren. Das Paket enthält dafür beide Programmversionen, install.sh wählt selbst die passende.
 - Neue Einstellung HDCAM_VO in /etc/hdcam-raspi.conf: gpu (Standard, Raspberry Pi) oder drm (ohne Grafikbeschleunigung, z. B. in einer VM).
