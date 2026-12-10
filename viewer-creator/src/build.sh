@@ -3,7 +3,7 @@
 # Benötigt: Go (1.22+), NSIS (makensis), Netz beim ersten Lauf für das Symbol Werkzeug rsrc.
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION=$(grep 'const Version' main.go | sed 's/.*"\(.*\)".*/\1/')
+VERSION=$(grep '^var Version' main.go | sed 's/.*"\(.*\)".*/\1/')
 OUT="../dist"
 MAKENSIS="${MAKENSIS:-makensis}"
 command -v "$MAKENSIS" >/dev/null || MAKENSIS="/c/Program Files (x86)/NSIS/makensis.exe"

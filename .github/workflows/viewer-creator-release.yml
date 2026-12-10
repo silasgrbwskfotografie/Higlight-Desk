@@ -1,0 +1,43 @@
+name: Viewer Creator Release
+
+# Baut Setup und ZIP des Viewer Creators, wenn ein Tag creator-vX.Y.Z gepusht wird,
+# und hängt beides an ein GitHub Release. Die installierten Creator finden es über die Update Prüfung.
+on:
+  push:
+    tags: ['creator-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: viewer-creator/src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - name: NSIS bereitstellen
+        run: command -v makensis || [ -x "/c/Program Files (x86)/NSIS/makensis.exe" ] || choco install nsis -y --no-progress
+      - name: Tag und Version vergleichen
+        run: |
+          V=$(grep '^var Version' main.go | sed 's/.*"\(.*\)".*/\1/')
+          [ "creator-v$V" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME passt nicht zu Version $V in main.go"; exit 1; }
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+      - name: Bauen
+        run: bash build.sh
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Notizen: oberster Eintrag aus dem Update_Log
+          awk 'NR>3 && /^Version / {n++} n==1' Update_Log.txt > ../dist/notes.txt
+          gh release create "$GITHUB_REF_NAME" \
+            "../dist/Highlight-Desk-Viewer-Creator-Setup-$VERSION.exe" \
+            "../dist/Highlight-Desk-Viewer-Creator-Setup-$VERSION.zip" \
+            "../dist/Update_Log.txt" \
+            --title "Viewer Creator $VERSION" --notes-file ../dist/notes.txt

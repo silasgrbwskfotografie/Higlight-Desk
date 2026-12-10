@@ -23,9 +23,11 @@ th{color:var(--mu);font-weight:500;position:sticky;top:0;background:var(--card)}
 .bar{height:10px;background:#0d1014;border-radius:5px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--ac);width:0}
 .hide{display:none}.chk{display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--tx);font-size:14px}
 .pb{padding:2px 7px;border-radius:9px;background:#222a33;font-size:12px}
+.upd{border-color:var(--ok)}.upd .r2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}a.btn{background:#222a33;color:#fff;border-radius:7px;padding:9px 16px;text-decoration:none}
 </style></head><body>
 <header><img src="/icon.png" alt=""><h1>Highlight Desk Viewer Creator</h1><small id="ver"></small></header>
 <main>
+<div class="card upd hide" id="upd"><div id="utext"></div><div class="r2" id="ubtn"><button onclick="updInstall()">Jetzt aktualisieren</button><a class="btn" id="ulink" target="_blank" rel="noopener">Was ist neu</a></div></div>
 <div class="card"><h2><span class="n">1</span>Video</h2>
 <button onclick="pickVideo()">MP4 Video wählen</button>
 <div class="info" id="vinfo">Noch kein Video gewählt. Der Viewer spielt nur H.264 mit AAC. Andere Formate (z. B. HEVC) werden mit ffmpeg umgerechnet.</div>
@@ -58,7 +60,8 @@ th{color:var(--mu);font-weight:500;position:sticky;top:0;background:var(--card)}
 <div class="g"><div><label>Zeitversatz in Sekunden (optional, wird auf alle Szenen und Abschnitte addiert)</label><input id="offset" placeholder="0"></div>
 <div><label>Eigentor: Die Team Spalte nennt</label><select id="eigentor"><option value="bekommt">das Team, das das Tor bekommt</option><option value="verursacht">das Team, das es verursacht hat</option></select></div></div>
 <div class="chk"><input type="checkbox" id="replayKeep"><span>Replay Szenen behalten (sonst weglassen)</span></div>
-<div class="chk"><input type="checkbox" id="keepOutside"><span>Szenen außerhalb der Videolänge trotzdem behalten</span></div></div>
+<div class="chk"><input type="checkbox" id="keepOutside"><span>Szenen außerhalb der Videolänge trotzdem behalten</span></div>
+<div class="chk"><input type="checkbox" id="updOn" onchange="api('/api/update/set',{on:this.checked}).then(upd)"><span>Nach Updates suchen (fragt GitHub nach neuen Versionen, sendet keine Daten)</span></div></div>
 
 <div class="card"><h2><span class="n">5</span>Nutzungshinweis</h2>
 <button class="s" onclick="pickTpl()">Vorlage NUTZUNGSHINWEIS.txt wählen</button>
@@ -114,7 +117,15 @@ async function poll(){const j=await api('/api/job');$('bi').style.width=Math.rou
  if(j.error){$('jinfo').innerHTML='<span class="err">'+esc(j.error)+'</span>';return}
  $('jinfo').innerHTML='<span class="ok">Fertig:</span> '+esc(j.result);$('rv').classList.remove('hide')}
 setInterval(()=>api('/api/ping').catch(()=>{}),5000);api('/api/ping');
+async function upd(){const u=await api('/api/update');$('updOn').checked=u.enabled;
+ const show=u.busy||(u.enabled&&u.latest);$('upd').classList.toggle('hide',!show);if(!show)return;
+ if(u.busy){$('utext').textContent=u.msg;$('ubtn').classList.add('hide');return}
+ $('ubtn').classList.remove('hide');$('utext').innerHTML='<b>Viewer Creator '+esc(u.latest.version)+' ist verfügbar</b> (installiert: '+esc(u.version)+').'+(u.msg?'<br><span class="err">'+esc(u.msg)+'</span>':'');$('ulink').href=u.latest.url}
+async function updInstall(){if(!confirm('Viewer Creator jetzt aktualisieren? Das Programm schließt sich und startet nach der Installation neu.'))return;
+ const r=await api('/api/update/install',{});if(!r.ok){$('utext').innerHTML+='<br><span class="err">'+esc(r.error)+'</span>';return}
+ $('utext').textContent='Update wird installiert. Der Creator startet gleich neu, dieses Fenster schließt sich.';$('ubtn').classList.add('hide');setTimeout(()=>window.close(),4000)}
+setInterval(upd,60000);
 (async()=>{const i=await api('/api/init');$('ver').textContent='Version '+i.version;tpl=i.template;tinfo();fill(i.form);
  if(!$('datum').value)$('datum').value=new Date().toISOString().slice(0,10);sport();
- const v=await api('/api/video');if(v.ok)showV(v);})();
+ const v=await api('/api/video');if(v.ok)showV(v);upd();})();
 </script></body></html>

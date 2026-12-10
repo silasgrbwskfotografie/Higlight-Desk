@@ -75,3 +75,14 @@ func TestEndToEnd(t *testing.T) {
 		})
 	}
 }
+
+// Während ein Paket erstellt wird, darf kein Update starten.
+func TestUpdateNotDuringJob(t *testing.T) {
+	mu.Lock()
+	upd, job = &Release{Version: "9.9.9"}, Job{Running: true}
+	mu.Unlock()
+	defer func() { upd, job = nil, Job{} }()
+	if err := updateInstall(); err == nil || updBusy {
+		t.Fatalf("Update trotz laufender Erstellung: %v", err)
+	}
+}

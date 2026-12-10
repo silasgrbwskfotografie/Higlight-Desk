@@ -1,6 +1,6 @@
 # Highlight Desk Viewer Creator (Windows Programm)
 
-Eigenes installiertes Programm, nur noch "Paket erstellen". Aktuelle Version 1.2.0.
+Eigenes installiertes Programm, nur noch "Paket erstellen". Aktuelle Version 1.3.0 (mit Update Funktion über GitHub).
 
 Der Quellcode von 1.1.0 war verloren. 1.2.0 ist ein Neubau in `src/` mit der Oberfläche aus der 1.1.0 exe und gleichem Paketformat.
 
@@ -33,6 +33,7 @@ Der Quellcode von 1.1.0 war verloren. 1.2.0 ist ein Neubau in `src/` mit der Obe
 | `mp4.go` | Codec, Länge und Bildrate direkt aus der MP4 lesen (ohne ffprobe) |
 | `pack.go` | ffmpeg suchen und umrechnen, ZIP packen |
 | `win.go` | Windows Dialoge (Datei, Ordner, Meldung) |
+| `update.go` | Updates: GitHub Releases abfragen, Setup laden und prüfen |
 | `web/` | Oberfläche (aus 1.1.0 übernommen) und Symbol |
 | `installer.nsi` | Setup (NSIS), pro Benutzer nach `%LOCALAPPDATA%\Programs\Highlight Desk Viewer Creator` |
 | `NUTZUNGSHINWEIS-Vorlage.txt` | Vorlage mit Platzhaltern, wird mit installiert |
@@ -42,6 +43,22 @@ Setup exe, ZIP (Setup + Update_Log + LIESMICH) und `Update_Log.txt`. Tests: `cd 
 (der Ende-zu-Ende Test braucht ffmpeg).
 
 Einstellungen und die gemerkte Vorlage liegen in `%APPDATA%\Highlight Desk Viewer Creator\`, das Log dort in `creator.log`.
+
+## Update veröffentlichen
+
+Der Creator sucht selbst nach Releases mit Tag `creator-vX.Y.Z` (Präfix nur für den Viewer Creator).
+
+1. In `src/main.go` die Version erhöhen (`var Version = "X.Y.Z"`) und oben in `src/Update_Log.txt` eintragen.
+2. Tests laufen lassen (`cd viewer-creator/src && go test ./...`), committen, nach `main` pushen.
+3. Erst nach Freigabe von Silas den Tag setzen: `git tag creator-vX.Y.Z` und `git push origin creator-vX.Y.Z`.
+   Ein Tag geht sofort an alle installierten Creator.
+4. Der Workflow `.github/workflows/viewer-creator-release.yml` baut Setup und ZIP und legt das Release an.
+   Er bricht ab, wenn Tag und Version in `main.go` nicht zusammenpassen. Danach im Release prüfen, dass
+   `Highlight-Desk-Viewer-Creator-Setup-X.Y.Z.exe` dranhängt (genau dieser Name wird geladen).
+
+Testen ohne echtes GitHub: Umgebungsvariable `HD_UPDATE_API=http://127.0.0.1:PORT` zeigt auf einen nachgebauten
+Server mit `/repos/silasgrbwskfotografie/Higlight-Desk/releases`. `HD_NO_BROWSER=1` startet ohne Fenster.
+Immer an einer Kopie testen, das Update installiert in den Ordner der laufenden exe.
 
 ## Alte Setups (`Pakete/Paket-Viewer-Creator.zip`, nur lokal)
 

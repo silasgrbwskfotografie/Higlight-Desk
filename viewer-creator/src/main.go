@@ -16,20 +16,23 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 )
 
-const Version = "1.2.0"
+// Version ist eine Variable, damit Tests eine ältere Kopie bauen können (-ldflags -X main.Version=...).
+var Version = "1.3.0"
 
 //go:embed web/index.html web/icon.png
 var web embed.FS
 
 type Settings struct {
-	Form     *Form  `json:"form,omitempty"`
-	FFmpeg   string `json:"ffmpeg,omitempty"`
-	OutDir   string `json:"outDir,omitempty"`
-	VideoDir string `json:"videoDir,omitempty"`
-	CSVDir   string `json:"csvDir,omitempty"`
+	Form      *Form  `json:"form,omitempty"`
+	FFmpeg    string `json:"ffmpeg,omitempty"`
+	OutDir    string `json:"outDir,omitempty"`
+	VideoDir  string `json:"videoDir,omitempty"`
+	CSVDir    string `json:"csvDir,omitempty"`
+	UpdateOff bool   `json:"updateOff,omitempty"` // Updates nicht suchen
 }
 
 type Job struct {
@@ -49,6 +52,10 @@ var (
 	job      Job
 	lastZip  string
 	lastPing = time.Now()
+
+	upd     *Release // neuere Version, falls gefunden
+	updMsg  string   // Fehler oder Fortschritt der Installation
+	updBusy bool
 )
 
 func settingsDir() string {
@@ -301,6 +308,35 @@ func handlers() *http.ServeMux {
 		defer mu.Unlock()
 		jsonOut(w, job)
 	})
+	m.HandleFunc("/api/update", func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
+		jsonOut(w, map[string]any{"version": Version, "enabled": !settings.UpdateOff, "latest": upd, "busy": updBusy, "msg": updMsg})
+	})
+	m.HandleFunc("/api/update/set", func(w http.ResponseWriter, r *http.Request) {
+		var b struct {
+			On bool `json:"on"`
+		}
+		json.NewDecoder(r.Body).Decode(&b)
+		mu.Lock()
+		settings.UpdateOff = !b.On
+		if !b.On {
+			upd = nil
+		}
+		saveSettings()
+		mu.Unlock()
+		if b.On {
+			go runUpdateCheck()
+		}
+		jsonOut(w, map[string]any{"ok": true})
+	})
+	m.HandleFunc("/api/update/install", func(w http.ResponseWriter, r *http.Request) {
+		if err := updateInstall(); err != nil {
+			fail(w, err)
+			return
+		}
+		jsonOut(w, map[string]any{"ok": true})
+	})
 	m.HandleFunc("/api/reveal", func(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
 		p := lastZip
@@ -427,6 +463,83 @@ func main() {
 			}
 		}
 	}()
-	openWindow(url)
+	go func() {
+		time.Sleep(10 * time.Second)
+		for {
+			runUpdateCheck()
+			time.Sleep(6 * time.Hour)
+		}
+	}()
+	if os.Getenv("HD_NO_BROWSER") == "" {
+		openWindow(url)
+	}
 	log.Fatal(http.Serve(ln, handlers()))
+}
+
+func runUpdateCheck() {
+	mu.Lock()
+	off := settings.UpdateOff
+	mu.Unlock()
+	if off {
+		return
+	}
+	rel, err := checkUpdate(Version)
+	if err != nil {
+		log.Println("Update Prüfung:", err) // kein Netz o. Ä.: still weiterlaufen
+		return
+	}
+	mu.Lock()
+	if !updBusy {
+		upd = rel
+	}
+	mu.Unlock()
+	if rel != nil {
+		log.Println("Neue Version verfügbar:", rel.Version)
+	}
+}
+
+// updateInstall lädt das Setup, prüft es und startet es still in den Programmordner. Danach beendet sich der Creator;
+// das Setup startet ihn neu. Bis das Setup läuft, wird nichts verändert.
+func updateInstall() error {
+	mu.Lock()
+	rel, busy, running := upd, updBusy, job.Running
+	if rel != nil && !busy && !running {
+		updBusy, updMsg = true, "Update "+rel.Version+" wird geladen ..."
+	}
+	mu.Unlock()
+	switch {
+	case running:
+		return fmt.Errorf("Gerade wird ein Paket erstellt. Bitte danach aktualisieren.")
+	case busy:
+		return fmt.Errorf("Das Update läuft schon.")
+	case rel == nil:
+		return fmt.Errorf("Kein neues Update gefunden.")
+	}
+	failed := func(err error) error {
+		mu.Lock()
+		updBusy, updMsg = false, ""
+		mu.Unlock()
+		log.Println("Update fehlgeschlagen:", err)
+		return fmt.Errorf("Update fehlgeschlagen: %v Die installierte Version bleibt unverändert.", err)
+	}
+	setup, err := downloadSetup(rel, filepath.Join(os.TempDir(), "Highlight Desk Viewer Creator Update"))
+	if err != nil {
+		return failed(err)
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		return failed(err)
+	}
+	// /D= muss das letzte Argument sein und ohne Anführungszeichen stehen (NSIS Regel).
+	cmd := exec.Command(setup)
+	cmd.SysProcAttr = &syscall.SysProcAttr{CmdLine: `"` + setup + `" /S /D=` + filepath.Dir(exe)}
+	if err := cmd.Start(); err != nil {
+		return failed(fmt.Errorf("Setup startet nicht: %v.", err))
+	}
+	log.Println("Update", rel.Version, "gestartet:", setup)
+	mu.Lock()
+	updMsg = "Update " + rel.Version + " wird installiert. Der Creator startet gleich neu ..."
+	mu.Unlock()
+	go func() { time.Sleep(1500 * time.Millisecond); os.Exit(0) }()
+	return nil
 }

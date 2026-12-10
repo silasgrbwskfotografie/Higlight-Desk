@@ -61,6 +61,12 @@ Function .onInit
   ${EndIf}
 FunctionEnd
 
+; Update aus dem Programm (still, /S): danach den Creator wieder starten
+Function .onInstSuccess
+  IfSilent 0 +2
+    Exec '"$INSTDIR\${EXE}"'
+FunctionEnd
+
 Section "Install"
   nsExec::Exec 'taskkill /F /IM "${EXE}"'
   Sleep 500

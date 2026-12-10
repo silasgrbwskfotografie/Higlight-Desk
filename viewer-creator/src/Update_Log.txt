@@ -1,6 +1,27 @@
 ﻿Highlight Desk Viewer Creator · Update Log
 silasgrbwsk. Fotografie
 
+Version 1.3.0 (10.12.2026)
+Neu: Updates über GitHub.
+- Kurz nach dem Start und danach alle 6 Stunden fragt der Creator GitHub nach dem neuesten Release mit Tag
+  creator-vX.Y.Z (keine Entwürfe, keine Vorabversionen, Versionen als Zahlen verglichen). Ohne Netz läuft er still weiter.
+- Ist eine neuere Version da, erscheint oben ein Hinweis mit "Jetzt aktualisieren" und "Was ist neu".
+  Installiert wird nur nach Klick und nie, während ein Paket erstellt wird.
+- Beim Klick wird das Setup geladen und geprüft (Name, Größe, gültiges Setup). Dann läuft es still in den
+  Programmordner und startet den Creator neu. Einstellungen und die gespeicherte Vorlage bleiben erhalten.
+  Schlägt etwas fehl, bleibt die alte Version unverändert und es gibt eine Meldung.
+- Abschaltbar in Schritt 4 Optionen: "Nach Updates suchen".
+- Neuer Workflow .github/workflows/viewer-creator-release.yml baut bei einem Tag creator-vX.Y.Z Setup und ZIP
+  und hängt beides an das Release.
+Geprüft: automatische Tests (Versionsvergleich, Auswahl des Release, Entwürfe und Vorabversionen ignoriert, kein Netz,
+Download mit falschem Namen, falscher Größe, kaputtem Inhalt und 404, keine Reste, kein Update während einer Erstellung).
+An einer Kopie im Testordner mit nachgebautem GitHub (kleiner lokaler Server): Hinweis erscheint, kaputter Download
+und falscher Name werden abgelehnt und die alte Version läuft weiter, Update auf eine Testversion 9.9.9 lädt, startet
+das Setup still und der Creator läuft danach als 9.9.9 mit erhaltenen Einstellungen, Ausschalter wirkt.
+Ehrlich vermerkt: Für den erfolgreichen Durchlauf wurde ein Test-Setup benutzt, das nur die exe austauscht. Das echte
+Setup im stillen Modus (Verknüpfungen, Eintrag in "Apps") und der Workflow auf GitHub sind noch nicht gelaufen.
+Echtes GitHub wurde nicht abgefragt.
+
 Version 1.2.0 (04.12.2026)
 Neu gebaut, weil der Quellcode von 1.1.0 verloren war. Der Quellcode liegt jetzt im Repo unter viewer-creator/src.
 - Oberfläche, Ablauf und Paketformat wie 1.1.0 (Oberfläche aus der 1.1.0 exe übernommen).

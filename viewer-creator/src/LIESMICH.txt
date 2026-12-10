@@ -1,4 +1,4 @@
-﻿Highlight Desk Viewer Creator 1.2.0
+﻿Highlight Desk Viewer Creator 1.3.0
 
 1. Setup ausführen (Windows SmartScreen: Weitere Informationen, Trotzdem ausführen).
 2. Programm starten, Video und CSV wählen, Spieldaten eintragen, Paket erstellen.
@@ -6,3 +6,4 @@
 Benötigt Edge oder Chrome. ffmpeg nur bei HEVC oder anderen Formaten.
 Einmal die Vorlage NUTZUNGSHINWEIS.txt wählen. Eine Vorlage mit Platzhaltern liegt im
 Programmordner: NUTZUNGSHINWEIS-Vorlage.txt
+Neue Versionen meldet das Programm selbst (abschaltbar in Schritt 4 Optionen).
