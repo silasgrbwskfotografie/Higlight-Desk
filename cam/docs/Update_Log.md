@@ -1,5 +1,10 @@
 # Highlight-Desk Cam: Update Log
 
+## Version 1.3.0 (10.12.2026)
+- Neu: Raspberry-Pi-Empfänger auf einem Linux mit Desktop (zum Beispiel Ubuntu-Test-VM per RDP). install.sh erkennt den Desktop und richtet den Empfänger als festes Programm ein: Eintrag im Startmenü, Start nach jeder Anmeldung, Neustart nach einem Update. Das Bild erscheint im Fenster über die einfache Ausgabe x11, die auch ohne Grafikbeschleunigung läuft. Auf dem Pi ohne Desktop bleibt alles wie bisher.
+- Startet mpv nicht, verbindet sich der Empfänger erst nach 5 Sekunden neu statt jede Sekunde. Vorher flackerte dadurch die Anzeige im Sender.
+- Geprüft: automatische Tests (mpv-Einstellungen mit und ohne Desktop), Syntax von install.sh und start-desktop.sh, Paket gebaut. NICHT in der VM getestet: Einrichtung im Desktop, Startmenü, Autostart, Bild über x11.
+
 ## Version 1.2.2 (10.12.2026)
 - Raspberry-Pi-Empfänger: Läuft er in einer Desktop-Sitzung (zum Beispiel per RDP auf eine Ubuntu-Test-VM), zeigt er das Bild in einem normalen Fenster statt direkt auf dem Bildschirm. Auf dem Pi ohne Desktop ändert sich nichts.
 - Raspberry-Pi-Empfänger: Beendet sich mpv unerwartet, steht seine Fehlermeldung jetzt im Log (vorher wurde sie verschluckt).

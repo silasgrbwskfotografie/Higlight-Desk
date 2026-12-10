@@ -113,15 +113,10 @@ virtuellen Maschine (Hyper-V oder VirtualBox) ausprobieren, bevor ein Pi gekauft
 5. **Prüfen:** Sender starten und beenden, Netzwerk der VM trennen. Erwartet: Bild, dann
    "Kein Signal", dann von selbst wieder Bild. Mitlesen per SSH: `journalctl -u hdcam-raspi -f`.
 
-**Mit Desktop und RDP (Bild im Fenster):** Den Dienst abschalten und das Programm in einem
-Terminal der RDP-Sitzung starten, dann öffnet sich ein Fenster:
-
-```
-sudo systemctl disable --now hdcam-raspi
-HDCAM_HWDEC=no /opt/hdcam-raspi/hdcam-raspi
-```
-
-Beenden mit Strg+C. Zurück zum Dienst: `sudo systemctl enable --now hdcam-raspi`.
+**Mit Desktop und RDP (Bild im Fenster):** Ist auf der VM ein Desktop installiert, erkennt
+`install.sh` das von selbst. Der Empfänger startet dann nach jeder Anmeldung im Fenster und steht im
+Startmenü als "Highlight-Desk Cam Empfänger". Schritt 4 entfällt. Abschalten:
+`sudo rm /etc/xdg/autostart/hdcam-raspi.desktop`.
 
 Wichtig:
 - Die Verzögerung in der VM ist **nicht aussagekräftig**: dort dekodiert die CPU, und die Anzeige

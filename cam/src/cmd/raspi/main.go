@@ -95,11 +95,17 @@ func main() {
 			continue
 		}
 		searching = false
+		start := time.Now()
 		if err := a.play(addr); err != nil {
 			log.Printf("%v, neuer Versuch ...", err)
 		}
 		a.showNoSignal()
-		time.Sleep(time.Second)
+		// Endet es sofort wieder (z. B. mpv startet nicht), nicht im Sekundentakt neu verbinden
+		if time.Since(start) < 5*time.Second {
+			time.Sleep(5 * time.Second)
+		} else {
+			time.Sleep(time.Second)
+		}
 	}
 }
 
@@ -130,7 +136,12 @@ func (a *app) target() string {
 func (a *app) mpvBase() []string {
 	out := []string{"--vo=" + a.vo, "--gpu-context=drm", "--fs"}
 	if os.Getenv("DISPLAY") != "" || os.Getenv("WAYLAND_DISPLAY") != "" {
-		out = []string{"--vo=" + a.vo, "--title=Highlight-Desk Cam Empfänger", "--force-window=yes"}
+		// gpu und drm gehen in VMs und über RDP nicht (keine Grafikbeschleunigung), x11 immer
+		vo := a.vo
+		if vo == "gpu" || vo == "drm" {
+			vo = "x11"
+		}
+		out = []string{"--vo=" + vo, "--title=Highlight-Desk Cam Empfänger", "--force-window=yes"}
 	}
 	return append(out, "--no-osc", "--osd-level=0",
 		"--no-input-default-bindings", "--input-terminal=no", "--msg-level=all=error", "--no-audio")

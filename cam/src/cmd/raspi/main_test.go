@@ -149,7 +149,7 @@ func TestMpvBaseFenster(t *testing.T) {
 		t.Errorf("ohne Desktop erwartet DRM-Vollbild: %s", s)
 	}
 	t.Setenv("DISPLAY", ":10")
-	if s := strings.Join(a.mpvBase(), " "); strings.Contains(s, "drm") || strings.Contains(s, "--fs") {
+	if s := strings.Join(a.mpvBase(), " "); strings.Contains(s, "drm") || strings.Contains(s, "--fs") || !strings.Contains(s, "--vo=x11") {
 		t.Errorf("im Desktop erwartet Fenster: %s", s)
 	}
 }
