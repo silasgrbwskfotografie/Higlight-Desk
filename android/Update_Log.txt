@@ -7,7 +7,7 @@ Neu: Updates über GitHub.
 - Abschaltbar über "Nach Updates suchen (GitHub)" unten im Bedienfeld. Die installierte Version steht darunter.
 - versionCode wird jetzt aus der Version berechnet (0.6.0 = 600) und steigt mit jeder Version.
 - Neuer Workflow .github/workflows/android-release.yml baut bei Tag android-vX.Y.Z eine signierte APK und hängt sie ans Release.
-Geprüft: Unit-Tests gegen ein nachgebautes GitHub (lokaler HTTP Server mit /releases und Anhang) laufen in GitHub Actions:
+Geprüft: Die App kompiliert in GitHub Actions (Lauf 48553195282, Debug APK als Artefakt, damit auch 0.5.0 und 0.5.1 erstmals gebaut). Unit-Tests gegen ein nachgebautes GitHub (lokaler HTTP Server mit /releases und Anhang) laufen in GitHub Actions:
 neuestes Release mit Präfix android-v, Versionen als Zahlen (0.10.0 > 0.9.0), Entwürfe, Vorabversionen und fremde Präfixe werden ignoriert,
 Anhang mit falschem Namen wird nicht angeboten, kaputter Inhalt und falsche Größe werden abgelehnt ohne Reste, kein Netz gibt still kein Update.
 NICHT geprüft: die App selbst auf dem Tablet (Hinweis, Erlaubnis, Installationsdialog). Hier gibt es kein Android Gerät und kein Android SDK.

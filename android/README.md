@@ -77,7 +77,7 @@ intern liegen (ohne SSD), vorher sichern, sie werden dabei gelöscht.
 
 ## Offen
 
-- 0.5.0, 0.5.1 und 0.6.0 noch nie auf dem Tablet getestet.
+- 0.5.0, 0.5.1 und 0.6.0 bauen in GitHub Actions (10.12.2026), sind aber noch nie auf dem Tablet getestet.
 - Secrets für den Schlüssel fehlen noch, ohne sie bricht der Release Workflow mit Meldung ab.
 - Ideen: Filter nach Typ und Ergebnis, Sessionauswahl, Playbook richtig einpflegen.
 - `LIESMICH.txt` beschreibt noch Version 0.2.2.

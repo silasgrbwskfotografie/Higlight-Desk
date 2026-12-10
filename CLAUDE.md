@@ -17,7 +17,7 @@ In Texten für Kunden und Social Media **keine Gedankenstriche (–)** verwenden
 | `cam/src/` | Highlight-Desk Cam Sender und Empfänger (Go, walk GUI, ffmpeg, eigene virtuelle Kamera `hdvcam`, NSIS Installer). Bauen: `cam/src/build.sh`. Doku in `cam/docs/`, Hilfsskripte in `cam/Hilfsskripte/`. ffmpeg (`third_party/ffmpeg/latest` und `7.1.1`) ist nicht im Repo. Raspberry Pi Empfänger: Code `cam/src/cmd/raspi`, Skripte und Anleitung `cam/raspi/` (Bauen: `cam/raspi/build.sh`). | 1.2.0 | Ja |
 | `viewer/src/` | Highlight Desk Viewer (Electron, Portable exe + Installer über NSIS, öffnet Viewer-Paket ZIP und `.hdspiel`, Nutzungshinweis). Doku in `viewer/docs/` (u. a. `hdspiel-Format.md`, `Entwicklung.md`). | 3.1.0 | Ja |
 | `viewer-creator/` | Viewer Creator: erstellt aus MP4 + CSV das Viewer-Paket (Go, Oberfläche im Browser). Quelle in `src/` (seit 1.2.0 neu gebaut), bauen mit `src/build.sh`. Updates über Release Tags `creator-v`. | 1.3.0 | Ja |
-| `android/` | Highlight Desk Training, Android App für das Tablet (Kotlin, Gradle). APK baut GitHub Actions (`.github/workflows/android-apk.yml`). 0.5.0 bis 0.6.0 noch nie kompiliert. Updates über Releases mit Tag `android-v`. | 0.6.0 | Ja |
+| `android/` | Highlight Desk Training, Android App für das Tablet (Kotlin, Gradle). APK baut GitHub Actions (`.github/workflows/android-apk.yml`). 0.6.0 baut in GitHub Actions, auf dem Tablet noch nicht getestet. Updates über Releases mit Tag `android-v`. | 0.6.0 | Ja |
 | `design/` | Logos, Hintergründe, Windows Theme, OBS Theme, Etiketten, Stream Deck Symbole, Werbung. | | Ja |
 | `webseite/` | Werbe Webseite für das Highlight Desk (statisch, Inter Schrift). | | Ja |
 | `docs/` | `Chat-Doku.md`, Vertrag für Aufträge, `Uebergabe-Prompt.md`. | | Ja |
