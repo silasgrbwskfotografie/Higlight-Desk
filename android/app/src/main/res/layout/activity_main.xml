@@ -132,6 +132,47 @@
                 android:textColor="#8C9D94"
                 android:textSize="14sp" />
 
+            <!-- Hinweis auf ein neues Update, nur sichtbar wenn eins da ist und kein Play läuft -->
+            <LinearLayout
+                android:id="@+id/updateBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="10dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/updateText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#EEF4F0"
+                    android:textSize="15sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/updateNow"
+                        android:layout_width="0dp"
+                        android:layout_height="46dp"
+                        android:layout_marginRight="6dp"
+                        android:layout_weight="1"
+                        android:text="Jetzt aktualisieren" />
+
+                    <Button
+                        android:id="@+id/updateNotes"
+                        android:layout_width="0dp"
+                        android:layout_height="46dp"
+                        android:layout_weight="1"
+                        android:text="Was ist neu" />
+                </LinearLayout>
+            </LinearLayout>
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -220,6 +261,23 @@
                 android:adjustViewBounds="true"
                 android:contentDescription="silasgrbwsk. Fotografie"
                 android:src="@drawable/logo_fotografie" />
+
+            <CheckBox
+                android:id="@+id/updateCheck"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:checked="true"
+                android:text="Nach Updates suchen (GitHub)"
+                android:textColor="#8C9D94" />
+
+            <TextView
+                android:id="@+id/versionText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:textColor="#8C9D94"
+                android:textSize="12sp" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

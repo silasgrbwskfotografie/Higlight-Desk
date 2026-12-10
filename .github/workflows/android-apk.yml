@@ -23,7 +23,7 @@ jobs:
         with:
           gradle-version: 8.9
       - name: APK bauen
-        run: gradle assembleDebug --stacktrace
+        run: gradle testDebugUnitTest assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: Highlight-Desk-Training-APK
