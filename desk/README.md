@@ -34,6 +34,12 @@ Installation nach `C:\Program Files`, Clips nach `Videos\Highlight Desk`, Spiela
 - In OBS: Einstellungen, Darstellung, Thema "Yami", Stil "Highlight Desk". OBS einmal neu starten.
 - Von Hand: `Yami_HighlightDesk.ovt` in den Ordner oben kopieren.
 
+### 2.50.0: Generalprobe, Flag Einblendung
+- Technik, "Generalprobe starten": Scoreboard in OBS zeigt 30 s alle Einblendungen mit Testdaten, danach Sponsor. Spielstand bleibt unverändert.
+- American Football: gelbe FLAG Einblendung bei Penalty Flag (Tagger oder Stream Deck).
+- Auto Beenden zählt Trainer Tablets und OBS Seiten als offene Fenster.
+- Statistik Reste entfernt, "Vereinsprofile" heißt jetzt "Mannschaftsprofile".
+
 ### 2.49.0: Broadcast Design
 - Alle Seiten im TV Stil: Bahnschrift, kantige Flächen, grüne Kanten, Senderleiste oben in Heim Rot, Grün und Gast Blau.
 - Tagger Kopf mit schräg geteilten Teamfarben, Scoreboard und Einblendungen kantig mit flächigen Teamfarben.

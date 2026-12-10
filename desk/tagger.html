@@ -2160,7 +2160,7 @@ b.addEventListener('click',function(e){e.stopPropagation();m.hidden=!m.hidden;b.
 document.addEventListener('click',function(e){if(!m.contains(e.target))c()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')c()});
 fetch('/api/trim/ok',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var e=document.getElementById('ffInfo');if(e)e.textContent=j.ffmpeg?('Benutzt wird ffmpeg Version '+(j.version||'unbekannt')+'  ('+j.path+')'):'Kein ffmpeg gefunden. Das Setup kann es installieren.'}).catch(function(){});
-fetch('/api/modules',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var ms=j.modules||{},map={replays:'/replays',highlights:'/highlights',export:'/export',trainer:'/trainer',statistik:'/statistik',handy:'/handy',kommentar:'/kommentator',sponsoren:'/sponsoren',technik:'/technik',vereine:'/vereine'};
+fetch('/api/modules',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var ms=j.modules||{},map={replays:'/replays',highlights:'/highlights',export:'/export',trainer:'/trainer',handy:'/handy',kommentar:'/kommentator',sponsoren:'/sponsoren',technik:'/technik',vereine:'/vereine'};
 Object.keys(map).forEach(function(k){if(ms[k]===false){var a=m.querySelector('a[href="'+map[k]+'"]');if(a)a.remove();}});
 m.querySelectorAll('.mgrp').forEach(function(g){if(!g.querySelector('a'))g.remove();});
 if(ms.replaybuffer===false)document.documentElement.classList.add('no-rpl');}).catch(function(){});})();</script>

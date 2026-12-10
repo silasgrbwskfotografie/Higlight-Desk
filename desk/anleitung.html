@@ -154,7 +154,7 @@ figure.shot figcaption{color:var(--muted);font-size:.82rem;margin-top:5px}
       'Die Checkliste zeigt live: Logo und Kader vorhanden, OBS verbunden, genug Speicherplatz.',
       '"Spiel einrichten" setzt alles in Tagger, Scoreboard und Stream. Bei "Neues Spiel beginnen" werden Uhr und alte Markierungen zurückgesetzt, der alte Stand wird vorher gesichert.',
       'Fußball.de: Bei Fußball gibt es die Karte "Von Fussball.de laden". Spiel-Link einfügen und Laden klicken. Heim, Gast, Datum, Anstoß, Liga, Ort und Spiel-ID werden eingetragen. Klappt der Link nicht, auf der Spielseite Strg+U drücken und den Quelltext einfügen.']},
-  {g:'Tagger', t:'Mannschaften und Kader (Vereinsprofile)', k:'mannschaften vereine kader logo farbe verein profil',
+  {g:'Tagger', t:'Mannschaftsprofile und Kader', k:'mannschaften vereine kader logo farbe verein profil',
    b:['Menü, Mannschaften. Pro Verein: Name, Kürzel, Farbe, Logo und beliebig viele Mannschaften (Herren, A-Jugend und so weiter).',
       'Pro Mannschaft ein Kader mit Nummer, Name und bei Football der Position. Spieler einzeln eintragen oder einfügen (eine Zeile pro Spieler, zum Beispiel "7 Max Mustermann").',
       'Oben bei Heim und Gast Verein und Mannschaft wählen und "Beide übernehmen". Name, Farbe, Logo und Kader landen sofort im Tagger, Scoreboard und Stream.',
@@ -286,7 +286,7 @@ figure.shot figcaption{color:var(--muted);font-size:.82rem;margin-top:5px}
   var IMG = {
     'Tagger: Ereignisse markieren': [['tagger','Der Tagger: links die OBS Vorschau mit Szenenwahl, rechts Spielstand, Videozeit, Anpfiff Tasten und darunter alle Ereignisse.'],['tagger-team','Nach dem Tipp auf ein Ereignis fragt der Tagger nach dem Team (Heim links, Gast rechts).'],['tagger-standards','Weiter unten: Tabelle Spielzeiten und das Protokoll. Jeder Eintrag lässt sich aufklappen und ändern.']],
     'Vorbereitung: Spiel einrichten': [['vorbereitung','Die Vorbereitung beim Start: aktuelles Spiel beibehalten oder neues Spiel einrichten.'],['einst-vorb','Im Reiter Vorbereitung in den Einstellungen steht dieselbe Maske.']],
-    'Mannschaften und Kader (Vereinsprofile)': [['vereine','Oben Heim und Gast wählen, dann "Beide übernehmen". Links "+ Neue Mannschaft" und "Aus aktuellem Spiel".']],
+    'Mannschaftsprofile und Kader': [['vereine','Oben Heim und Gast wählen, dann "Beide übernehmen". Links "+ Neue Mannschaft" und "Aus aktuellem Spiel".']],
     'Replay-Editor': [['replays','Links die Replays, in der Mitte die Vorschau mit Zeitleiste, rechts der Block "Auf Sendung" mit den Knöpfen für den Stream.']],
     'Highlight-Editor: Clips für Instagram (9:16)': [['hl-design','Reiter Design: Vorlage, Bildaufbau, Zoom und Ausschnitt.'],['hl-hintergrund','Reiter Hintergrund: Design, eigenes Bild, gespeicherte Hintergründe und Standard pro Team.'],['hl-einblendungen','Reiter Einblendungen: Ergebnis, Banner, Logo oben und unten.'],['hl-export','Reiter Exportieren: Qualität und Erstellen.']],
     'Reel aus mehreren Clips': [['reel','Die Reel Ansicht: links die Clips, in der Mitte die Vorschau, rechts alle Einstellungen.']],
@@ -439,7 +439,7 @@ function c(){m.hidden=true;b.setAttribute('aria-expanded','false')}
 b.addEventListener('click',function(e){e.stopPropagation();m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))});
 document.addEventListener('click',function(e){if(!m.contains(e.target))c()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')c()});
-fetch('/api/modules',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var ms=j.modules||{},map={replays:'/replays',highlights:'/highlights',export:'/export',trainer:'/trainer',statistik:'/statistik',handy:'/handy',kommentar:'/kommentator',sponsoren:'/sponsoren',technik:'/technik',vereine:'/vereine'};
+fetch('/api/modules',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var ms=j.modules||{},map={replays:'/replays',highlights:'/highlights',export:'/export',trainer:'/trainer',handy:'/handy',kommentar:'/kommentator',sponsoren:'/sponsoren',technik:'/technik',vereine:'/vereine'};
 Object.keys(map).forEach(function(k){if(ms[k]===false){var a=m.querySelector('a[href="'+map[k]+'"]');if(a)a.remove();}});
 m.querySelectorAll('.mgrp').forEach(function(g){if(!g.querySelector('a'))g.remove();});
 if(ms.replaybuffer===false)document.documentElement.classList.add('no-rpl');}).catch(function(){});})();</script>

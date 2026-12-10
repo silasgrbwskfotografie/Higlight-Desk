@@ -4,6 +4,14 @@ Neueste Version oben. Grosse Spruenge (2.0.0 usw.) nur bei neuen Funktionen, die
 Alles andere zaehlt an den hinteren Zahlen hoch (1.0.1, 1.0.2 ...).
 
 
+Version 2.50.0  (05.12.2026)
+----------------------------
+- Neu: Generalprobe für OBS. Unter Technik startet "Generalprobe starten" einen 30 Sekunden Probelauf: Das Scoreboard in OBS zeigt Testdaten mit allen Einblendungen (Tor, Karten, Wechsel, bei American Football Touchdown, Timeout und Flag) und springt danach von selbst zum echten Spiel zurück. Danach kommt eine Sponsor Einblendung, falls Sponsoren angelegt sind. Der echte Spielstand wird nicht verändert.
+- Neu: Flag Einblendung bei American Football. Wird im Tagger oder am Stream Deck eine Penalty Flag für Heim oder Gast markiert, blendet das Scoreboard einen gelben Reiter "FLAG" mit Team, Spieler und Viertel ein. Abschaltbar zusammen mit den anderen Einblendungen (Tor Einblendung).
+- Geändert: Auto Beenden zählt jetzt auch Trainer Tablets und die OBS Seiten (Scoreboard, Info, Sponsor, Effekte) als offene Fenster. Vorher hat sich Highlight Desk beendet, sobald am Laptop alle Fenster zu waren, auch wenn noch Tablets oder OBS das Scoreboard zeigten.
+- Aufgeräumt: Reste der entfernten Statistik Seite aus allen Menüs entfernt. "Vereinsprofile" heißt jetzt überall "Mannschaftsprofile" (Modulliste, Seitentitel, Anleitung).
+- Hinweis: Im Browser mit dem Demo Modus geprüft (Generalprobe mit Rücksprung, Flag Einblendung, Server bleibt mit Trainer und Scoreboard an, beendet sich weiterhin wenn alles zu ist). Nicht in echtem OBS, nicht mit einem echten Stream Deck und nicht auf dem Tablet getestet. Kein neues Setup, weil die Quelle des Installers fehlt.
+
 Version 2.49.0  (04.12.2026)
 ----------------------------
 - Neu: Broadcast Design für alle Seiten. Schrift Bahnschrift, kantige Flächen statt runder Ecken, grüne Kanten an Karten, Überschriften und Knöpfe in Großbuchstaben, oben eine Senderleiste in Heim Rot, Grün und Gast Blau.

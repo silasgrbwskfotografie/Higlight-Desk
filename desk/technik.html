@@ -133,6 +133,11 @@ label.ck input{width:18px;height:18px;accent-color:var(--goal)}
   <div class="chart"><h3><span>Verlorene Frames (% in 30 s) und Netzstau</span><span id="cDrop"></span></h3><canvas id="gDrop"></canvas></div>
   <div class="chart"><h3><span>CPU und Grafikkarte (%)</span><span id="cCpu"></span></h3><canvas id="gCpu"></canvas></div>
 </div>
+<h2>Generalprobe für OBS</h2>
+<div class="card" style="display:grid;gap:10px;max-width:560px">
+  <p class="hint" style="margin:0">Vor dem Spiel einmal alles in OBS ansehen: Das Scoreboard zeigt 30 Sekunden lang Testdaten mit allen Einblendungen (Tor, Karten, Wechsel, bei American Football Touchdown, Timeout und Flag). Danach kommt eine Sponsor Einblendung, falls Sponsoren angelegt sind. Der echte Spielstand wird nicht verändert. Am besten vor dem Anpfiff starten, nicht während der Aufnahme.</p>
+  <div><button class="go" id="probeGo" type="button">Generalprobe starten</button></div>
+</div>
 <h2>Einstellungen</h2>
 <div class="card" style="display:grid;gap:10px;max-width:560px">
   <label class="fl" style="margin:0">Ziel Bitrate in kbit/s (0 = automatisch aus den letzten 3 Minuten)<input type="number" id="tKbps" min="0" max="100000"></label>
@@ -165,6 +170,9 @@ label.ck input{width:18px;height:18px;accent-color:var(--goal)}
 <script>
 (function(){
   var $ = function(i){ return document.getElementById(i); };
+  document.getElementById('probeGo').onclick = function(){ var b = this; b.disabled = true;
+    fetch('/api/probe', {method:'POST'}).then(function(r){ return r.json(); }).then(function(j){ toast(j.ok ? 'Generalprobe läuft, schau in OBS' : 'Generalprobe ging nicht'); })
+    .catch(function(){ toast('Server nicht erreichbar'); }).then(function(){ setTimeout(function(){ b.disabled = false; }, 35000); }); };
   function toast(t){ var e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ e.classList.remove('on'); }, 2400); }
   function tile(label, val, sub, lv){ return '<div class="tile ' + (lv || '') + '"><small>' + label + '</small><b>' + val + '</b><span>' + (sub || '&nbsp;') + '</span></div>'; }
   function f1(v){ return v == null ? '–' : (Math.round(v * 10) / 10).toString().replace('.', ','); }
@@ -291,7 +299,7 @@ function c(){m.hidden=true;b.setAttribute('aria-expanded','false')}
 b.addEventListener('click',function(e){e.stopPropagation();m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))});
 document.addEventListener('click',function(e){if(!m.contains(e.target))c()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')c()});
-fetch('/api/modules',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var ms=j.modules||{},map={replays:'/replays',highlights:'/highlights',export:'/export',trainer:'/trainer',statistik:'/statistik',handy:'/handy',kommentar:'/kommentator',vereine:'/vereine'};
+fetch('/api/modules',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var ms=j.modules||{},map={replays:'/replays',highlights:'/highlights',export:'/export',trainer:'/trainer',handy:'/handy',kommentar:'/kommentator',vereine:'/vereine'};
 Object.keys(map).forEach(function(k){if(ms[k]===false){var a=m.querySelector('a[href="'+map[k]+'"]');if(a)a.remove();}});
 m.querySelectorAll('.mgrp').forEach(function(g){if(!g.querySelector('a'))g.remove();});
 if(ms.replaybuffer===false)document.documentElement.classList.add('no-rpl');}).catch(function(){});})();</script>

@@ -320,7 +320,7 @@ def inbox_claim():
 
 
 # ----------------------------------------------------------------------------
-# Vereinsprofile
+# Mannschaftsprofile
 # ----------------------------------------------------------------------------
 CLUBS_PATH = os.path.join(DATA_DIR, "vereine.json")
 CLUBS_LOCK = threading.Lock()
@@ -3228,7 +3228,7 @@ MODULES = [
     ("export", "Export", "page", "/export"),
     ("trainer", "Trainer-Analyse", "page", "/trainer"),
     ("handy", "Handy-Tagger", "page", "/handy"),
-    ("vereine", "Vereinsprofile", "page", "/vereine"),
+    ("vereine", "Mannschaftsprofile", "page", "/vereine"),
     ("kommentar", "Kommentator-Panel", "page", "/kommentator"),
     ("sponsoren", "Sponsoren", "page", "/sponsoren"),
     ("technik", "Technik Monitor", "page", "/technik"),
@@ -4866,6 +4866,8 @@ class QuietServer(ThreadingHTTPServer):
 ALIVE = {}
 ALIVE_LOCK = threading.Lock()
 ALIVE_SEEN = [False]
+POLL_ALIVE = {"/state", "/api/replay/list", "/api/sponsor", "/api/fx"}
+PROBE_UNTIL = [0.0]   # Generalprobe: bis zu diesem Zeitpunkt schalten Scoreboards in OBS in den Probelauf
 
 
 def alive_ping(cid, bye=False):
@@ -4904,7 +4906,7 @@ def alive_watch():
             continue
         now = time.time()
         with ALIVE_LOCK:
-            for k in [k for k, t in ALIVE.items() if now - t > 150]:
+            for k in [k for k, t in ALIVE.items() if now - t > (20 if k.startswith("poll:") else 150)]:
                 del ALIVE[k]
             n = len(ALIVE)
             seen = ALIVE_SEEN[0]
@@ -5231,6 +5233,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?", 1)[0]
+        if path in POLL_ALIVE:  # Trainer Tablets und OBS Seiten haben kein hd-health.js, ihre Abfragen zaehlen als offenes Fenster
+            alive_ping("poll:%s:%s" % (self.client_address[0], self.headers.get("User-Agent", "")[:80]))
         if path.startswith("/sd/"):
             parts = path.split("/")[2:]
             tk = sd_token()
@@ -5455,10 +5459,14 @@ class Handler(BaseHTTPRequestHandler):
             with STATE_LOCK:
                 ver = STATE_VER[0]
                 txt = STATE_TEXT
+            hd = {"X-State-Ver": str(ver)}
+            if time.time() < PROBE_UNTIL[0]:
+                hd["X-Probe"] = "1"
             if q and q[0] == str(ver):
-                self._send(200, "", "application/json", headers={"X-State-Ver": str(ver), "X-State-Same": "1"})
+                hd["X-State-Same"] = "1"
+                self._send(200, "", "application/json", headers=hd)
             else:
-                self._send(200, txt, headers={"X-State-Ver": str(ver)})
+                self._send(200, txt, headers=hd)
         elif path == "/api/obs":
             self._send(200, json.dumps(self._obs_payload()))
         elif path in ("/api/viewer/hdspiel", "/api/viewer/pack"):
@@ -6034,6 +6042,11 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, json.dumps({"ok": ok, "error": err}))
         elif path == "/api/sponsoren/settings":
             self._send(200, json.dumps({"ok": True, "settings": sponsor_settings_save(self._json_body(body))}))
+        elif path == "/api/probe":
+            # Generalprobe: Scoreboards spielen 30 s lang alle Einblendungen mit Testdaten, danach eine Sponsor Einblendung
+            PROBE_UNTIL[0] = time.time() + 6
+            threading.Timer(32, lambda: sponsor_show("manual", force=True)).start()
+            self._send(200, json.dumps({"ok": True}))
         elif path == "/api/sponsoren/show":
             d0 = self._json_body(body)
             SPONSOR_RT["token"] += 1
@@ -6374,7 +6387,7 @@ def lan_ip_wait(sec=12):
     return ip
 
 
-VERSION = "2.49.0"
+VERSION = "2.50.0"
 
 
 def setup_hidden_log():
