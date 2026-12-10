@@ -1,0 +1,45 @@
+name: Viewer Release bauen
+
+# Läuft, wenn ein Tag viewer-vX.Y.Z gepusht wird. Baut Portable und Setup
+# und hängt sie an das GitHub Release. Der Viewer findet das Setup dort.
+on:
+  push:
+    tags: ['viewer-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: viewer/src
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version prüfen
+        run: |
+          V="${GITHUB_REF_NAME#viewer-v}"
+          P=$(python3 -c "import json;print(json.load(open('package.json'))['version'])")
+          [ "$V" = "$P" ] || { echo "Tag $GITHUB_REF_NAME passt nicht zu package.json ($P)"; exit 1; }
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+      - name: NSIS und Electron holen
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q nsis
+          EV=39.2.0   # Electron-Version wie in viewer/docs/Entwicklung.md
+          curl -fsSL -o /tmp/electron.zip "https://github.com/electron/electron/releases/download/v$EV/electron-v$EV-win32-x64.zip"
+      - name: Bauen
+        run: MAKENSIS=/usr/bin/makensis ELECTRON_ZIP=/tmp/electron.zip ./build.sh
+      - name: ZIP packen
+        run: |
+          cd dist
+          zip -q -9 "Highlight-Desk-Viewer-$VERSION.zip" "Highlight-Desk-Viewer-Portable-$VERSION.exe" "Highlight-Desk-Viewer-Setup-$VERSION.exe" Update_Log.txt
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          awk 'NR>4 && /^Version /{n++} n==1' Update_Log.txt > /tmp/notes.txt
+          cd dist
+          gh release create "$GITHUB_REF_NAME" --title "Highlight Desk Viewer $VERSION" --notes-file /tmp/notes.txt \
+            "Highlight-Desk-Viewer-Setup-$VERSION.exe" "Highlight-Desk-Viewer-Portable-$VERSION.exe" \
+            "Highlight-Desk-Viewer-$VERSION.zip" Update_Log.txt

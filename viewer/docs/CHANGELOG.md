@@ -2,6 +2,14 @@
 
 silasgrbwsk. Fotografie
 
+## Version 3.1.0 (10.12.2026)
+
+- Neu: Update über GitHub. Der Viewer prüft kurz nach dem Start und alle 6 Stunden, ob es eine neue Version gibt (Tags `viewer-vX.Y.Z`), und zeigt dann unten rechts einen Hinweis mit "Jetzt aktualisieren" und "Was ist neu".
+- Installierte Version: lädt das Setup aus dem Release, prüft Name, Größe und Inhalt, installiert still mit einer Admin-Abfrage und startet neu. Einstellungen und Spiele bleiben erhalten.
+- Portable Version: nur Hinweis mit Link zum Herunterladen.
+- Kein Update, solange ein Video läuft oder ungespeicherte Änderungen da sind. Abschaltbar in den Einstellungen. Im Nutzungshinweis erwähnt.
+- Workflow `.github/workflows/viewer-release.yml` baut Portable, Setup und ZIP beim Tag und hängt sie an das Release.
+
 ## Version 3.0.0 (21.10.2026)
 
 - Neu: Nutzungshinweis für Viewer-Pakete. Beim ersten Öffnen eines Pakets legt sich der Hinweis über den Viewer, das Video ist bis dahin gesperrt. Der Empfänger setzt ein Häkchen und klickt "Akzeptieren und Viewer öffnen". "Ablehnen" schließt das Spiel wieder.

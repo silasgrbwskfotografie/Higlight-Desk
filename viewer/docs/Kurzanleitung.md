@@ -1,15 +1,15 @@
 # Highlight Desk Viewer · Kurzanleitung
 
-silasgrbwsk. Fotografie · Version 3.0.0
+silasgrbwsk. Fotografie · Version 3.1.0
 
 
 ## 1. Starten
 
 Es gibt den Viewer in zwei Varianten, beide können dasselbe.
 
-**Portabel:** `Highlight-Desk-Viewer-Portable-3.0.0.exe` per Doppelklick starten. Keine Installation, keine Adminrechte. Die Exe kann überall liegen: Desktop, Downloads oder USB-Stick. Beim ersten Start wird der Viewer einige Sekunden vorbereitet, danach startet er sofort.
+**Portabel:** `Highlight-Desk-Viewer-Portable-3.1.0.exe` per Doppelklick starten. Keine Installation, keine Adminrechte. Die Exe kann überall liegen: Desktop, Downloads oder USB-Stick. Beim ersten Start wird der Viewer einige Sekunden vorbereitet, danach startet er sofort.
 
-**Installer:** `Highlight-Desk-Viewer-Setup-3.0.0.exe` ausführen. Legt eine Verknüpfung auf dem Desktop und im Startmenü an, `.hdspiel`-Dateien öffnen sich danach per Doppelklick. Ein neuer Installer aktualisiert eine vorhandene Installation.
+**Installer:** `Highlight-Desk-Viewer-Setup-3.1.0.exe` ausführen. Legt eine Verknüpfung auf dem Desktop und im Startmenü an, `.hdspiel`-Dateien öffnen sich danach per Doppelklick. Ein neuer Installer aktualisiert eine vorhandene Installation.
 
 Meldet Windows „Der Computer wurde durch Windows geschützt“: auf **Weitere Informationen** und dann **Trotzdem ausführen** klicken.
 
@@ -96,3 +96,8 @@ Im Highlight Desk **Paket mit Video herunterladen (ZIP)** wählen und die ZIP-Da
 | Zu wenig Speicherplatz | Ein ganzes Spiel ist mehrere GB groß. Der Viewer sagt, wie viel Platz zum Entpacken nötig ist. |
 
 Fragen: info@silasgrbwskfotografie.de
+
+
+## Updates
+
+Der installierte Viewer meldet sich unten rechts, wenn es eine neue Version gibt. Ein Klick auf „Jetzt aktualisieren“ lädt sie, Windows fragt einmal nach der Freigabe, danach startet der Viewer neu. Spiele und Einstellungen bleiben erhalten. Die portable Version zeigt nur einen Link zum Herunterladen. Wer das nicht möchte, schaltet es in den Einstellungen unter „Nach neuen Versionen suchen“ aus. Dabei wird nur bei GitHub nachgefragt, es werden keine Daten gesendet.

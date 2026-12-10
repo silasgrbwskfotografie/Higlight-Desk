@@ -1,7 +1,7 @@
 {
   "name": "highlight-desk-viewer",
   "productName": "Highlight Desk Viewer",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Spiel-Viewer mit Tag-Zeitleiste und Analyse-Werkzeugen",
   "author": "silasgrbwsk. Fotografie",
   "main": "main.js"

@@ -15,7 +15,7 @@ In Texten für Kunden und Social Media **keine Gedankenstriche (–)** verwenden
 | `desk/` | Highlight Desk Hauptprogramm: `start.py` (Python Server, nur Standardbibliothek) und alle HTML Seiten, OBS Theme in `obs-theme/`. | 2.48.0 | Ja |
 | `desk/hd-tls.exe` | Erzeugt das lokale HTTPS Zertifikat (Go), muss neben start.py liegen. | | Nein, nur exe |
 | `cam/src/` | Highlight-Desk Cam Sender und Empfänger (Go, walk GUI, ffmpeg, eigene virtuelle Kamera `hdvcam`, NSIS Installer). Bauen: `cam/src/build.sh`. Doku in `cam/docs/`, Hilfsskripte in `cam/Hilfsskripte/`. ffmpeg (`third_party/ffmpeg/latest` und `7.1.1`) ist nicht im Repo. | 1.0.8 | Ja |
-| `viewer/src/` | Highlight Desk Viewer (Electron, Portable exe + Installer über NSIS, öffnet Viewer-Paket ZIP und `.hdspiel`, Nutzungshinweis). Doku in `viewer/docs/` (u. a. `hdspiel-Format.md`, `Entwicklung.md`). | 3.0.0 | Ja |
+| `viewer/src/` | Highlight Desk Viewer (Electron, Portable exe + Installer über NSIS, öffnet Viewer-Paket ZIP und `.hdspiel`, Nutzungshinweis). Doku in `viewer/docs/` (u. a. `hdspiel-Format.md`, `Entwicklung.md`). | 3.1.0 | Ja |
 | `viewer-creator/` | Viewer Creator: erstellt aus MP4 + CSV das Viewer-Paket (Go, Oberfläche im Browser). Beschreibung in `README.md`. | 1.1.0 | **Nein** |
 | `android/` | Highlight Desk Training, Android App für das Tablet (Kotlin, Gradle). APK baut GitHub Actions (`.github/workflows/android-apk.yml`). 0.5.0 und 0.5.1 noch nie kompiliert. | 0.5.1 | Ja |
 | `design/` | Logos, Hintergründe, Windows Theme, OBS Theme, Etiketten, Stream Deck Symbole, Werbung. | | Ja |

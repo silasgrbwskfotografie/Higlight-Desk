@@ -1,6 +1,6 @@
 # Highlight Desk Viewer
 
-**Version 3.0.0** · silasgrbwsk. Fotografie · Stand 04.12.2026
+**Version 3.1.0** · silasgrbwsk. Fotografie · Stand 10.12.2026
 
 Der Highlight Desk Viewer ist ein eigenständiges Windows-Programm zum Ansehen und Analysieren kompletter Spielaufnahmen. Er zeigt das ganze Spielvideo mit allen markierten Szenen in einer Zeitleiste und einer Szenenliste an der Seite. Dazu kommen Analyse-Werkzeuge zum Spulen, Zoomen und Zeichnen. Gedacht ist er für Trainer und Vereine, die ein Spiel aus dem Highlight Desk als Paket bekommen.
 
@@ -13,8 +13,8 @@ Das Programm ist mit Electron gebaut (HTML, CSS, JavaScript). Für den Empfänge
 Highlight-Desk-Viewer-Projekt/
   README.md                    diese Übersicht
   Programm/
-    Highlight-Desk-Viewer-Portable-3.0.0.exe   ohne Installation
-    Highlight-Desk-Viewer-Setup-3.0.0.exe      Installer
+    Highlight-Desk-Viewer-Portable-3.1.0.exe   ohne Installation
+    Highlight-Desk-Viewer-Setup-3.1.0.exe      Installer
   Dokumentation/
     Kurzanleitung.md           Bedienung für Trainer und Empfänger
     hdspiel-Format.md          das Dateiformat .hdspiel und das Viewer-Paket (ZIP)
@@ -41,6 +41,7 @@ Highlight-Desk-Viewer-Projekt/
 | Spulen | 5 s und 10 s vor/zurück, Einzelbild vor/zurück (genau ein Bild pro Klick), Tempo 0,25x bis 2x (per Taste 0,1x bis 4x), Szene in Schleife, „Zum Ereignis“ |
 | Analyse | Stift, Pfeil, Laufweg, Linie, Kreis, Zone, Spotlight, Text in 5 Farben und 3 Stärken, Zoom 1x bis 6x, Zeichnungen an Szenen heften, Standbild als PNG |
 | Bearbeiten | Szenen markieren, bearbeiten, löschen, Spielinfos ändern, alle Szenen zeitlich verschieben, Speichern als `.hdspiel` |
+| Updates | Sucht bei GitHub nach neuen Versionen. Installierte Version: Klick auf „Jetzt aktualisieren“. Portable: Link zum Herunterladen. Abschaltbar in den Einstellungen. |
 | Nutzungshinweis | Vor dem ersten Ansehen eines Pakets muss der Empfänger die Nutzungsbedingungen bestätigen |
 | Design | Wie das Highlight Desk: dunkles Grün-Schwarz, rot-blaue Kopfzeile mit Spielstand, grüner Akzent, H-Logo, Logo silasgrbwsk. Fotografie |
 
@@ -49,15 +50,30 @@ Highlight-Desk-Viewer-Projekt/
 
 | | Portable | Installer |
 |---|---|---|
-| Datei | `Highlight-Desk-Viewer-Portable-3.0.0.exe` | `Highlight-Desk-Viewer-Setup-3.0.0.exe` |
+| Datei | `Highlight-Desk-Viewer-Portable-3.1.0.exe` | `Highlight-Desk-Viewer-Setup-3.1.0.exe` |
 | Installation | keine, keine Adminrechte | nach `C:\Program Files\Highlight Desk Viewer` |
 | Erster Start | entpackt sich einmalig nach `%LOCALAPPDATA%\Highlight Desk Viewer\Programm\<Version>` | sofort |
 | Verknüpfungen | keine | Desktop und Startmenü |
 | `.hdspiel` per Doppelklick | erst nach „Öffnen mit“ | ja, wird verknüpft |
 | ZIP-Pakete | ins Fenster ziehen oder „Öffnen mit“ | Viewer steht bei „Öffnen mit“ |
-| Update | neue Exe räumt die alte Version weg | neues Setup erkennt die Installation und aktualisiert |
+| Update | Hinweis mit Link, neue Exe räumt die alte Version weg | Hinweis im Viewer, ein Klick aktualisiert (einmal Admin-Freigabe) |
 
 Beide Varianten enthalten dasselbe Programm. Einstellungen, zuletzt geöffnete Spiele und Zustimmungen zum Nutzungshinweis liegen in `%APPDATA%\Highlight Desk Viewer`.
+
+
+## Update veröffentlichen
+
+1. Änderungen in `viewer/src/` machen, Version in `viewer/src/package.json` erhöhen (Regeln in der `CLAUDE.md` im Wurzelordner).
+2. Eintrag oben in `viewer/src/Update_Log.txt` und in `viewer/docs/CHANGELOG.md`.
+3. Test: `python viewer/tests/fake_github.py 8799` starten, dann `node viewer/tests/update_test.js viewer/src 8799`.
+4. Committen und nach `main` pushen.
+5. Erst nach Freigabe durch Silas den Tag setzen, zum Beispiel für 3.1.0:
+   `git tag viewer-v3.1.0` und `git push origin viewer-v3.1.0`.
+   Der Workflow „Viewer Release bauen“ baut Portable, Setup und ZIP und legt das Release an.
+   Danach sehen alle installierten Viewer das Update innerhalb von 6 Stunden.
+
+Der Tag muss genau zur Version in `package.json` passen, sonst bricht der Workflow ab.
+Ein Release als Entwurf oder Vorabversion wird von den Viewern nicht angeboten.
 
 
 ## Ablauf vom Spiel zum Trainer
