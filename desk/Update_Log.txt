@@ -4,6 +4,18 @@ Neueste Version oben. Grosse Spruenge (2.0.0 usw.) nur bei neuen Funktionen, die
 Alles andere zaehlt an den hinteren Zahlen hoch (1.0.1, 1.0.2 ...).
 
 
+Version 2.55.0  (17.12.2026)
+----------------------------
+- Neu: Eigenes Setup (NSIS, wie bei Cam und Viewer). Fragt beim ersten Mal nach Programmordner, Clip und Aufnahme Ordner, OBS Passwort, Port, Replaypuffer, Handy Zugriff, Zertifikat und ffmpeg Version. Prüft selbst, welche ffmpeg Version mit der Grafikkarte läuft. Fehlt Python oder OBS, kann es beides aus dem Internet installieren. Erkennt eine vorhandene Installation und behält Spielstände, Mannschaften, Replays und config.json.
+- Neu: Deinstallieren.exe. Fragt, ob Spielstände, Mannschaften und Einstellungen bleiben sollen. Clips und Aufnahmen im Videos Ordner bleiben immer.
+- Neu: Handy und Tablet verbinden (Seite Technik). Seite wählen, QR-Code mit der Kamera scannen, fertig. Der Code entsteht im Programm, ohne Internet.
+- Neu: Knopf "Nach Updates suchen" auf der Seite Technik.
+- Neu: Angemeldet bleiben. Nach einem Neustart oder Update muss man sich nicht mehr neu anmelden. Abmelden und Passwort ändern beenden die Anmeldung weiterhin. Gespeichert wird nur ein Prüfwert, nicht die Anmeldung selbst.
+- Geändert: Updates laden nur noch das Highlight Desk (etwa 16 MB statt 46 MB) und prüfen die Datei auf Übertragungsfehler. Als Update gilt jetzt ein GitHub Release desk-vX.Y.Z mit ZIP. GitHub baut und testet Setup und ZIP selbst.
+- Behoben: Bei neueren OBS Versionen wurde die Länge des Replaypuffers nicht gefunden, weil OBS das Profil jetzt in user.ini speichert.
+- Geprüft: Setup als Testfassung ohne Administratorrechte in einen Testordner: Erstinstallation, Update über das laufende Programm, Deinstallation mit Daten behalten. OBS Einträge mit nachgebauten OBS Dateien. Anmeldung nach Neustart, Update und beschädigter Download mit nachgebautem GitHub. 116 QR-Codes mit einem Scanner Programm gelesen. Seite Technik im Browser.
+- Nicht geprüft: Setup mit Administratorrechten (Firewall, Verknüpfungen, Eintrag unter Apps, Zertifikat), die Setup Seite für OBS, automatische Installation von Python und OBS, echtes OBS, QR-Code mit echtem Handy.
+
 Version 2.54.0  (10.12.2026)
 ----------------------------
 - Neu: Updates über GitHub. Highlight Desk fragt 15 Sekunden nach dem Start und danach alle 6 Stunden auf GitHub (silasgrbwskfotografie/Higlight-Desk) nach einer neuen Version. Gibt es eine, steht oben "Highlight Desk X ist verfügbar" mit den Knöpfen "Jetzt aktualisieren" und "Was ist neu".

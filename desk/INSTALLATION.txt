@@ -8,11 +8,11 @@ INSTALLIEREN
    - Highlight Clips und Replays:   C:\Users\DeinName\Videos\Highlight Desk
    - Komplette Spielaufnahme (OBS): C:\Users\DeinName\Videos\Highlight Desk Aufnahmen
 3. Das Setup prueft Python und installiert es bei Bedarf automatisch, richtet die sichere Verbindung (HTTPS) mit eigenem Zertifikat ein, legt Verknuepfungen auf dem Desktop und im
-   Startmenue an, installiert auf Wunsch ffmpeg (schneller Export) und gibt das Handy im WLAN frei.
-   Auf der Seite "OBS einrichten" legst du WebSocket Passwort, Port und Replaypuffer (Sekunden) fest. Das Setup traegt sie in OBS und config.json ein.
+   Startmenue an, bringt ffmpeg mit (schneller Export, die passende Version wird automatisch geprueft) und gibt das Handy im WLAN frei.
+   Auf der Seite "OBS und Handy einrichten" legst du WebSocket Passwort, Port und Replaypuffer (Sekunden) fest. Das Setup traegt sie in OBS und config.json ein.
 4. Am Ende "Highlight Desk jetzt starten" lassen und auf "Fertig" klicken.
 
-Das Setup Fenster nutzt Microsoft Edge (oder Google Chrome), das auf jedem Windows 10 und 11 schon da ist.
+OBS vorher schliessen, sonst kann das Setup den Replaypuffer nicht eintragen.
 
 NACH DER INSTALLATION
 - Highlight Desk ueber die Desktop Verknuepfung starten. Es oeffnet sich im Standard Browser, Adresse ist die IP des PCs (wie fuers Handy).
@@ -20,8 +20,9 @@ NACH DER INSTALLATION
 - Die Clip und Aufnahme Ordner stehen in config.json ("replay_folder", "record_folder") und lassen sich dort aendern.
 
 UPDATE
-- Neue Highlight-Desk-Setup-VERSION.exe ausfuehren. Das Setup erkennt die vorhandene Installation selbst und macht ein Update. Spielstaende, Vereine, Replays und config.json bleiben erhalten.
-  Die bisher gewaehlten Ordner werden wieder vorgeschlagen.
+- Highlight Desk meldet neue Versionen selbst: oben "Jetzt aktualisieren" oder auf der Seite Technik "Nach Updates suchen".
+- Oder neue Highlight-Desk-Setup-VERSION.exe ausfuehren. Das Setup erkennt die vorhandene Installation selbst und macht ein Update. Spielstaende, Vereine, Replays und config.json bleiben erhalten.
+  Nach Ordnern und OBS wird dabei nicht mehr gefragt.
 
 DEINSTALLIEREN
 - Einstellungen, Apps, Highlight Desk, Deinstallieren. Auf Wunsch bleiben Spielstaende, Vereine und Einstellungen erhalten.

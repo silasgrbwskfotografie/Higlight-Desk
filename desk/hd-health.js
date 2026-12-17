@@ -59,6 +59,7 @@ if(window.top === window.self){
   function poll(){
     fetch('/api/health', {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(h){ if(h) paint(h); }).catch(function(){});
   }
+  window.hdHealthPoll = function(){ hidden = {}; poll(); };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poll); else poll();
   setInterval(poll, 20000);
 })();

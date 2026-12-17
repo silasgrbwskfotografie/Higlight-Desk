@@ -629,7 +629,7 @@ Anderen Ort waehlen: in config.json bei "replay_folder" einen vollen Pfad eintra
 
 Installation mit Setup Fenster
 ------------------------------
-Highlight-Desk-Setup.exe ist ein normales Programmfenster mit eigenem Design (kein CMD Fenster). Es fragt nach Programmordner, Clip Ordner und Aufnahme Ordner und installiert nach C:\Program Files\Highlight Desk.
+Highlight-Desk-Setup.exe ist ein normales Setup Fenster (kein CMD Fenster). Es fragt nach Programmordner, Clip Ordner und Aufnahme Ordner und installiert nach C:\Program Files\Highlight Desk.
 Windows fragt einmal nach Administratorrechten. Eine fruehere Installation unter AppData wird uebernommen.
 Deinstallieren: Einstellungen, Apps, Highlight Desk. Mehr in INSTALLATION.txt.
 
@@ -647,7 +647,7 @@ Hinweis: Fussball.de bietet keine offizielle Schnittstelle. Es wird nur die eine
 
 Update erkennen, Browser und Adresse
 ------------------------------------
-- Das Setup erkennt selbst, ob Highlight Desk schon installiert ist. Dann zeigt es "Update verfuegbar" mit alter und neuer Version, nutzt den vorhandenen Programmordner und behaelt Spielstaende, Vereine, Clips und Einstellungen.
+- Das Setup erkennt selbst, ob Highlight Desk schon installiert ist. Dann nutzt es den vorhandenen Programmordner und behaelt Spielstaende, Vereine, Clips und Einstellungen.
 - Die Setup Datei heisst immer Highlight-Desk-Setup-VERSION.exe, z.B. Highlight-Desk-Setup-1.0.5.exe.
 - Highlight Desk oeffnet sich wieder im normalen Standard Browser, nicht mehr als eigenes Edge Fenster ("app_window": false in config.json).
 - Die Adresse im Browser ist jetzt die IP des Geraets (z.B. http://192.168.1.20:8765/) statt localhost. So ist es dieselbe Adresse wie fuers Handy. Ohne Netzwerk wird localhost genutzt.

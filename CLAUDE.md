@@ -12,7 +12,7 @@ In Texten für Kunden und Social Media **keine Gedankenstriche (–)** verwenden
 
 | Ordner | Inhalt | Version | Quellcode |
 |---|---|---|---|
-| `desk/` | Highlight Desk Hauptprogramm: `start.py` (Python Server, nur Standardbibliothek) und alle HTML Seiten, OBS Theme in `obs-theme/`. | 2.48.0 | Ja |
+| `desk/` | Highlight Desk Hauptprogramm: `start.py` (Python Server, nur Standardbibliothek) und alle HTML Seiten, OBS Theme in `obs-theme/`. Setup und ZIP bauen: `python desk/installer/build.py`. | 2.55.0 | Ja |
 | `desk/hd-tls.exe` | Erzeugt das lokale HTTPS Zertifikat (Go), muss neben start.py liegen. | | Nein, nur exe |
 | `cam/src/` | Highlight-Desk Cam Sender und Empfänger (Go, walk GUI, ffmpeg, eigene virtuelle Kamera `hdvcam`, NSIS Installer). Bauen: `cam/src/build.sh`. Doku in `cam/docs/`, Hilfsskripte in `cam/Hilfsskripte/`. ffmpeg (`third_party/ffmpeg/latest` und `7.1.1`) ist nicht im Repo. Raspberry Pi Empfänger: Code `cam/src/cmd/raspi`, Skripte und Anleitung `cam/raspi/` (Bauen: `cam/raspi/build.sh`). | 1.3.2 | Ja |
 | `viewer/src/` | Highlight Desk Viewer (Electron, Portable exe + Installer über NSIS, öffnet Viewer-Paket ZIP und `.hdspiel`, Nutzungshinweis). Doku in `viewer/docs/` (u. a. `hdspiel-Format.md`, `Entwicklung.md`). | 3.1.0 | Ja |
@@ -31,9 +31,7 @@ Nicht im Repo: `desk/daten/`, echte `desk/config.json`, ffmpeg, Build Ausgaben, 
 
 ## Fehlende Quellen
 
-- **Setup / Installer** von Highlight Desk (`Highlight-Desk-Setup-VERSION.exe`, Go, Oberfläche über Edge/Chrome): Quelle fehlt.
-  Seit 2.46.0 wurden neue Programmdateien nur in die bestehende Setup exe eingesetzt. Ein neuer Installer
-  muss neu gebaut werden (z. B. NSIS wie bei Cam und Viewer) und dabei alle Regeln unten erfüllen.
+- Altes **Setup** von Highlight Desk (Go, bis 2.48.0): Quelle fehlt, wird nicht mehr gebraucht. Seit 2.55.0 neu mit NSIS in `desk/installer/`.
 - **hd-tls.exe**: Quelle fehlt.
 - **Highlight Desk Film** (QwikCut ähnliche Plattform) und **Coach**: noch nicht im Repo.
 
@@ -89,7 +87,8 @@ FT Groß-Midlum Clips bekommen im Highlight Editor immer den roten Hintergrund.
 - Standard OBS WebSocket Passwort: `highlight-desk`, änderbar in den Einstellungen unter System.
 - Installer lassen die ffmpeg Version wählen (neueste oder 7.1.1) und prüfen automatisch, welche läuft.
   Der Streaming PC "highlight-desk" hat eine GTX 1060 6GB mit Treiber 581.57: NVENC geht nur mit ffmpeg 7.1.1.
-- Updates für Highlight Desk (ab 2.54.0): Installierte Programme prüfen beim Start die GitHub Tags `desk-vX.Y.Z`.
+- Updates für Highlight Desk (ab 2.54.0): Installierte Programme prüfen beim Start GitHub auf `desk-vX.Y.Z`
+  (2.54.0 die Tags, ab 2.55.0 die Releases). Den Release mit Setup und ZIP baut `.github/workflows/desk-release.yml` aus dem Tag.
   Ein Tag ist eine Veröffentlichung an alle Geräte, also nur nach Silas' Freigabe setzen und pushen.
 - Viewer: Portable exe und zusätzlich Installer. An Kunden: eine ZIP mit Viewer, eine separate ZIP mit dem Spiel.
 - Silas kann exe Dateien aus dem Chat oft nicht herunterladen. Bei Claude Code einfach lokal in einen

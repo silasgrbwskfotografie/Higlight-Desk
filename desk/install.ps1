@@ -1,7 +1,9 @@
 ﻿# Highlight Desk Installation (Windows 10 und 11) nach C:\Program Files
+# -Setup: Aufruf aus dem Setup (installer\setup.nsi). Dann keine Fragen, die Auswahl kommt aus HD_... Umgebungsvariablen.
+param([switch]$Setup)
 $ErrorActionPreference = 'Stop'
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-if (-not $isAdmin) {
+if (-not $isAdmin -and -not $Setup) {
   Write-Host 'Fuer C:\Program Files werden Administratorrechte gebraucht. Bitte im Windows Fenster mit Ja bestaetigen ...' -ForegroundColor Yellow
   try { Start-Process powershell -Verb RunAs -Wait -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "' + $PSCommandPath + '"') }
   catch { Write-Host 'Ohne Administratorrechte ist keine Installation nach Program Files moeglich.' -ForegroundColor Red }
@@ -11,6 +13,8 @@ $src  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ver  = ''
 try { $ver = (Get-Content (Join-Path $src 'VERSION.txt') -ErrorAction Stop | Select-Object -First 1).Trim() } catch {}
 $dest = Join-Path $env:ProgramFiles 'Highlight Desk'
+if ($Setup -and $env:HD_DEST) { $dest = $env:HD_DEST }
+if ($Setup) { try { Start-Transcript (Join-Path $env:TEMP 'HighlightDeskSetup.log') -Force | Out-Null } catch {} }
 $old  = Join-Path $env:LOCALAPPDATA 'Highlight Desk'
 
 Write-Host ''
@@ -54,7 +58,7 @@ if (-not $pyw) {
     Write-Host 'Python konnte nicht automatisch installiert werden.' -ForegroundColor Red
     Write-Host 'Bitte Python 3.12 von python.org installieren (Haken bei "Add python.exe to PATH") und diese Installation danach nochmal starten.'
     Start-Process 'https://www.python.org/downloads/'
-    exit 1
+    exit 2
   }
 }
 Write-Host "      OK: $pyw" -ForegroundColor Green
@@ -62,8 +66,10 @@ Write-Host "      OK: $pyw" -ForegroundColor Green
 # 2. laufende Version beenden
 Write-Host '[2/6] Laufendes Programm beenden ...'
 try {
-  Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like '*start.py*' -and $_.CommandLine -like '*Highlight Desk*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+  Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like '*start.py*' -and $_.CommandLine -like "*$dest*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
   Start-Sleep -Milliseconds 800
+  # gewollt beendet: kein Absturz Hinweis beim naechsten Start
+  if ($Setup) { Remove-Item (Join-Path $dest 'daten\running.flag') -Force -ErrorAction SilentlyContinue }
 } catch {}
 
 # 3. Dateien kopieren (Daten, Replays und config.json bleiben bei Updates erhalten)
@@ -89,6 +95,20 @@ if ((Test-Path $old) -and ((Resolve-Path $old).Path -ne (Resolve-Path $dest).Pat
 & icacls $dest /grant '*S-1-5-32-545:(OI)(CI)M' /T /C /Q | Out-Null
 $global:LASTEXITCODE = 0
 
+# Einstellungen, OBS und HTTPS Zertifikat (nur im Setup)
+if ($Setup) {
+  Write-Host '      Einstellungen und OBS ...'
+  & ($pyw -replace 'pythonw\.exe$','python.exe') (Join-Path $dest 'setup_config.py')
+  if ($LASTEXITCODE -ne 0) { Write-Host 'Einstellungen konnten nicht gespeichert werden.' -ForegroundColor Red; exit 1 }
+  $ca = Join-Path $dest 'daten\tls\ca.crt'
+  if ((Test-Path $ca) -and $env:HD_CERT -eq '1') { & certutil -addstore -f Root $ca | Out-Null; $global:LASTEXITCODE = 0 }
+  if ($env:HD_OBS -eq '1') {
+    Write-Host '      OBS Studio wird installiert (kann einige Minuten dauern) ...'
+    try { & winget install -e --id OBSProject.OBSStudio --silent --accept-package-agreements --accept-source-agreements } catch { Write-Host '      OBS bitte von Hand installieren: obsproject.com' }
+    $global:LASTEXITCODE = 0
+  }
+}
+
 # 4. Starter ohne schwarzes Fenster
 Write-Host '[4/6] Starter und Verknuepfungen anlegen ...'
 $vbs = @"
@@ -111,7 +131,7 @@ foreach ($l in $links) {
   $s.WorkingDirectory = $dest
   $s.IconLocation = (Join-Path $dest 'highlight-desk.ico')
   $s.Description = 'Highlight Desk starten'
-  $s.Save()
+  try { $s.Save() } catch { Write-Host "      Verknuepfung nicht angelegt: $l" -ForegroundColor Yellow }
 }
 
 # Eintrag unter "Apps und Features"
@@ -127,6 +147,18 @@ try {
   Set-ItemProperty $k NoModify 1 -Type DWord
   Set-ItemProperty $k NoRepair 1 -Type DWord
 } catch {}
+
+if ($Setup) {
+  & netsh advfirewall firewall delete rule name='Highlight Desk' | Out-Null
+  if ($env:HD_FIREWALL -eq '1') {
+    $port = 8765
+    try { $cfg = Get-Content (Join-Path $dest 'config.json') -Raw | ConvertFrom-Json; if ($cfg.port) { $port = [int]$cfg.port } } catch {}
+    & netsh advfirewall firewall add rule name='Highlight Desk' dir=in action=allow protocol=TCP localport="$port,443,80" profile=private,domain | Out-Null
+    if ($LASTEXITCODE -eq 0) { Write-Host '      Handy Zugriff im WLAN freigegeben.' }
+  }
+  Write-Host 'Fertig.'
+  exit 0
+}
 
 # 5. ffmpeg (optional, macht den Video Export schnell)
 Write-Host '[5/6] ffmpeg (schneller Video Export) ...'

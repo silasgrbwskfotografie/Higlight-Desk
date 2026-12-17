@@ -34,10 +34,17 @@ Installation nach `C:\Program Files`, Clips nach `Videos\Highlight Desk`, Spiela
 - In OBS: Einstellungen, Darstellung, Thema "Yami", Stil "Highlight Desk". OBS einmal neu starten.
 - Von Hand: `Yami_HighlightDesk.ovt` in den Ordner oben kopieren.
 
+### 2.55.0: Setup, QR-Code, angemeldet bleiben
+- Setup und ZIP bauen: `python desk/installer/build.py` (NSIS nötig, ffmpeg über `FFMPEG_DIR` oder `cam/src/third_party/ffmpeg`). Ergebnis in `dist/`.
+- `installer/setup.nsi` zeigt die Seiten, die Arbeit machen `install.ps1 -Setup` und `setup_config.py` (config.json, OBS, Zertifikat).
+- Test an einer Kopie: `python desk/tests/test_update.py desk`. `tests/test_setup.ps1` läuft nur auf dem GitHub Rechner.
+- `.github/workflows/desk-release.yml` baut und testet bei jedem Push auf `main` und legt bei einem Tag `desk-vX.Y.Z` das Release an.
+- Anmeldungen stehen als SHA-256 in `daten/sessions.json`.
+
 ### 2.54.0: Updates über GitHub
-- Prüft beim Start und alle 6 Stunden die Tags `desk-vX.Y.Z` im öffentlichen Repo, zeigt oben "Jetzt aktualisieren".
+- Prüft beim Start und alle 6 Stunden die Releases `desk-vX.Y.Z` im öffentlichen Repo (2.54.0 selbst: die Tags), zeigt oben "Jetzt aktualisieren".
 - Update ersetzt nur Programmdateien aus `desk/`, sichert die alten in `daten/backup/programm-VERSION`, startet neu.
-- **Update veröffentlichen:** Version und Update_Log pflegen, committen, nach `main` pushen, dann `git tag desk-v2.54.0` und `git push origin desk-v2.54.0`.
+- **Update veröffentlichen:** Version und Update_Log pflegen, committen, nach `main` pushen, dann `git tag desk-vX.Y.Z` und `git push origin desk-vX.Y.Z` (Release baut GitHub).
 - Abschalten mit `"update_check": false` in config.json.
 
 ### 2.53.0: Einfacher bedienen
@@ -68,7 +75,7 @@ Installation nach `C:\Program Files`, Clips nach `Videos\Highlight Desk`, Spiela
 ### Hinweise zum Test
 - Leiste und Einblendungen im Browser mit der Demo Ansicht geprüft, Szenen Einrichtung mit einem nachgebauten OBS.
 - Nicht in einem echten OBS und nicht mit dem installierten Setup getestet.
-- Ab 2.46.0 wurden die neuen Programmdateien in die bestehende Setup exe eingesetzt (Quellcode des Setups war nach einem Zurücksetzen der Umgebung weg). Inhalt geprüft, auf Windows nicht gestartet. Falls das Setup nicht läuft: Inhalt der ZIP über den Programmordner kopieren.
+- Ab 2.46.0 wurden die neuen Programmdateien in die bestehende Setup exe eingesetzt (Quellcode des Setups war nach einem Zurücksetzen der Umgebung weg). Inhalt geprüft, auf Windows nicht gestartet. Seit 2.55.0 gibt es ein neues Setup mit Quelle.
 
 
 ## 4. Sonstiges aus dem Chat
@@ -97,7 +104,8 @@ Installation nach `C:\Program Files`, Clips nach `Videos\Highlight Desk`, Spiela
 
 ## Offen
 - Football Leiste, Timeouts, Szene "Spiel Football" und OBS Theme in echtem OBS testen.
-- Broadcast Design (2.49.0) in echtem OBS und auf dem Tablet ansehen. Neues Setup muss `hd-broadcast.css` mitliefern.
+- Broadcast Design (2.49.0) in echtem OBS und auf dem Tablet ansehen.
+- Setup (2.55.0) auf einem echten PC mit Administratorrechten testen.
 - Knöpfe "OBS starten" und "Aufnahme starten" (2.53.0) mit echtem OBS testen.
 - Kamera Anbindung (2.52.0) mit der echten R7 testen: welche Einstellungen gehen im Videomodus, Akku und Temperatur Werte.
 

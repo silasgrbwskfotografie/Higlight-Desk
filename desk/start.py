@@ -1652,7 +1652,7 @@ def obs_rb_seconds():
             cp.optionxform = str
             cp.read(p, encoding="utf-8-sig")
             return cp
-        g = rd(os.path.join(root, "global.ini"))
+        g = rd([os.path.join(root, "global.ini"), os.path.join(root, "user.ini")])  # ab OBS 31 steht das Profil in user.ini
         pdir = g.get("Basic", "ProfileDir", fallback="")
         if pdir:
             b = rd(os.path.join(root, "basic", "profiles", pdir, "basic.ini"))
@@ -4676,10 +4676,10 @@ def cam_preset(action, name):
     return not errs, "; ".join(errs)
 
 
-# ---------------------------------------------------------------- Updates von GitHub (Tags desk-vX.Y.Z)
+# ---------------------------------------------------------------- Updates von GitHub (Releases desk-vX.Y.Z)
 UPD_REPO = "silasgrbwskfotografie/Higlight-Desk"
 UPD_SKIP = ("daten/", "Replays/", "config.json", "Starten.vbs", "Highlight Desk.lnk")
-UPD = {"latest": "", "tag": "", "checked": 0.0, "err": "", "busy": False, "msg": ""}
+UPD = {"latest": "", "tag": "", "url": "", "sha": "", "page": "", "checked": 0.0, "err": "", "busy": False, "msg": ""}
 UPD_LOCK = threading.Lock()
 
 
@@ -4691,26 +4691,29 @@ def _ver(v):
 
 
 def _upd_cfg():
-    return (CFG.get("update_repo") or UPD_REPO, (CFG.get("update_api") or "https://api.github.com").rstrip("/"),
-            (CFG.get("update_dl") or "https://codeload.github.com").rstrip("/"))
+    return CFG.get("update_repo") or UPD_REPO, (CFG.get("update_api") or "https://api.github.com").rstrip("/")
 
 
 def update_check():
-    """Fragt GitHub nach dem neuesten Tag desk-vX.Y.Z. Kein Zugang noetig, das Repo ist oeffentlich."""
+    """Sucht auf GitHub das neueste Release desk-vX.Y.Z mit dem Anhang Highlight-Desk-X.Y.Z.zip. Kein Zugang noetig, das Repo ist oeffentlich."""
     import urllib.request
-    repo, api, _ = _upd_cfg()
+    repo, api = _upd_cfg()
     try:
-        rq = urllib.request.Request("%s/repos/%s/tags?per_page=100" % (api, repo), headers={"User-Agent": "HighlightDesk/" + VERSION, "Accept": "application/vnd.github+json"})
+        rq = urllib.request.Request("%s/repos/%s/releases?per_page=100" % (api, repo), headers={"User-Agent": "HighlightDesk/" + VERSION, "Accept": "application/vnd.github+json"})
         with urllib.request.urlopen(rq, timeout=10) as r:
-            tags = json.loads(r.read().decode("utf-8"))
-        best = ("", ())
-        for t in tags if isinstance(tags, list) else []:
-            n = str((t or {}).get("name") or "")
-            if n.startswith("desk-v") and _ver(n[6:]) > best[1]:
-                best = (n, _ver(n[6:]))
+            rels = json.loads(r.read().decode("utf-8"))
+        best, new = _ver(VERSION), {"latest": "", "tag": "", "url": "", "sha": "", "page": ""}
+        for x in rels if isinstance(rels, list) else []:
+            n = str(x.get("tag_name") or "")
+            if not n.startswith("desk-v") or x.get("draft") or x.get("prerelease") or _ver(n[6:]) <= best:
+                continue
+            for f in x.get("assets") or []:
+                if f.get("name") == "Highlight-Desk-%s.zip" % n[6:]:
+                    best = _ver(n[6:])
+                    new = {"latest": n[6:], "tag": n, "url": str(f.get("browser_download_url") or ""),
+                           "sha": str(f.get("digest") or "").replace("sha256:", ""), "page": str(x.get("html_url") or "")}
         with UPD_LOCK:
-            new = best[1] > _ver(VERSION)
-            UPD.update({"latest": best[0][6:] if new else "", "tag": best[0] if new else "", "checked": time.time(), "err": ""})
+            UPD.update(new, checked=time.time(), err="")
     except Exception as e:  # noqa: BLE001
         with UPD_LOCK:
             UPD.update({"checked": time.time(), "err": str(getattr(e, "reason", None) or e)})
@@ -4731,22 +4734,20 @@ def update_warns():
         return [{"key": "update", "level": "info", "text": u["msg"] or "Update laeuft ..."}]
     if not u["latest"]:
         return []
-    repo = _upd_cfg()[0]
     return [{"key": "update", "level": "info", "text": "Highlight Desk %s ist verfügbar (installiert: %s)." % (u["latest"], VERSION),
              "actions": [{"label": "Jetzt aktualisieren", "post": "/api/update/install", "restart": True,
                           "confirm": "Highlight Desk auf %s aktualisieren? Das Programm startet danach neu (etwa 30 Sekunden). Nicht während eines Spiels!" % u["latest"]},
-                         {"label": "Was ist neu", "href": "https://github.com/%s/blob/%s/desk/Update_Log.txt" % (repo, u["tag"]), "blank": True}]}]
+                         {"label": "Was ist neu", "href": u["page"], "blank": True}]}]
 
 
 def _upd_files(zf):
-    """Dateien aus dem Ordner desk/ im GitHub ZIP: (Name im ZIP, Pfad relativ zum Programmordner)."""
+    """Programmdateien aus dem Release ZIP (Ordner Highlight-Desk/): (Name im ZIP, Pfad relativ zum Programmordner)."""
     out = []
     for n in zf.namelist():
-        parts = n.split("/", 2)
-        if len(parts) < 3 or parts[1] != "desk" or not parts[2] or n.endswith("/"):
+        top, _, rel = n.partition("/")
+        if top != "Highlight-Desk" or not rel or n.endswith("/"):
             continue
-        rel = parts[2]
-        if rel.startswith(UPD_SKIP) or "__pycache__" in rel or ".." in rel.split("/") or rel.startswith("/") or ":" in rel:
+        if rel.startswith(UPD_SKIP) or "__pycache__" in rel or ".." in rel.split("/") or rel.startswith("/") or ":" in rel or "\\" in rel:
             continue
         out.append((n, rel))
     return out
@@ -4766,18 +4767,21 @@ def update_install():
     with UPD_LOCK:
         if UPD["busy"]:
             return False, "Update laeuft schon."
-        tag, ver = UPD["tag"], UPD["latest"]
+        tag, ver, url, sha = UPD["tag"], UPD["latest"], UPD["url"], UPD["sha"]
         if not tag:
             return False, "Kein neues Update gefunden."
         UPD.update({"busy": True, "msg": "Update %s wird geladen ..." % ver})
-    repo, _, dl = _upd_cfg()
     work = os.path.join(DATA_DIR, "update")
     try:
         os.makedirs(work, exist_ok=True)
         zpath = os.path.join(work, tag + ".zip")
-        rq = urllib.request.Request("%s/%s/zip/refs/tags/%s" % (dl, repo, tag), headers={"User-Agent": "HighlightDesk/" + VERSION})
+        rq = urllib.request.Request(url, headers={"User-Agent": "HighlightDesk/" + VERSION})
         with urllib.request.urlopen(rq, timeout=60) as r, open(zpath, "wb") as f:
             shutil.copyfileobj(r, f)
+        if sha:
+            with open(zpath, "rb") as f:
+                if hashlib.sha256(f.read()).hexdigest() != sha:
+                    raise ValueError("Der Download ist beschädigt. Bitte nochmal versuchen.")
         with zipfile.ZipFile(zpath) as zf:
             files = _upd_files(zf)
             data = {rel: zf.read(n) for n, rel in files}
@@ -5267,7 +5271,8 @@ PUBLIC_GET = {"/api/alive", "/ca.crt", "/zertifikat", "/trainer.webmanifest", "/
 USERS_PATH = os.path.join(DATA_DIR, "users.json")
 USERS_LOCK = threading.Lock()
 USERS = {}      # kleingeschriebener Name -> {name, salt, hash, role}
-SESSIONS = {}   # Token -> {user, exp}
+SESSIONS = {}   # SHA-256 des Tokens -> {user, exp, saved}; nie das Token selbst, es landet in sessions.json
+SESSIONS_PATH = os.path.join(DATA_DIR, "sessions.json")
 SESS_LOCK = threading.Lock()
 FAILS = {}      # (ip, name) -> [Zeitstempel]
 COOKIE = "hd_session"
@@ -5311,10 +5316,41 @@ def admin_count():
     return sum(1 for u in USERS.values() if u["role"] == "admin")
 
 
+def sess_key(tok):
+    return hashlib.sha256(tok.encode("utf-8")).hexdigest()
+
+
+def save_sessions():
+    """Anmeldungen merken, damit man nach Neustart oder Update angemeldet bleibt. Nur mit SESS_LOCK aufrufen."""
+    now = time.time()
+    for v in SESSIONS.values():
+        v["saved"] = now
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        with open(SESSIONS_PATH + ".tmp", "w", encoding="utf-8") as f:
+            json.dump({k: {"user": v["user"], "exp": v["exp"]} for k, v in SESSIONS.items() if v["exp"] > now}, f)
+        os.replace(SESSIONS_PATH + ".tmp", SESSIONS_PATH)
+    except OSError as e:
+        print("Anmeldungen konnten nicht gespeichert werden:", e)
+
+
+def load_sessions():
+    try:
+        with open(SESSIONS_PATH, encoding="utf-8") as f:
+            d = json.load(f)
+        now = time.time()
+        with SESS_LOCK:
+            SESSIONS.update({str(k): {"user": str(v["user"]), "exp": min(float(v["exp"]), now + SESSION_SECS), "saved": now}
+                             for k, v in d.items() if float(v["exp"]) > now})
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+
+
 def drop_sessions(name):
     with SESS_LOCK:
         for t in [t for t, v in SESSIONS.items() if v["user"] == name.lower()]:
             del SESSIONS[t]
+        save_sessions()
 
 
 class QuietServer(ThreadingHTTPServer):
@@ -5492,12 +5528,15 @@ class Handler(BaseHTTPRequestHandler):
                 tok = v
         if not tok:
             return None
+        tok = sess_key(tok)
         with SESS_LOCK:
             se = SESSIONS.get(tok)
             if not se or se["exp"] < time.time():
                 SESSIONS.pop(tok, None)
                 return None
             se["exp"] = time.time() + SESSION_SECS
+            if se["exp"] - SESSION_SECS - se.get("saved", 0) > 86400:
+                save_sessions()
             u = USERS.get(se["user"])
         if not u:
             return None
@@ -5518,7 +5557,8 @@ class Handler(BaseHTTPRequestHandler):
     def _login_ok(self, u):
         tok = secrets.token_urlsafe(32)
         with SESS_LOCK:
-            SESSIONS[tok] = {"user": u["name"].lower(), "exp": time.time() + SESSION_SECS}
+            SESSIONS[sess_key(tok)] = {"user": u["name"].lower(), "exp": time.time() + SESSION_SECS}
+            save_sessions()
         sec = "; Secure" if isinstance(self.request, ssl.SSLSocket) else ""
         return {"Set-Cookie": "%s=%s; Path=/; HttpOnly; SameSite=Lax; Max-Age=%d%s" % (COOKIE, tok, SESSION_SECS, sec)}
 
@@ -5571,6 +5611,7 @@ class Handler(BaseHTTPRequestHandler):
             if me:
                 with SESS_LOCK:
                     SESSIONS.pop(me["token"], None)
+                    save_sessions()
             self._send(200, json.dumps({"ok": True}), headers={"Set-Cookie": "%s=; Path=/; HttpOnly; Max-Age=0" % COOKIE})
             return True
         if path == "/api/password":
@@ -6885,7 +6926,7 @@ def lan_ip_wait(sec=12):
     return ip
 
 
-VERSION = "2.54.0"
+VERSION = "2.55.0"
 
 
 def setup_hidden_log():
@@ -7079,6 +7120,7 @@ def main():
     TRAINER_OPEN = bool(cfg.get("trainer_open", True))
     load_state()
     load_users()
+    load_sessions()
     CRASH["pending"] = os.path.exists(RUN_FLAG) and _ev_count(STATE_TEXT) > 0
     CRASH["events"] = _ev_count(STATE_TEXT)
     try:

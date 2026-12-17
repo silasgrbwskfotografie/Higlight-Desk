@@ -1,0 +1,60 @@
+name: Highlight Desk Release
+
+# Baut und testet Setup und ZIP bei jeder Änderung an desk/ auf main.
+# Bei einem Tag desk-vX.Y.Z kommt beides zusätzlich an ein GitHub Release,
+# dort finden es die installierten Programme.
+on:
+  push:
+    branches: [main]
+    tags: ['desk-v*']
+    paths: ['desk/**', '.github/workflows/desk-release.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Version prüfen
+        run: |
+          V=$(cat desk/VERSION.txt)
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "desk-v$V" != "$GITHUB_REF_NAME" ]; then echo "Tag $GITHUB_REF_NAME passt nicht zu Version $V"; exit 1; fi
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+      - name: NSIS bereitstellen
+        run: command -v makensis || [ -x "/c/Program Files (x86)/NSIS/makensis.exe" ] || choco install nsis -y --no-progress
+      - name: ffmpeg laden (gyan.dev essentials, nicht im Repo)
+        run: |
+          for v in 9.0.2 7.1.1; do
+            d=cam/src/third_party/ffmpeg/$([ $v = 7.1.1 ] && echo 7.1.1 || echo latest)
+            mkdir -p "$d"
+            curl -fsSL --retry 3 -o ff.zip "https://github.com/GyanD/codexffmpeg/releases/download/$v/ffmpeg-$v-essentials_build.zip"
+            unzip -q -j -o ff.zip '*/bin/ffmpeg.exe' -d "$d"
+          done
+          rm ff.zip
+          echo 9.0.2 > cam/src/third_party/ffmpeg/latest/version.txt
+      - name: Bauen
+        run: python desk/installer/build.py
+      - name: Anmeldung und Update testen
+        run: python desk/tests/test_update.py desk
+      - name: Setup auf dem GitHub Rechner testen (installieren, starten, aktualisieren, deinstallieren)
+        shell: powershell
+        run: desk\tests\test_setup.ps1
+      - name: Release anlegen
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          awk '/^Version /{n++} n==1' desk/Update_Log.txt > notes.txt
+          gh release create "$GITHUB_REF_NAME" --title "Highlight Desk $VERSION" --notes-file notes.txt \
+            "dist/Highlight-Desk-Setup-$VERSION.exe" "dist/Highlight-Desk-$VERSION.zip" dist/Update_Log.txt
