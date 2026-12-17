@@ -4,67 +4,63 @@
 <meta charset="utf-8">
 <title>Highlight Desk Sponsor</title>
 <style>
-html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:transparent;font-family:"Inter","Segoe UI",Arial,sans-serif;color:#fff}
-body.pv{background:linear-gradient(135deg,#0d2a1a,#0a0e0c 55%,#10202e)}
+/* Gleiche Gestaltung wie scoreboard.html (ab 2.58.0). Ohne color-mix und backdrop-filter: OBS 30 kennt das eine nicht, das andere wirkt dort nicht. */
+:root{--ink:#0b100d;--mut:#b4c2ba;--out:cubic-bezier(.23,1,.32,1)}
+html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:transparent;font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif;color:#fff}
+body.pv{background:#26332b}
 #stage{position:fixed;inset:0;overflow:hidden}
-.lgbox{display:grid;place-items:center;border-radius:1.4vh;overflow:hidden;flex:none}
-.lgbox.white{background:#fff}.lgbox.dark{background:#0b0f0d}.lgbox.none{background:transparent}
+.lgbox{display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:none}
+.lgbox.white{background:#fff}.lgbox.dark{background:#050807}
 .lgbox img{display:block;object-fit:contain;width:auto}
-.lgbox .nm{font-weight:900;color:#111;padding:0 1.6vh;text-align:center;line-height:1.05}
+.lgbox .nm{font-weight:700;color:#0b100d;text-align:center;line-height:1.1;overflow-wrap:anywhere}
 .lgbox.dark .nm,.lgbox.none .nm{color:#fff}
-
-/* Lower Third */
-.lower{position:absolute;left:4vw;bottom:7vh;display:flex;align-items:stretch;gap:0;background:rgba(10,14,12,.92);border-left:1vh solid var(--c);border-radius:1.2vh;padding:1.4vh 3vh 1.4vh 1.8vh;opacity:0;transform:translateX(-6vw);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.8,.2,1);max-width:76vw;align-items:center}
-.lower.on{opacity:1;transform:none}
-.lower .lgbox{height:auto;min-width:0;padding:1vh 1.4vh;margin-right:2.4vh}
-.lower .lgbox img{height:8vh;max-width:26vh}
-.lower .lgbox .nm{font-size:3.4vh}
-.lower .tx small{display:block;font-size:2.1vh;font-weight:800;letter-spacing:.2em;color:var(--c);text-transform:uppercase}
-.lower .tx b{display:block;font-size:4.6vh;font-weight:900;letter-spacing:.02em;margin-top:.2vh}
-.lower .tx span{display:block;font-size:3vh;font-weight:600;color:#c9d3cd;margin-top:.3vh}
+small{font-weight:600;color:var(--mut)}
+/* Unten: Logo auf Platte, Text daneben, Sponsorfarbe als Linie */
+.lower{position:absolute;left:2.1vw;bottom:5.5vh;display:flex;align-items:stretch;max-width:76vw;background:var(--ink);border-bottom:.8vh solid var(--c);opacity:0;transform:translateX(-4vh);transition:opacity .22s ease,transform .22s var(--out)}
+.lower.on{opacity:1;transform:none;transition:opacity .35s ease,transform .55s var(--out)}
+.lower .lgbox{padding:1.8vh 2.6vh;min-width:16vh;max-width:40vh}
+.lower .lgbox img{height:11vh;max-width:34vh}
+.lower .lgbox .nm{font-size:3.6vh}
+.lower .tx{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.6vh;padding:1.8vh 4vh 1.8vh 3vh}
+.lower .tx small{font-size:2.5vh;line-height:1.1}
+.lower .tx b{font-size:4.8vh;font-weight:700;line-height:1.08}
+.lower .tx span{font-size:2.8vh;font-weight:600;line-height:1.2}
 .lower .tx span:empty{display:none}
-
-/* Eckbanner */
-.corner{position:absolute;right:3.2vw;top:5vh;display:flex;flex-direction:column;align-items:center;gap:.8vh;background:rgba(10,14,12,.9);border-top:.8vh solid var(--c);border-radius:1.2vh;padding:1.4vh 1.8vh 1.6vh;opacity:0;transform:translateY(-4vh);transition:opacity .4s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
-.corner.pbr{top:auto;bottom:5vh;transform:translateY(4vh)}.corner.pbl{top:auto;bottom:5vh;right:auto;left:3.2vw;transform:translateY(4vh)}.corner.ptl{right:auto;left:3.2vw}
-.corner.on{opacity:1;transform:none}
-.corner small{font-size:1.9vh;font-weight:800;letter-spacing:.2em;color:#c9d3cd;text-transform:uppercase}
-.corner .lgbox{height:auto;min-width:0;padding:1vh 1.6vh}
-.corner .lgbox img{height:9vh;max-width:30vh}
-.corner .lgbox .nm{font-size:3.2vh}
-
-/* Vollbild */
-.full{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .7s ease;background:radial-gradient(ellipse at 50% 50%,rgba(6,10,8,.76) 0%,rgba(2,4,3,.9) 100%);-webkit-backdrop-filter:blur(1.4vh);backdrop-filter:blur(1.4vh)}
-.full:before{content:"";position:absolute;left:50%;top:46%;width:90vh;height:90vh;transform:translate(-50%,-50%);background:radial-gradient(circle,var(--c) 0%,transparent 62%);opacity:.16;pointer-events:none}
-.full.on{opacity:1}
-.full .in{position:relative;display:flex;flex-direction:column;align-items:center;gap:3.6vh;text-align:center;max-width:86vw}
-.full .in>*{opacity:0;transform:translateY(3vh);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
-.full.on .in>*{opacity:1;transform:none}
-.full.on .in>*:nth-child(2){transition-delay:.12s}.full.on .in>*:nth-child(3){transition-delay:.26s}.full.on .in>*:nth-child(4){transition-delay:.36s}.full.on .in>*:nth-child(5){transition-delay:.46s}
-.full small{display:flex;align-items:center;gap:2.2vh;font-size:2.6vh;font-weight:700;letter-spacing:.4em;text-transform:uppercase;color:#fff;opacity:.9}
-.full small:before,.full small:after{content:"";display:block;width:8vh;height:.3vh;background:var(--c);border-radius:1vh}
-.full .lgbox{height:auto;min-width:0;max-width:70vw;padding:4vh 6vh;border-radius:2.6vh;box-shadow:0 2vh 7vh rgba(0,0,0,.6),0 0 0 .3vh rgba(255,255,255,.08)}
-.full .lgbox.none{background:transparent;padding:0;box-shadow:none}
-.full .lgbox img{height:24vh;width:auto;max-width:54vw}.full .lgbox.none img{height:28vh;max-width:60vw}
-.full .lgbox .nm{font-size:9vh;padding:0}
-.full .lgbox.none .nm{color:#fff}
-.full b{font-size:6.8vh;font-weight:800;letter-spacing:.01em;line-height:1.05;color:#fff;text-shadow:0 .4vh 2vh rgba(0,0,0,.6)}
-.full span{font-size:3.6vh;font-weight:500;color:#e6ece8;max-width:78vw;text-shadow:0 .3vh 1.4vh rgba(0,0,0,.6)}
-.full span:empty{display:none}
-.full i{display:block;width:14vh;height:.7vh;border-radius:1vh;background:var(--c)}
-
-/* Fester Sponsorenstreifen */
-#fix{position:absolute;display:flex;flex-direction:column;align-items:center;gap:.9vh;background:rgba(10,14,12,.86);border-radius:1.2vh;padding:1vh 1.6vh;opacity:0;transition:opacity .5s ease}
+/* Ecke und dauerhafte Anzeige: kleine Karte mit Zeile oben und Logo darunter */
+.corner,#fix{position:absolute;background:var(--ink);text-align:center}
+.corner small,#fix small{display:block;padding:.9vh 1.8vh;font-size:2.2vh;line-height:1.1;white-space:nowrap}
+.corner{border-bottom:.7vh solid var(--c);right:2.1vw;top:3.7vh;opacity:0;transform:translateY(-3vh);transition:opacity .22s ease,transform .22s var(--out)}
+.corner.pbr{top:auto;bottom:5.5vh;transform:translateY(3vh)}.corner.pbl{top:auto;bottom:5.5vh;right:auto;left:2.1vw;transform:translateY(3vh)}.corner.ptl{right:auto;left:2.1vw}
+.corner.on{opacity:1;transform:none;transition:opacity .35s ease,transform .5s var(--out)}
+.corner .lgbox{padding:1.6vh 2.4vh;max-width:40vh;margin:0 auto}
+.corner .lgbox img{height:10vh;max-width:32vh}
+.corner .lgbox .nm{font-size:3.4vh}
+#fix small{max-width:30vh;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis}
+#fix{opacity:0;transition:opacity .4s ease}
 #fix.on{opacity:1}
-#fix small{font-size:1.6vh;font-weight:800;letter-spacing:.18em;color:#c9d3cd;text-transform:uppercase;white-space:nowrap}
-#fix .lgbox{height:auto;min-width:0;padding:.8vh 1.2vh;transition:opacity .45s ease}
-#fix .lgbox img{height:6vh;max-width:24vh}
+#fix .lgbox{padding:1.1vh 1.6vh;max-width:30vh;margin:0 auto;transition:opacity .4s ease}
+#fix .lgbox img{height:6.4vh;max-width:24vh}
 #fix .lgbox.sw{opacity:0}
 #fix .lgbox .nm{font-size:2.6vh}
-#fix.br{right:3.2vw;bottom:5vh}#fix.bl{left:3.2vw;bottom:5vh}#fix.tr{right:3.2vw;top:5vh}#fix.tl{left:3.2vw;top:5vh}
-/* Broadcast Design (ab 2.49.0) */
-html,body{font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif !important}
-*,*::before,*::after{border-radius:0 !important}
+#fix.br{right:2.1vw;bottom:3.7vh}#fix.bl{left:2.1vw;bottom:3.7vh}#fix.tr{right:2.1vw;top:3.7vh}#fix.tl{left:2.1vw;top:3.7vh}
+/* Anzeigetafel samt Tor Einblendung freihalten: Football unten mittig, sonst oben links */
+.fb .lower,.fb .corner.pbr,.fb .corner.pbl{bottom:22.5vh}
+body:not(.fb) .corner.ptl,body:not(.fb) #fix.tl{top:26.5vh}
+/* Vollbild */
+.full{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(7,11,9,.93);opacity:0;transition:opacity .3s ease}
+.full.on{opacity:1;transition:opacity .5s ease}
+.full .in{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:80vw}
+.full .in>*{opacity:0;transform:translateY(2.4vh)}
+.full.on .in>*{opacity:1;transform:none;transition:opacity .5s ease,transform .7s var(--out)}
+.full.on .in>*:nth-child(2){transition-delay:.06s}.full.on .in>*:nth-child(3){transition-delay:.13s}.full.on .in>*:nth-child(4){transition-delay:.18s}
+.full small{font-size:3.6vh;color:#fff;margin-bottom:3.4vh}
+.full .lgbox{padding:5vh 7vh;min-width:60vh;max-width:74vw;border-bottom:1vh solid var(--c)}
+.full .lgbox.none{border:0;padding:0}
+.full .lgbox img{height:30vh;max-width:60vw}.full .lgbox.none img{height:36vh}
+.full .lgbox .nm{font-size:9vh}
+.full b{font-size:7vh;font-weight:700;line-height:1.08;margin-top:4vh}
+.full span{font-size:3.8vh;font-weight:600;line-height:1.25;color:var(--mut);margin-top:1.4vh}
+.full span:empty,.full b:empty{display:none}
 </style>
 </head>
 <body>
@@ -83,12 +79,12 @@ html,body{font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif 
   function build(it){
     var d = document.createElement('div'); d.className = it.kind || 'lower'; if(it.kind === 'corner') d.className += ' p' + (it.pos || 'tr'); d.style.setProperty('--c', it.color || '#19b45a');
     if(it.kind === 'full'){
-      d.innerHTML = '<div class="in"><small>' + esc(it.label || 'Danke an unseren Partner') + '</small>' + logoHtml(it) + '<b>' + esc(it.name) + '</b><span>' + esc(it.slogan) + '</span><i></i></div>';
+      d.innerHTML = '<div class="in"><small>' + esc(it.label || 'Danke an unseren Partner') + '</small>' + logoHtml(it) + '<b>' + esc(it.logo ? it.name : '') + '</b><span>' + esc(it.slogan) + '</span></div>';
     } else if(it.kind === 'corner'){
       d.innerHTML = '<small>' + esc(it.label || 'Partner') + '</small>' + logoHtml(it);
     } else {
       d.className = 'lower';
-      d.innerHTML = logoHtml(it) + '<div class="tx"><small>' + esc(it.label || 'Unterstützt von') + '</small><b>' + esc(it.name) + '</b><span>' + esc(it.slogan) + '</span></div>';
+      d.innerHTML = (it.logo ? logoHtml(it) : '') + '<div class="tx"><small>' + esc(it.label || 'Unterstützt von') + '</small><b>' + esc(it.name) + '</b><span>' + esc(it.slogan) + '</span></div>';
     }
     return d;
   }
@@ -146,7 +142,7 @@ html,body{font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif 
     var t0 = Date.now();
     fetch('/api/sponsor', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
       skew = j.now - (t0 + Date.now()) / 2;
-      window.__fixPos = j.fixedPos || 'br'; sceneMore = !!j.sceneMore;
+      window.__fixPos = j.fixedPos || 'br'; sceneMore = !!j.sceneMore; document.body.classList.toggle('fb', !!j.football);
       if(isHalf !== !!j.half){ isHalf = !!j.half; paintFix(); }
       (j.preload || []).forEach(preload); if(j.item) preload(j.item.logo);
       var sig = JSON.stringify(j.fixed.map(function(x){ return [x.id, x.logo, x.name, x.bg, x.label]; })) + j.fixedShow + j.fixedPos;

@@ -79,9 +79,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 /* Buttons */
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-#finDlg{width:min(560px,calc(100vw - 24px));max-height:90vh;overflow:auto;background:var(--surface,#131a16);color:var(--text);border:1px solid var(--line,#26322b);border-top:3px solid var(--goal,#19b45a);padding:18px}
-#finDlg::backdrop{background:rgba(0,0,0,.65)}
-#finDlg h2{margin:0 0 6px}#finRecs label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:.85rem;overflow-wrap:anywhere}
+.dlg{width:min(560px,calc(100vw - 24px));max-height:90vh;overflow:auto;background:var(--surface,#131a16);color:var(--text);border:1px solid var(--line,#26322b);border-top:3px solid var(--goal,#19b45a);padding:18px}
+.luN{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.luN button{font:inherit;font-size:.85rem;min-height:40px;padding:6px 10px;background:transparent;color:var(--text);border:1px solid var(--line,#26322b);cursor:pointer;text-align:left}
+.luN button[aria-pressed=true]{background:var(--goal,#19b45a);border-color:var(--goal,#19b45a);color:#04120a;font-weight:700}
+.dlg::backdrop{background:rgba(0,0,0,.65)}
+.dlg h2{margin:0 0 6px}#finRecs label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:.85rem;overflow-wrap:anywhere}
 .btn{background:var(--surface2);border:1px solid var(--line2);border-radius:999px;padding:10px 16px;font-weight:600;font-size:.9rem;min-height:44px;color:var(--text)}
 .btn:hover{background:var(--hover);border-color:var(--hover-line)}
 .btn:active{transform:scale(.97)}
@@ -390,7 +393,7 @@ table.zt{width:100%;border-collapse:collapse;font-size:.9rem;min-width:440px}
     <button class="btn" id="h2e">Abpfiff</button>
     <button class="btn" id="fin" hidden>Spiel abschließen</button>
   </div>
-  <dialog id="finDlg" aria-labelledby="finT">
+  <dialog id="finDlg" class="dlg" aria-labelledby="finT">
     <h2 id="finT">Spiel abschließen</h2>
     <div id="finAsk">
       <p class="hint" id="finWarn" style="color:#ffb74d" hidden></p>
@@ -408,6 +411,16 @@ table.zt{width:100%;border-collapse:collapse;font-size:.9rem;min-width:440px}
   <div class="row" id="liveRow" hidden>
     <button class="btn live" id="live">Livestream starten</button>
   </div>
+  <div class="row"><button class="btn" id="lineup" hidden>Aufstellung</button></div>
+  <dialog id="luDlg" class="dlg" aria-labelledby="luT">
+    <h2 id="luT">Aufstellung im Stream</h2>
+    <p class="hint">Antippen, wer spielt. Die Auswahl wird sofort gespeichert.</p>
+    <div id="luTeams"></div>
+    <label class="lbl" for="luDur">Anzeigedauer je Mannschaft</label>
+    <select id="luDur" style="width:100%"><option value="8">8 Sekunden</option><option value="12" selected>12 Sekunden</option><option value="20">20 Sekunden</option><option value="30">30 Sekunden</option></select>
+    <div class="row"><button type="button" class="btn primary" data-lu="both">Beide nacheinander</button><button type="button" class="btn" data-lu="h"></button><button type="button" class="btn" data-lu="a"></button><button type="button" class="btn stop" data-lu="">Ausblenden</button><button type="button" class="btn" id="luClose">Schließen</button></div>
+    <p class="hint" id="luMsg" role="status"></p>
+  </dialog>
   <div class="row" id="airRow" hidden>
     <button class="btn primary" id="airNow">Replay in den Stream</button>
     <button class="btn small" id="airAgain">Letztes nochmal</button>
@@ -1385,6 +1398,7 @@ table.zt{width:100%;border-collapse:collapse;font-size:.9rem;min-width:440px}
   function render(){
     document.getElementById('score').textContent = scoreNow().replace(':', ' : ');
     document.getElementById('count').textContent = S.events.length ? '(' + S.events.length + ' Markierungen)' : '';
+    document.getElementById('lineup').hidden = !SERVER;
     var finB = document.getElementById('fin'); finB.hidden = !SERVER; finB.classList.toggle('primary', S.h2End !== null && S.h2End !== undefined);
     var recBtn = document.getElementById('rec');
     fillSport();
@@ -1525,6 +1539,37 @@ table.zt{width:100%;border-collapse:collapse;font-size:.9rem;min-width:440px}
   document.getElementById('h1e').addEventListener('click', function(){ setMarker('h1End', SP().halfEnd, 'h1'); });
   document.getElementById('h2').addEventListener('click', function(){ setMarker('h2', SP().start + ' 2. Halbzeit'); });
   document.getElementById('h2e').addEventListener('click', function(){ setMarker('h2End', SP().fin, 'h2'); });
+
+  // ---------- Aufstellung ----------
+  (function(){
+    var dlg = document.getElementById('luDlg'), box = document.getElementById('luTeams'), msg = document.getElementById('luMsg');
+    var last = Promise.resolve();   // der Reihe nach, damit bei schnellem Tippen die letzte Auswahl gewinnt
+    function send(url, o, ok){ last = last.then(function(){ return postJson(url, o); }).then(function(j){ msg.textContent = j.ok ? ok : j.error; }).catch(function(){ msg.textContent = 'Verbindung unterbrochen.'; }); }
+    function team(k, t, soll){
+      var head = document.createElement('div'), wrap = document.createElement('div'), clr = document.createElement('button');
+      function count(){ var n = t.players.filter(function(p){ return p.on; }).length; head.firstChild.textContent = t.name + ': ' + n + ' ausgewählt' + (soll && n !== soll ? ' (üblich sind ' + soll + ')' : ''); clr.hidden = !n; }
+      function put(){ var o = {}; o[k] = t.players.filter(function(p){ return p.on; }).map(function(p){ return p.nr + '|' + p.name; }); send('/api/lineup', o, 'Gespeichert.'); count(); }
+      head.className = 'lbl'; head.appendChild(document.createElement('span')); clr.type = 'button'; clr.className = 'btn small'; clr.textContent = 'Auswahl leeren'; head.appendChild(clr);
+      wrap.className = 'luN';
+      t.players.forEach(function(p){
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = (p.nr + ' ' + p.name).trim(); b.setAttribute('aria-pressed', p.on);
+        b.addEventListener('click', function(){ p.on = !p.on; b.setAttribute('aria-pressed', p.on); put(); }); wrap.appendChild(b);
+      });
+      clr.addEventListener('click', function(){ t.players.forEach(function(p){ p.on = false; }); wrap.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', 'false'); }); put(); });
+      if(!t.players.length){ var m = document.createElement('p'); m.className = 'hint'; m.textContent = 'Kein Kader eingetragen. Das geht auf der Seite Mannschaften oder in den Einstellungen unter Kader.'; wrap.appendChild(m); }
+      box.appendChild(head); box.appendChild(wrap); count();
+      dlg.querySelector('[data-lu=' + k + ']').textContent = 'Nur ' + t.name;
+    }
+    document.getElementById('lineup').addEventListener('click', function(){
+      fetch('/api/lineup', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+        var soll = {fussball:11, handball:7}[j.sport]; box.textContent = ''; msg.textContent = OBS.connected ? '' : 'OBS ist nicht verbunden.';
+        team('h', j.teams.h, soll); team('a', j.teams.a, soll); if(!dlg.open) dlg.showModal();
+      }).catch(function(){ toast('Verbindung unterbrochen'); });
+    });
+    dlg.querySelectorAll('[data-lu]').forEach(function(b){ b.addEventListener('click', function(){
+      send('/api/lineup/show', {side:b.dataset.lu, dur:Number(document.getElementById('luDur').value)}, b.dataset.lu ? 'Aufstellung läuft im Stream und blendet von selbst aus.' : 'Ausgeblendet.'); }); });
+    document.getElementById('luClose').addEventListener('click', function(){ dlg.close(); });
+  })();
 
   // ---------- Spiel abschliessen ----------
   (function(){

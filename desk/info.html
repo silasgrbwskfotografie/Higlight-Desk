@@ -4,73 +4,65 @@
 <meta charset="utf-8">
 <title>Highlight Desk | Info-Overlay für OBS</title>
 <style>
-:root{ --home:#c8202f; --away:#1470b8; --home-on:#fff; --away-on:#fff;
-  --panel:rgba(10,14,12,.84); --fg:#fff; --mut:#9fb0a7; --line:rgba(255,255,255,.14); --chip:#ffd34d; --chip-fg:#0c110e; }
-:root[data-theme="light"]{ --panel:rgba(255,255,255,.88); --fg:#101913; --mut:#52645a; --line:rgba(0,0,0,.14); --chip:#101913; --chip-fg:#fff; }
-html,body{margin:0;background:transparent;overflow:hidden;font-family:"Inter","Segoe UI Variable Display","Bahnschrift","Segoe UI",Arial,sans-serif}
+/* Gleiche Gestaltung wie scoreboard.html (ab 2.58.0). Ohne color-mix und backdrop-filter: OBS 30 kennt das eine nicht, das andere wirkt dort nicht. */
+:root{--home:#c8202f;--away:#1470b8;--home-on:#fff;--away-on:#fff;--ink:#0b100d;--ink2:#1a231e;--fg:#fff;--mut:#b4c2ba;--acc:#f2b705;--out:cubic-bezier(.23,1,.32,1)}
+:root[data-theme="light"]{--ink:#fff;--ink2:#e6ebe8;--fg:#0f1712;--mut:#4a5a51;--acc:#7a5600}
+html,body{margin:0;background:transparent;overflow:hidden;font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
 #stage{position:fixed;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;color:var(--fg)}
-.chip{position:absolute;left:50%;top:48px;transform:translateX(-50%);background:var(--chip);color:var(--chip-fg);font-weight:800;font-size:40px;
-  letter-spacing:.14em;text-transform:uppercase;padding:14px 44px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.panel{position:absolute;left:210px;right:210px;bottom:70px;background:var(--panel);border:1px solid var(--line);border-radius:30px;overflow:hidden;
-  backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.45)}
-.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;min-height:150px}
-.tm{display:flex;align-items:center;padding:0 44px;font-size:50px;font-weight:800;line-height:1.1}
-.tm.h{background:var(--home);background:linear-gradient(90deg,var(--home),color-mix(in srgb,var(--home) 55%,transparent));color:var(--home-on)}
-.tm.a{background:var(--away);background:linear-gradient(270deg,var(--away),color-mix(in srgb,var(--away) 55%,transparent));color:var(--away-on);justify-content:flex-end;text-align:right}
-.tl{display:none;height:104px;width:104px;object-fit:contain;background:rgba(255,255,255,.94);border-radius:18px;padding:6px;flex:none}
+.panel{position:absolute;left:130px;right:130px;bottom:60px;background:var(--ink);box-shadow:0 16px 50px rgba(0,0,0,.45)}
+.top{display:grid;grid-template-columns:1fr 440px 1fr;height:190px}
+.tm{display:flex;align-items:stretch;min-width:0;height:190px;font-weight:700;text-transform:uppercase}
+.tm.h{background:var(--home);color:var(--home-on);margin-right:-20px;clip-path:polygon(0 0,100% 0,calc(100% - 40px) 100%,0 100%)}
+.tm.a{background:var(--away);color:var(--away-on);margin-left:-20px;clip-path:polygon(0 0,100% 0,100% 100%,40px 100%)}
+.tm>span{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:54px;line-height:1.05;padding:0 50px 0 30px}
+.tm.a>span{padding:0 30px 0 50px}
+.tl{display:none;box-sizing:border-box;width:200px;height:100%;padding:20px;object-fit:contain;background:#fff;flex:none}
 .tl.on{display:block}
-.tm.h .tl{margin-right:28px}.tm.a .tl{margin-left:28px}
-.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:290px;padding:18px 24px}
-.big{font-size:96px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
-.big.sm{font-size:64px}
-.big.vs{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:900;letter-spacing:.03em;background:var(--chip);color:var(--chip-fg);box-shadow:0 8px 22px rgba(0,0,0,.35)}
-.big.vs+.sub{margin-top:12px}
-.sub{font-size:22px;color:var(--mut);letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin-top:6px}
-.cols{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.sub{font-size:30px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);line-height:1}
+.big{font-size:118px;font-weight:700;line-height:.95}
+.big.cd{font-size:84px}
+.big.tx{font-size:50px;line-height:1.1}
+.cols{display:grid;grid-template-columns:1fr 1fr}
 .col{padding:26px 44px 30px;min-width:0}
-.col+.col{border-left:1px solid var(--line)}
-.col h4{margin:0 0 12px;font-size:20px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:700}
-.col h4:not(:first-child){margin-top:20px}
-.row{display:flex;gap:14px;align-items:center;font-size:30px;font-weight:600;padding:4px 0}
-.row .m{min-width:80px;color:var(--mut);font-variant-numeric:tabular-nums;font-weight:700}
-.row .c{width:18px;height:26px;border-radius:4px;flex:none}
-.row .c.y{background:#ffd34d}.row .c.r{background:#e5322d}
-.goals.multi{display:grid;grid-auto-flow:column;grid-template-rows:repeat(10,auto);grid-auto-columns:1fr;column-gap:28px}
-.goals.multi .row{font-size:26px;min-width:0}
-.goals.multi .row .m{min-width:66px}
-.goals.multi .row span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ko{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;padding:22px 30px 26px;text-align:center}
-.ko .kl{font-size:26px;letter-spacing:.34em;text-transform:uppercase;font-weight:800;color:var(--mut);padding-left:.34em}
-.ko .kt{font-size:104px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05;margin:4px 0 6px}
-.ko .kd{font-size:28px;font-weight:600;color:var(--mut)}
-.none{color:var(--mut);font-size:26px}
-.roster{columns:2;column-gap:36px;font-size:26px;font-weight:600;line-height:1.5}
-.roster div{break-inside:avoid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.roster b{display:inline-block;min-width:44px;color:var(--mut);font-variant-numeric:tabular-nums}
-.foot{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:16px 44px;border-top:1px solid var(--line);font-size:24px;color:var(--mut);font-weight:600}
+.col+.col{box-shadow:inset 2px 0 var(--ink2)}
+.col h4{margin:0 0 10px;font-size:25px;font-weight:600;color:var(--mut)}
+.col h4:not(:first-child){margin-top:22px}
+.list{display:grid;grid-template-columns:1fr;column-gap:36px}
+.list.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.row{display:flex;gap:14px;align-items:center;font-size:32px;font-weight:600;line-height:1.4;min-width:0}
+.list.two .row{font-size:28px}
+.row .m{flex:none;min-width:84px;color:var(--acc);font-weight:700}
+.row .m.q{min-width:126px}
+.row .m.n{min-width:40px;text-align:right}
+.row .n2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .c{width:18px;height:26px;flex:none}
+.more{font-size:26px;font-weight:600;color:var(--mut);margin-top:6px}
+.ko{grid-column:1/-1;padding:26px 40px;text-align:center;font-size:38px;font-weight:600}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:40px;padding:14px 44px;background:var(--ink2);font-size:25px;line-height:1.25;color:var(--mut);font-weight:600}
+.foot #info{min-width:0}
 .foot img{height:44px;width:auto}
-.prod{display:flex;align-items:center;gap:16px;font-size:22px;letter-spacing:.06em;white-space:nowrap}
+.prod{display:flex;align-items:center;gap:16px;font-size:23px;white-space:nowrap}
 .logo-l{display:none}
 :root[data-theme="light"] .logo-d{display:none}
 :root[data-theme="light"] .logo-l{display:block}
-.scrim{display:none;position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,.62),rgba(0,0,0,.82));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-body.half .scrim{display:block}body.half{--panel:rgba(8,11,9,.93)}
-.spz{position:absolute;left:210px;right:210px;top:150px;display:none;align-items:center;justify-content:center;pointer-events:none}
-.spz.on{display:flex}
-.spi{position:absolute;left:50%;top:50%;width:max-content;display:flex;align-items:center;gap:calc(var(--z)*.16);opacity:0;transform:translate(-50%,calc(-50% + 24px));transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1);max-width:100%}
-.spi.in{opacity:1;transform:translate(-50%,-50%)}
-.spp{flex:none;height:calc(var(--z)*.86);max-width:calc(var(--z)*2.6);padding:calc(var(--z)*.07) calc(var(--z)*.12);box-sizing:border-box;border-radius:calc(var(--z)*.1);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 40px rgba(0,0,0,.45)}
-.spp.white{background:#fff}.spp.dark{background:#0b0f0d}.spp.none{background:transparent;box-shadow:none;padding:0}
-.spp img{height:100%;width:auto;max-width:100%;object-fit:contain;display:block}
-.spp b{color:#111;font-weight:900;font-size:calc(var(--z)*.22);text-align:center;line-height:1.05}.spp.dark b,.spp.none b{color:#fff}
-.spt{min-width:0;text-shadow:0 3px 16px rgba(0,0,0,.65)}
-.spt small{display:block;font-size:max(calc(var(--z)*.13),15px);font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--ac,#19b45a);filter:brightness(1.5)}
-.spt strong{display:block;font-size:max(calc(var(--z)*.3),32px);font-weight:800;line-height:1.05;margin-top:calc(var(--z)*.03);color:#fff;white-space:nowrap}
-.spt span{display:block;font-size:max(calc(var(--z)*.16),22px);font-weight:500;color:#e6ece8;margin-top:calc(var(--z)*.03)}
+.scrim{display:none;position:absolute;inset:0;background:rgba(7,11,9,.86)}
+body.half .scrim{display:block}
+/* Sponsor in der Halbzeit, fuellt den Platz ueber der Tafel */
+.spz{position:absolute;left:130px;right:130px;display:none}
+.spz.on{display:block}
+.spi{position:absolute;left:50%;top:50%;width:max-content;max-width:100%;height:var(--z);display:flex;align-items:stretch;background:var(--ink);opacity:0;transform:translate(-50%,calc(-50% + 30px));transition:opacity .25s ease,transform .25s var(--out)}
+.spi.in{opacity:1;transform:translate(-50%,-50%);transition:opacity .4s ease,transform .6s var(--out)}
+.spp{flex:none;max-width:calc(var(--z)*2.8);padding:calc(var(--z)*.12);box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.spp.white{background:#fff}.spp.dark{background:#050807}
+.spp img{height:calc(var(--z)*.76);width:auto;max-width:calc(var(--z)*2.5);object-fit:contain;display:block}
+.spp b{color:#0b100d;font-weight:700;font-size:calc(var(--z)*.24);text-align:center;line-height:1.05}.spp.dark b,.spp.none b{color:var(--fg)}
+.spt{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--z)*.04);padding:0 48px 0 40px}
+.spt small{font-size:max(calc(var(--z)*.13),22px);font-weight:600;color:var(--mut);line-height:1.1}
+.spt strong{font-size:max(calc(var(--z)*.25),34px);font-weight:700;line-height:1.05}
+.spt span{font-size:max(calc(var(--z)*.14),23px);font-weight:600;line-height:1.15}
+.spt small,.spt strong,.spt span{max-width:1050px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .spt span:empty{display:none}
-/* Broadcast Design (ab 2.49.0) */
-html,body{font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif !important}
-*,*::before,*::after{border-radius:0 !important}
 </style>
 </head>
 <body>
@@ -80,7 +72,7 @@ html,body{font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif 
   <div class="panel">
     <div class="top">
       <div class="tm h"><img class="tl" id="hl" alt=""><span id="hn"></span></div>
-      <div class="mid"><div class="big" id="big"></div><div class="sub" id="sub"></div></div>
+      <div class="mid"><div class="sub" id="sub"></div><div class="big" id="big"></div></div>
       <div class="tm a"><span id="an"></span><img class="tl" id="al" alt=""></div>
     </div>
     <div class="cols" id="cols"></div>
@@ -180,7 +172,7 @@ html,body{font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif 
     var pt = periodText(t, hf);
     return SP().kind === 'quarters' ? pt.split(' ')[0] : pt;
   }
-  function team(sd){ var t = (S.teams || {})[sd] || {}; return t.short || t.name || (sd === 'h' ? 'Heim' : 'Gast'); }
+  function team(sd){ var t = (S.teams || {})[sd] || {}; return (t.short || t.name || (sd === 'h' ? 'Heim' : 'Gast')).replace(/\//g, '/\u200b'); }
 
   // Anstoß aus der Infozeile (Datum und Uhrzeit)
   function kickoff(){
@@ -192,6 +184,28 @@ html,body{font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif 
     var ev = (S.events || []).slice().sort(function(a,b){ return a.t - b.t; });
     if(mode === 'half' && S.h1End != null) ev = ev.filter(function(e){ return e.t <= S.h1End; });
     return ev;
+  }
+  // Vereinsname so gross wie moeglich, hoechstens drei Zeilen
+  function fitName(el){
+    el.dataset.w = el.clientWidth; var fs = 54; el.style.fontSize = '';
+    while((el.scrollHeight > 190 || el.scrollWidth > el.clientWidth) && fs > 28) el.style.fontSize = --fs + 'px';
+  }
+  // Torschuetzen einer Mannschaft. Ab 9 Eintraegen (Handball) je Spieler zusammengefasst, sonst einzeln mit Zeit
+  function scorers(goals){
+    var sp = SP(), q = sp.kind === 'quarters', out = [], by = {};
+    if(goals.length <= 8) out = goals.map(function(e){
+      var label = sp.scoreName[e.type] || e.type, who = nm(e.p1);
+      return '<div class="row"><span class="m' + (q ? ' q' : '') + '">' + esc(minute(e.t)) + '</span><span class="n2">' + esc(who || label) + (who && !(e.type === 'tor') ? ' (' + esc(label) + ')' : '') + '</span></div>';
+    }); else {
+      goals.forEach(function(e){ var own = sp.own && sp.own[e.type], k = nm(e.p1) ? nm(e.p1) + (own ? ' (Eigentor)' : '') : 'Ohne Namen'; by[k] = (by[k] || 0) + (own || sp.pts[e.type]); });
+      out = Object.keys(by).sort(function(a, b){ return by[b] - by[a]; }).map(function(k){ return '<div class="row"><span class="m n">' + by[k] + '</span><span class="n2">' + esc(k) + '</span></div>'; });
+    }
+    return '<h4>' + esc(goals.length > 8 && q ? 'Punkte' : sp.scoreTitle) + '</h4>' + list(out, 10, 5, 'weiterer');
+  }
+  // Liste in einer oder zwei Spalten, der Rest wird gezaehlt, damit die Tafel nie aus dem Bild laeuft
+  function list(rows, max, one, single){
+    var rest = rows.length - max; if(rest > 0) rows = rows.slice(0, max);
+    return '<div class="list' + (rows.length > one ? ' two' : '') + '">' + rows.join('') + '</div>' + (rest > 0 ? '<div class="more">und ' + rest + (rest === 1 ? ' ' + single : ' weitere') + '</div>' : '');
   }
   function render(){
     if(P.get('sport')) S.sport = P.get('sport');
@@ -205,41 +219,33 @@ html,body{font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif 
       st.setProperty('--' + k[1] + '-on', (0.299*c[0]+0.587*c[1]+0.114*c[2])/255 > 0.55 ? '#111' : '#fff');
     });
     document.documentElement.setAttribute('data-theme', (P.get('theme') || S.boardTheme) === 'light' ? 'light' : 'dark');
-    document.getElementById('hn').textContent = team('h');
-    document.getElementById('an').textContent = team('a');
+    ['h','a'].forEach(function(sd){ var el = document.getElementById(sd + 'n'), t = team(sd); if(el.textContent !== t || el.dataset.w != el.clientWidth){ el.textContent = t; fitName(el); } });
     document.getElementById('info').textContent = S.info || '';
-    var chip = {pre:'Vor dem Spiel', half:'Halbzeit', post:'Spiel beendet'}[mode] || '';
     var big = document.getElementById('big'), sub = document.getElementById('sub'), cols = document.getElementById('cols'), html = '';
     if(mode === 'pre'){
       var ko = kickoff(), ks = /(\d{1,2}:\d{2})/.exec(S.info || '');
-      var diff = ko ? Math.round((ko - Date.now())/1000) : null, p2 = function(n){ return String(n).padStart(2,'0'); }, txt = '--:--:--', dt = '';
-      big.className = 'big vs'; big.textContent = 'VS'; sub.textContent = '';
+      var diff = ko ? Math.round((ko - Date.now())/1000) : null, p2 = function(n){ return String(n).padStart(2,'0'); }, txt = '', dt = '';
       if(diff !== null){
-        if(diff > 0){
-          var dd = Math.floor(diff/86400), hh = Math.floor(diff%86400/3600), mi = Math.floor(diff%3600/60), se = diff%60;
-          txt = (dd ? dd + (dd === 1 ? ' Tag  ' : ' Tage  ') : '') + p2(hh) + ':' + p2(mi) + ':' + p2(se);
-        } else txt = '00:00:00';
-        dt = new Date(ko).toLocaleDateString('de-DE', {weekday:'long', day:'2-digit', month:'long', year:'numeric'}) + ' um ' + p2(new Date(ko).getHours()) + ':' + p2(new Date(ko).getMinutes()) + ' Uhr';
-      } else if(ks){ dt = 'Anstoß ' + ks[1] + ' Uhr'; }
-      html = '<div class="ko"><div class="kl">' + esc(SP().kick) + '</div><div class="kt">' + esc(txt) + '</div><div class="kd">' + esc(dt) + '</div></div>';
+        var K0 = new Date(ko), N0 = new Date(), dd = Math.round((K0.setHours(0,0,0,0) - N0.setHours(0,0,0,0))/864e5), hh = Math.floor(diff/3600), K = new Date(ko);
+        if(dd > 1 && diff > 86400) txt = dd + ' Tagen'; else if(diff > 0) txt = (hh ? hh + ':' : '') + p2(Math.floor(diff%3600/60)) + ':' + p2(diff%60);
+        dt = K.toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) + ', ' + p2(K.getHours()) + ':' + p2(K.getMinutes()) + ' Uhr';
+      } else if(ks) txt = ks[1] + ' Uhr';
+      sub.textContent = txt ? SP().kick + (ko ? ' in' : '') : '';
+      big.textContent = txt || (diff !== null ? 'Gleich geht es los' : 'gegen'); big.className = 'big ' + (txt ? 'cd' : 'tx');
+      html = dt ? '<div class="ko">' + esc(dt) + '</div>' : '';
     } else {
       var ev = subset(), g = scoreOf(ev);
-      big.className = 'big'; big.textContent = g[0] + ' : ' + g[1]; sub.textContent = mode === 'half' ? 'Halbzeitstand' : 'Endstand';
-      var SPx = SP(), wide = SPx.kind === 'quarters', mw = wide ? ' style="min-width:70px"' : '';
-      ['h','a'].forEach(function(sd){
+      big.className = 'big'; big.textContent = g[0] + ':' + g[1]; sub.textContent = mode === 'half' ? 'Halbzeitstand' : 'Endstand';
+      var SPx = SP(), lists = ['h','a'].map(function(sd){
         var goals = ev.filter(function(e){ return isScoring(e.type) && scoredIdx(e) === (sd === 'h' ? 0 : 1); });
         var cards = ev.filter(function(e){ return e.side === sd && SPx.disc[e.type]; });
-        html += '<div class="col"><h4>' + esc(SPx.scoreTitle) + '</h4>' + (goals.length ? '<div class="goals' + (goals.length > 10 ? ' multi' : '') + '">' + goals.map(function(e){
-          var extra = (e.type === 'tor' && SPx.name !== 'American Football') ? '' : ' (' + esc(SPx.scoreName[e.type] || e.type) + ')';
-          return '<div class="row"><span class="m"' + mw + '>' + esc(minute(e.t)) + '</span><span>' + (e.p1 ? esc(nm(e.p1)) : esc(SPx.scoreName[e.type] || 'Tor')) + (e.p1 ? extra : '') + '</span></div>'; }).join('') + '</div>' : '<div class="none">' + (wide ? 'Noch keine Punkte' : 'Keine Tore') + '</div>');
-        if(cards.length){
-          html += '<h4>' + esc(SPx.discTitle) + '</h4>' + cards.map(function(e){
-            var d = SPx.disc[e.type];
-            return '<div class="row"><span class="c" style="background:' + d[1] + '"></span><span class="m"' + mw + '>' + esc(minute(e.t)) + '</span><span>' + esc(nm(e.p1) || d[3]) + (nm(e.p1) && e.type !== 'gelb' && e.type !== 'rot' && e.type !== 'gelbrot' ? ' (' + esc(d[3]) + ')' : '') + '</span></div>'; }).join('');
-        }
-        html += '</div>';
+        return (goals.length ? scorers(goals) : '') + (cards.length ? '<h4>' + esc(SPx.discTitle) + '</h4>' + list(cards.map(function(e){
+          var d = SPx.disc[e.type];
+          return '<div class="row"><span class="c" style="background:' + d[1] + '"></span><span class="n2">' + esc(nm(e.p1) || d[3]) + '</span></div>'; }), 4, 1, 'weitere') : '');
       });
+      if(lists[0] || lists[1]) html = '<div class="col">' + lists[0] + '</div><div class="col">' + lists[1] + '</div>';
     }
+    if(cols.getAttribute('data-k') === html) return; cols.setAttribute('data-k', html);
     cols.innerHTML = html; cols.style.display = html ? '' : 'none';
   }
   // ---------- Sponsoren Szene ueber dem Panel (nur Halbzeit), Groesse passt sich dem freien Platz an ----------
@@ -248,9 +254,9 @@ html,body{font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif 
       var zone = document.getElementById('spz'), panel = document.querySelector('.panel'), cur = null, curSeq = null, hideT = null, showT = null, skew = 0, blobs = {}, dims = {}, sceneMore = false;
       function e2(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
       function measure(){
-        var top = 150, bottom = 1080 - 70 - panel.offsetHeight - 36, z = Math.max(0, bottom - top);
+        var top = 50, bottom = 1080 - 60 - panel.offsetHeight - 40, z = Math.max(0, bottom - top);
         zone.style.top = top + 'px'; zone.style.height = z + 'px';
-        var zz = Math.min(z, 300); zone.style.setProperty('--z', zz + 'px');
+        var zz = Math.min(z, 260); zone.style.setProperty('--z', zz + 'px');
         zone.classList.toggle('on', z >= 70);
       }
       function src(u){ return blobs[u] || u; }
@@ -265,7 +271,7 @@ html,body{font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif 
       function show(it, ms){
         hide(true);
         var d = document.createElement('div'); d.className = 'spi'; d.style.setProperty('--ac', it.color || '#19b45a');
-        d.innerHTML = '<div class="spp ' + e2(it.bg || 'white') + '"' + (it.logo && dims[it.logo] ? ' style="width:calc(var(--z)*' + (dims[it.logo] * (it.bg === 'none' ? 0.86 : 0.72) + (it.bg === 'none' ? 0 : 0.24)).toFixed(3) + ')"' : '') + '>' + (it.logo ? '<img alt="" src="' + e2(src(it.logo)) + '">' : '<b>' + e2(it.name) + '</b>') + '</div>' +
+        d.innerHTML = '<div class="spp ' + e2(it.bg || 'white') + '">' + (it.logo ? '<img alt="" src="' + e2(src(it.logo)) + '">' : '<b>' + e2(it.name) + '</b>') + '</div>' +
           '<div class="spt"><small>' + e2(it.label || 'Unterstützt von') + '</small><strong>' + e2(it.name) + '</strong><span>' + e2(it.slogan) + '</span></div>';
         zone.appendChild(d); cur = d;
         requestAnimationFrame(function(){ requestAnimationFrame(function(){ if(cur === d) d.classList.add('in'); }); });

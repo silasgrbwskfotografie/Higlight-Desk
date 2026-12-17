@@ -34,6 +34,15 @@ Installation nach `C:\Program Files`, Clips nach `Videos\Highlight Desk`, Spiela
 - In OBS: Einstellungen, Darstellung, Thema "Yami", Stil "Highlight Desk". OBS einmal neu starten.
 - Von Hand: `Yami_HighlightDesk.ovt` in den Ordner oben kopieren.
 
+### 2.58.0: Einblendungen neu gestaltet
+- Gleiche Gestaltung in `scoreboard.html`, `info.html`, `fx.html` und `sponsor.html`, die Farben stehen jeweils oben im CSS. Ohne `color-mix`, `scale:` und `translate:`, weil OBS 30 vermutlich einen älteren Browser mitbringt.
+- Scoreboard: Fußball gestapelt (Klasse `fu`), oben links. Handball (Klasse `hb`) oben mittig, Ereignisse als Karte oben links mit Serie und Wurfquote (`handballStats()`). American Football (Klasse `nfl`) unten mittig.
+- Prüfstand: `python desk/tests/einblendungen.py`, dann http://localhost:8798. Zeigt alle Einblendungen mit normalen, extremen und leeren Daten. Nach jeder Änderung an einer Einblendung dort ansehen.
+
+### 2.57.0: Aufstellung im Stream
+- Auswahl im Tagger, Anzeige in `fx.html` (OBS Quelle "Highlight-FX", in allen Szenen). Auswahl in `daten/aufstellung.json`, Kader aus dem Spielstand.
+- `/api/lineup` (lesen und speichern), `/api/lineup/show` (`side`: h, a, both oder leer, `dur` in Sekunden).
+
 ### 2.56.0: Spiel abschließen
 - Knopf im Tagger: Aufnahme stoppen, Sicherung, Ordner `DATUM Heim gegen Gast` im Aufnahme Ordner, auf Wunsch Viewer Paket (`/api/finish`, `finish_run`).
 - Dateien kommen als Hardlink in den Ordner (kein doppelter Platz), auf ein anderes Laufwerk als Kopie.
@@ -111,6 +120,7 @@ Installation nach `C:\Program Files`, Clips nach `Videos\Highlight Desk`, Spiela
 - Football Leiste, Timeouts, Szene "Spiel Football" und OBS Theme in echtem OBS testen.
 - Broadcast Design (2.49.0) in echtem OBS und auf dem Tablet ansehen.
 - Setup (2.55.0) auf einem echten PC mit Administratorrechten testen.
+- Neue Einblendungen (2.58.0) und Aufstellung (2.57.0) in echtem OBS ansehen.
 - "Spiel abschließen" (2.56.0) mit echtem OBS und ganzer Spielaufnahme testen.
 - Knöpfe "OBS starten" und "Aufnahme starten" (2.53.0) mit echtem OBS testen.
 - Kamera Anbindung (2.52.0) mit der echten R7 testen: welche Einstellungen gehen im Videomodus, Akku und Temperatur Werte.

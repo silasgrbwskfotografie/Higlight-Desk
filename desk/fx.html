@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Highlight Desk FX</title>
 <style>
-html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:transparent;font-family:"Inter","Segoe UI",Arial,sans-serif}
+html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:transparent;font-family:"Bahnschrift","Segoe UI",Arial,sans-serif}
 #stage{position:fixed;inset:0;overflow:hidden}
 .panel{position:absolute;top:-4vh;height:108vh;width:150vw;left:0;transform:translateX(-160vw);will-change:transform;
   clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);visibility:hidden}
@@ -15,41 +15,49 @@ html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:transpare
 #mid{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;opacity:0;visibility:hidden;color:#fff}
 #mid img{height:19vh;width:auto;display:block}
 #mid .w{font-weight:900;font-size:9vh;letter-spacing:.18em;text-transform:uppercase;padding-left:.18em}
-#mid .bar{transform:scaleX(0);width:34vh;height:.8vh;border-radius:1vh;background:linear-gradient(90deg,#c8202f,#19b45a,#1470b8)}
+#mid .bar{transform:scaleX(0);width:34vh;height:.8vh;background:#f2b705}
+/* Gleiche Gestaltung wie scoreboard.html (ab 2.58.0). Ohne color-mix und backdrop-filter: OBS 30 kennt das eine nicht, das andere wirkt dort nicht. */
+:root{--ink:#0b100d;--mut:#b4c2ba;--acc:#f2b705;--out:cubic-bezier(.23,1,.32,1)}
+html,body{font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+#p3{background:linear-gradient(97deg,transparent 0 11.5%,#f2b705 11.5% 14.5%,#0b100d 14.5%)}
+#mid .w{font-weight:700;letter-spacing:.14em;padding-left:.14em}
 /* Replay-Banner */
-#tag{position:fixed;right:4vw;top:5vh;display:flex;align-items:stretch;opacity:0;transform:translateX(4vw);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
-#tag.on{opacity:1;transform:none}
-#tag .r{background:#e5384a;color:#fff;font-weight:900;font-size:3.6vh;letter-spacing:.14em;padding:1.1vh 2.2vh 1.1vh 2.4vh;border-radius:1.2vh 0 0 1.2vh;display:flex;align-items:center;gap:1.3vh}
-#tag .r i{width:1.5vh;height:1.5vh;border-radius:50%;background:#fff;animation:bl 1s ease-in-out infinite}
-#tag .s{background:rgba(10,14,12,.9);color:#fff;font-weight:800;font-size:3vh;padding:1.1vh 2.2vh;border-radius:0 1.2vh 1.2vh 0;display:flex;align-items:center;letter-spacing:.06em}
+#tag{position:fixed;right:2.1vw;top:3.7vh;display:flex;height:5.9vh;color:#fff;font-size:3.3vh;font-weight:700;opacity:0;transform:translateX(4vh);transition:opacity .22s ease,transform .22s var(--out)}
+#tag .r{background:#d3222f;padding:0 3.6vh 0 2.4vh;display:flex;align-items:center;gap:1.3vh;letter-spacing:.05em;clip-path:polygon(0 0,100% 0,calc(100% - 1.6vh) 100%,0 100%)}
+#tag .r i{width:0;height:0;border:1.1vh solid transparent;border-left:1.8vh solid #fff;border-right:0}
+#tag .s{background:var(--ink);margin-left:-1.6vh;padding:0 2.4vh 0 3vh;display:flex;align-items:center;clip-path:polygon(1.6vh 0,100% 0,100% 100%,0 100%)}
 #tag .s:empty{display:none}
-@keyframes bl{50%{opacity:.25}}
-#low{position:fixed;left:4vw;bottom:7vh;opacity:0;transform:translateY(3vh);transition:opacity .4s ease .15s,transform .5s cubic-bezier(.2,.8,.2,1) .15s;
-  background:rgba(10,14,12,.9);border-left:1vh solid #e5384a;color:#fff;border-radius:1.2vh;padding:1.6vh 3vh 1.6vh 2.4vh;max-width:70vw}
-#low.on{opacity:1;transform:none}
-#low b{display:block;font-size:4.6vh;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
-#low span{display:block;font-size:3vh;font-weight:600;color:#c9d3cd;margin-top:.4vh}
-#low.pc{display:flex;align-items:stretch;padding:0;border-left:0;overflow:hidden;max-width:80vw}
-#low.pc .nr{min-width:11vh;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:7vh;padding:0 2.2vh;color:#fff;font-variant-numeric:tabular-nums}
-#low.pc .tx{padding:1.4vh 3vh 1.4vh 2.2vh}
-#low.pc .tx i{display:block;font-style:normal;font-size:2.4vh;font-weight:800;letter-spacing:.14em;color:#c9d3cd;text-transform:uppercase}
-#low.pc .tx b{font-size:5.2vh;line-height:1.1;margin-top:.2vh}
-#low.pc .tx span{font-size:2.9vh}
-#low.pc .tx em{display:block;font-style:normal;font-size:2.6vh;font-weight:800;color:#ffd24d;margin-top:.4vh}
+#low{position:fixed;left:2.1vw;bottom:5.5vh;display:flex;max-width:72vw;color:#fff;background:var(--ink);opacity:0;transform:translateX(-4vh);transition:opacity .22s ease,transform .22s var(--out)}
+#tag.on,#low.on{opacity:1;transform:none;transition:opacity .35s ease,transform .5s var(--out)}
+#low.on{transition-delay:.12s}
 #low:empty{display:none}
-/* Broadcast Design (ab 2.49.0) */
-html,body{font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif !important}
-*,*::before,*::after{border-radius:0 !important}
-#p3{background:linear-gradient(97deg,transparent 0 11.5%,#f2b705 11.5% 14.5%,#0b0f0d 14.5%)}
-#mid .w{font-weight:700;letter-spacing:.22em}
-#tag .r{clip-path:polygon(2vh 0,100% 0,100% 100%,0 100%);padding-left:3.4vh;font-weight:700}
-#tag .s{color:#f2b705;font-weight:700}
-#low{border-left-color:#f2b705}
-#low b{font-weight:700}
+#low .nr{flex:none;display:flex;align-items:center;justify-content:center;min-width:13vh;box-sizing:border-box;padding:0 4vh 0 2.6vh;font-weight:700;font-size:8vh;clip-path:polygon(0 0,100% 0,calc(100% - 2.4vh) 100%,0 100%)}
+#low .tx{min-width:0;padding:1.8vh 4vh 1.8vh 2.6vh}
+#low .nr+.tx{padding-left:.8vh}
+#low .tx>*{display:block;font-style:normal;font-weight:600;font-size:2.6vh;line-height:1.25}
+#low .tx i,#low .tx span{color:var(--mut)}
+#low .tx b{font-size:5.4vh;font-weight:700;line-height:1.1;margin:.2vh 0 .4vh;overflow-wrap:anywhere}
+#low .tx em{color:var(--acc);font-weight:700}
+/* Aufstellung */
+#lu{position:fixed;left:6.8vw;right:6.8vw;top:8vh;bottom:8vh;display:flex;color:#fff;background:var(--ink);opacity:0;visibility:hidden;transform:translateX(-3vw);transition:opacity .3s ease,transform .3s var(--out),visibility 0s .3s}
+#lu.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s ease,transform .6s var(--out)}
+#lu .t{flex:0 0 32%;box-sizing:border-box;background:var(--c);color:var(--o);display:flex;flex-direction:column;text-align:center;clip-path:polygon(0 0,100% 0,calc(100% - 3.4vw) 100%,0 100%)}
+#lu .t div{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8vh;padding:2vh 4vw 2vh 1.6vw}
+#lu .t img{box-sizing:border-box;width:100%;height:44%;padding:3.4vh 4vw 3.4vh 1.6vw;object-fit:contain;background:#fff}
+#lu .t b{font-size:5.4vh;line-height:1.06;font-weight:700;text-transform:uppercase;max-width:100%}
+#lu .t span{font-size:3.2vh;font-weight:600}
+#lu .p{flex:1;min-width:0;padding:3vh 2.6vw 3vh 1.4vw;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:1.8vw;align-content:center}
+#lu .p div{display:flex;align-items:center;gap:1.1vw;min-width:0;height:var(--h);font-size:calc(var(--h)*.58);font-weight:600;box-shadow:inset 0 -1px rgba(255,255,255,.14);opacity:0;transform:translateX(-1.4vw)}
+#lu.on .p div{opacity:1;transform:none;transition:opacity .3s ease var(--d),transform .45s var(--out) var(--d)}
+#lu.m .t{flex-basis:25%}#lu.m .p div{font-size:calc(var(--h)*.46)}
+#lu .p i{flex:0 0 1.7em;font-style:normal;font-weight:700;color:var(--acc);text-align:right}
+#lu .p span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lu .p em{flex:none;margin-left:auto;font-style:normal;font-size:.72em;color:var(--mut)}
 </style>
 </head>
 <body>
 <div id="stage">
+  <div id="lu"></div>
   <div id="tag"><div class="r"><i></i><span>REPLAY</span></div><div class="s" id="tagS"></div></div>
   <div id="low"></div>
   <div class="panel" id="p0"></div><div class="panel" id="p1"></div><div class="panel" id="p2"></div><div class="panel" id="p3"></div>
@@ -81,7 +89,33 @@ html,body{font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif 
     }
     var a = FX.air, show = !!(a && a.active) && (FX.kind === 'replay' ? T >= 1000 : (FX.kind === 'back' ? T < 700 : true));
     if(show !== shown){ shown = show; applyAir(a, show); }
+    luTick();
     requestAnimationFrame(frame);
+  }
+  // ---------- Aufstellung ----------
+  var lu = document.getElementById('lu'), LU = null, luSeq = 0, luKey = '';
+  function onColor(c){ var n = parseInt(c.slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) > 165 ? '#0b0f0d' : '#fff'; }
+  function luBuild(k){
+    var t = LU.teams[k], pl = t.players.filter(function(p){ return p.on; }), cols = pl.length > 26 ? 3 : pl.length > 13 ? 2 : 1, rows = Math.ceil(pl.length / cols), hasNr = pl.some(function(p){ return p.nr; });
+    function el(tag, txt, to){ var e = document.createElement(tag); if(txt) e.textContent = txt; to.appendChild(e); return e; }
+    lu.textContent = ''; lu.classList.toggle('m', cols > 1); lu.style.setProperty('--c', t.color); lu.style.setProperty('--o', onColor(t.color));
+    var left = el('div', '', lu), right = el('div', '', lu); left.className = 't'; right.className = 'p';
+    if(t.logo){ var im = el('img', '', left); im.alt = ''; im.onerror = function(){ im.remove(); }; im.src = t.logo; }
+    left = el('div', '', left); var nb = el('b', t.name.replace(/\//g, '/\u200b'), left), fs = 5.4; el('span', LU.sport === 'fussball' ? 'Startelf' : 'Aufstellung', left);
+    while((nb.scrollWidth > nb.clientWidth || left.scrollHeight > left.clientHeight) && fs > 2.4){ fs -= .2; nb.style.fontSize = fs + 'vh'; }
+    right.style.gridTemplateRows = 'repeat(' + rows + ',auto)'; right.style.setProperty('--h', Math.min(8.6, 75 / rows) + 'vh');
+    pl.forEach(function(p, i){ var d = el('div', '', right); d.style.setProperty('--d', (.2 + i % rows * .04) + 's'); if(hasNr) el('i', p.nr, d); el('span', p.name, d); if(p.pos) el('em', p.pos, d); });
+  }
+  function luTick(){
+    var L = FX.lineup, T, k = '';
+    if(!L) return;
+    if(L.seq !== luSeq){ luSeq = L.seq; LU = null; luKey = '';
+      if(L.sides.length) fetch('/api/lineup', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ LU = j; L.sides.forEach(function(s){ if(j.teams[s].logo) new Image().src = j.teams[s].logo; }); }).catch(function(){ luSeq = -1; }); }
+    T = Date.now() + offset - L.t0;
+    if(T >= 0 && L.sides.length && !shown) k = L.sides[Math.floor(T / L.dur)] || '';
+    if(k && T % L.dur > L.dur - 650) k = '';   // ausblenden, bevor die naechste Mannschaft kommt
+    if(k && LU && luKey !== k){ luKey = k; luBuild(k); void lu.offsetWidth; }
+    lu.classList.toggle('on', !!(k && LU));
   }
   var shown = false;
   function applyAir(a, showing){
@@ -93,22 +127,22 @@ html,body{font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif 
       var key = t + '|' + s + '|' + (cd ? JSON.stringify(cd) : '');
       if(low.getAttribute('data-k') !== key){
         low.setAttribute('data-k', key); low.innerHTML = '';
-        low.classList.toggle('pc', !!cd);
+        var tx = document.createElement('div'); tx.className = 'tx';
         if(cd){
-          var nr = document.createElement('div'); nr.className = 'nr'; nr.textContent = cd.nr || ''; nr.style.background = cd.color || '#c8202f';
-          if(!cd.nr) nr.style.display = 'none';
-          var tx = document.createElement('div'); tx.className = 'tx';
+          var nr = document.createElement('div'); nr.className = 'nr'; nr.textContent = cd.nr || ''; nr.style.background = cd.color || '#c8202f'; nr.style.color = onColor(cd.color || '#c8202f');
+          
           var i1 = document.createElement('i'), m0 = (a.sub || '').split(' | ')[0]; i1.textContent = [/^\d/.test(m0) ? m0 : '', t].filter(Boolean).join('  |  ');
           var b = document.createElement('b'); b.textContent = cd.name || '';
           tx.appendChild(i1); tx.appendChild(b);
           var l3 = [cd.pos, cd.team].filter(Boolean).join(' | ');
           if(l3){ var sp = document.createElement('span'); sp.textContent = l3; tx.appendChild(sp); }
           if(cd.stat){ var em = document.createElement('em'); em.textContent = cd.stat; tx.appendChild(em); }
-          low.appendChild(nr); low.appendChild(tx);
+          if(cd.nr) low.appendChild(nr);
         } else {
-          if(t){ var b2 = document.createElement('b'); b2.textContent = t; low.appendChild(b2); }
-          if(s){ var s2 = document.createElement('span'); s2.textContent = s; low.appendChild(s2); }
+          if(t){ var b2 = document.createElement('b'); b2.textContent = t; tx.appendChild(b2); }
+          if(s){ var s2 = document.createElement('span'); s2.textContent = s; tx.appendChild(s2); }
         }
+        if(tx.firstChild) low.appendChild(tx);
       }
     }
     tag.classList.toggle('on', showing); low.classList.toggle('on', showing && !!(a.title || a.sub));

@@ -4,6 +4,32 @@ Neueste Version oben. Grosse Spruenge (2.0.0 usw.) nur bei neuen Funktionen, die
 Alles andere zaehlt an den hinteren Zahlen hoch (1.0.1, 1.0.2 ...).
 
 
+Version 2.58.0  (17.12.2026)
+----------------------------
+- Alle Einblendungen im Stream neu gestaltet, jetzt in einer gemeinsamen Form: dunkle Platten, Vereinsfarbe als Fläche, schräge Kanten, größere Schrift. Gelb steht für Zahlen und Zeiten.
+- Fußball Scoreboard neu: oben links, beide Mannschaften untereinander mit Wappen und Namen, links Logo und Spielzeit, rechts die Tore mit Vereinsfarbe. Die Nachspielzeit erscheint gelb über der Uhr.
+- Handball Scoreboard neu: Leiste oben in der Mitte, Halbzeit und Uhr darunter, das führende Team in Gelb. Tor, Strafe, Auszeit und Wechsel erscheinen als Karte oben links.
+- Neu beim Handball: Die Torkarte zeigt, das wievielte Tor des Spielers es ist, ab drei Treffern der Mannschaft hintereinander "3 Tore in Folge", dazu die Wurfquote, zum Beispiel "4/5 | 80 %". Die Quote erscheint nur, wenn im Spiel auch Fehlwürfe getaggt sind (Wurf, Pfosten/Latte, 7m verworfen, Parade mit Schütze). Wurf und Parade kurz nacheinander zählen als ein Wurf.
+- American Football: Leiste unten in der Mitte mit Logo, Name und Punkten auf der Vereinsfarbe, Timeouts als senkrechte Balken neben den Punkten, in der Mitte Viertel sowie Down und Distance, ohne Uhr. Down und Distance bleibt auch bei Einblendungen sichtbar.
+- Steht in der Adresse des Scoreboards keine Position, wählt die Seite sie selbst: Fußball oben links, Handball oben mittig, American Football unten mittig.
+- Tor, Karte, Wechsel, Timeout und Flag: Der Spieler steht jetzt groß, die Mannschaft klein darunter. Beim Wechsel zeigen Pfeile, wer geht und wer kommt, mit Rückennummer.
+- Halbzeit und Spielende: Ab 9 Toren je Mannschaft werden sie je Spieler zusammengezählt, beim Handball also "7 Jan Beispiel". Die Tafel läuft nicht mehr aus dem Bild.
+- Vor dem Spiel: Countdown zwischen den Mannschaften, ab dem übernächsten Tag in Tagen. Nach Ablauf steht dort "Gleich geht es los" statt 00:00:00.
+- Replay Banner, Spielertafel, Aufstellung und alle Sponsoren Einblendungen passend dazu. Sponsoren weichen der Anzeigetafel aus.
+- Behoben: Wurde das Scoreboard mitten im Spiel neu geladen, erschien ein altes Tor noch einmal.
+- Behoben: Mit ?scale=1.2 wurden Tor und Karte nicht mit vergrößert.
+- Geprüft im Browser in 1920 mal 1080 mit dem neuen Prüfstand (desk/tests/einblendungen.py): alle Einblendungen mit normalen, extremen und leeren Daten, vor dunklem und hellem Bild.
+- Nicht geprüft: in echtem OBS.
+
+Version 2.57.0  (17.12.2026)
+----------------------------
+- Neu: Aufstellung im Stream. Im Tagger auf "Aufstellung" klicken, die Spieler aus dem Kader antippen und einblenden: beide Mannschaften nacheinander oder nur eine. Zu sehen sind Logo, Name und Farbe der Mannschaft, dazu Nummern und Namen, beim Football auch die Positionen.
+- Die Einblendung blendet von selbst aus (8, 12, 20 oder 30 Sekunden je Mannschaft) und lässt sich jederzeit von Hand ausblenden. Läuft ein Replay, hat das Replay Vorrang.
+- Geht in allen Szenen. In OBS ist nichts einzurichten, sie nutzt die vorhandene Quelle "Highlight-FX".
+- Die Auswahl bleibt gespeichert, auch nach einem Neustart. Wer nicht mehr im Kader steht, fällt heraus.
+- Geprüft im Browser in 1920 mal 1080: Fußball mit 11, Handball mit 7, Football mit 22 Spielern, weiße Teamfarbe, lange Namen, Ablauf beider Mannschaften, Ausblenden, Vorrang beim Replay. Einblenden geht nur angemeldet.
+- Nicht geprüft: in echtem OBS.
+
 Version 2.56.0  (17.12.2026)
 ----------------------------
 - Neu: Knopf "Spiel abschließen" im Tagger neben Abpfiff. Er stoppt die OBS Aufnahme, sichert den Spielstand und legt alles in einen Ordner mit Datum und Mannschaften, zum Beispiel "2026-12-14 Emden Tigers gegen Gast" im Aufnahme Ordner. Darin liegen Aufnahme, Replays, Spielstand und die Spieldatei für den Viewer.

@@ -627,7 +627,7 @@ def sponsor_public():
     fixed = [_sponsor_pub(s) for s in d["sponsors"] if s.get("fixed") and s.get("active", True)]
     st = d["settings"]
     return {"now": t, "seq": rt["seq"], "t0": rt["t0"], "dur": rt["dur"], "item": item,
-            "fixed": fixed if st.get("fixedOn") else [], "preload": [_sponsor_pub(s)["logo"] for s in d["sponsors"] if s.get("logo") and s.get("active", True)], "half": sponsor_is_half(), "sceneMore": bool(rt["scene"] and rt["scene"].get("more")), "fixedShow": st.get("fixedShow", 8), "fixedPos": st.get("fixedPos", "br")}
+            "fixed": fixed if st.get("fixedOn") else [], "preload": [_sponsor_pub(s)["logo"] for s in d["sponsors"] if s.get("logo") and s.get("active", True)], "half": sponsor_is_half(), "football": sponsor_game().get("sport") == "football", "sceneMore": bool(rt["scene"] and rt["scene"].get("more")), "fixedShow": st.get("fixedShow", 8), "fixedPos": st.get("fixedPos", "br")}
 
 
 def sponsor_pick(reason, sid=None):
@@ -1459,7 +1459,7 @@ def health_info(obs_snap):
 # Zustand fuer die Uebergangs-Animation und das Replay-Banner (liest die Seite /fx)
 FX_SWITCH = 0.9   # Sekunden nach Start der Animation: Szene wechseln (Flaeche ist komplett zu)
 FX_TOTAL = 1.8    # Gesamtdauer der Animation in Sekunden
-FX = {"seq": 0, "t0": 0, "kind": "", "air": {"active": False}}
+FX = {"seq": 0, "t0": 0, "kind": "", "air": {"active": False}, "lineup": {"seq": 0, "t0": 0, "dur": 0, "sides": []}}
 FX_LOCK = threading.Lock()
 
 
@@ -1497,6 +1497,56 @@ def _roster_parse(txt):
         if nr or name:
             out.append({"nr": nr, "name": name, "pos": pos})
     return out
+
+
+# Aufstellung: wer spielt, steht getrennt vom Spielstand, damit kein Fenster mit altem Stand sie ueberschreibt
+LINEUP_PATH = os.path.join(DATA_DIR, "aufstellung.json")
+LINEUP_LOCK = threading.Lock()
+
+
+def lineup_info():
+    """Kader beider Mannschaften aus dem Spielstand, "on" = in der Aufstellung. Wer nicht mehr im Kader steht, faellt heraus."""
+    try:
+        with open(LINEUP_PATH, encoding="utf-8") as f:
+            sel = json.load(f)
+    except (OSError, ValueError):
+        sel = {}
+    try:
+        st = json.loads(STATE_TEXT or "{}")
+    except ValueError:
+        st = {}
+    teams = {}
+    for k, dflt in (("h", "#c8202f"), ("a", "#1470b8")):
+        tm = (st.get("teams") or {}).get(k) or {}
+        on = set(sel.get(k) or [])
+        players = [dict(p, on="%s|%s" % (p["nr"], p["name"]) in on) for p in _roster_parse((st.get("roster") or {}).get(k))]
+        teams[k] = {"name": str(tm.get("name") or tm.get("short") or ("Heim" if k == "h" else "Gast")), "color": _color(tm.get("color"), dflt),
+                    "logo": str(tm.get("logo") or ""), "players": players}
+    return {"ok": True, "sport": str(st.get("sport") or "fussball"), "teams": teams, "now": now_ms(), "lineup": fx_state()["lineup"]}
+
+
+def lineup_save(d):
+    cur = {k: ["%s|%s" % (p["nr"], p["name"]) for p in t["players"] if p["on"]] for k, t in lineup_info()["teams"].items()}
+    for k in ("h", "a"):
+        if isinstance(d.get(k), list):
+            cur[k] = [str(x)[:80] for x in d[k][:40]]
+    os.makedirs(DATA_DIR, exist_ok=True)
+    with LINEUP_LOCK:
+        with open(LINEUP_PATH + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(cur, f, ensure_ascii=False)
+        os.replace(LINEUP_PATH + ".tmp", LINEUP_PATH)
+
+
+def lineup_show(side, dur):
+    """Blendet die Aufstellung ein (h, a oder both = nacheinander), alles andere blendet aus. Das Ende rechnet die Seite /fx selbst aus."""
+    sides = {"h": ["h"], "a": ["a"], "both": ["h", "a"]}.get(side, [])
+    have = {k: any(p["on"] for p in t["players"]) for k, t in lineup_info()["teams"].items()}
+    show = [k for k in sides if have[k]]
+    if sides and not show:
+        return False, "Zuerst Spieler auswählen."
+    with FX_LOCK:
+        FX["lineup"] = {"seq": FX["lineup"]["seq"] + 1, "t0": now_ms() + 700, "dur": max(5, min(60, int(dur))) * 1000, "sides": show}
+    return True, ""
 
 
 def player_resolve(raw, side, st):
@@ -5466,7 +5516,7 @@ ZERT_HTML = """<!doctype html><html lang="de"><head><meta charset="utf-8"><meta 
 </div></body></html>"""
 
 
-PUBLIC_GET = {"/api/alive", "/ca.crt", "/zertifikat", "/trainer.webmanifest", "/trainer-icon.png", "/analyse", "/api/analyse", "/api/analyse/frame", "/api/aclip", "/login", "/api/auth", "/scoreboard", "/info", "/fx", "/api/fx", "/sponsor", "/api/sponsor", "/time", "/state", "/logo/h", "/logo/a", "/favicon.ico"}
+PUBLIC_GET = {"/api/alive", "/ca.crt", "/zertifikat", "/trainer.webmanifest", "/trainer-icon.png", "/analyse", "/api/analyse", "/api/analyse/frame", "/api/aclip", "/login", "/api/auth", "/scoreboard", "/info", "/fx", "/api/fx", "/api/lineup", "/sponsor", "/api/sponsor", "/time", "/state", "/logo/h", "/logo/a", "/favicon.ico"}
 
 
 # ---------------------------------------------------------------- Benutzer und Anmeldung
@@ -6131,6 +6181,8 @@ class Handler(BaseHTTPRequestHandler):
                     self._send(200, fh.read(), "image/png")
             except OSError:
                 self._send(404, "kein Logo", "text/plain; charset=utf-8")
+        elif path == "/api/lineup":
+            self._send(200, json.dumps(lineup_info()))
         elif path == "/api/fx":
             self._send(200, json.dumps(fx_state()))
         elif path == "/api/playercards":
@@ -6645,6 +6697,16 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/finish":
             ok, err = finish_start(self._json_body(body))
             self._send(200, json.dumps({"ok": ok, "error": err}))
+        elif path == "/api/lineup":
+            try:
+                lineup_save(self._json_body(body))
+                self._send(200, json.dumps({"ok": True}))
+            except OSError as e:
+                self._send(200, json.dumps({"ok": False, "error": str(e)}))
+        elif path == "/api/lineup/show":
+            d = self._json_body(body)
+            ok, err = lineup_show(d.get("side"), d.get("dur") if isinstance(d.get("dur"), (int, float)) else 12)
+            self._send(200, json.dumps({"ok": ok, "error": err}))
         elif path == "/api/finish/cancel":
             FINISH["cancel"] = True
             self._send(200, json.dumps({"ok": True}))
@@ -7130,7 +7192,7 @@ def lan_ip_wait(sec=12):
     return ip
 
 
-VERSION = "2.56.0"
+VERSION = "2.58.0"
 
 
 def setup_hidden_log():

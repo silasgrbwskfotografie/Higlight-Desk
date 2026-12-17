@@ -4,143 +4,149 @@
 <meta charset="utf-8">
 <title>Highlight Desk | Scoreboard für OBS</title>
 <style>
-:root{ --home:#c8202f; --away:#1470b8; --home-on:#fff; --away-on:#fff; --ink:#0c110e;
-  --fg:#fff; --bd:rgba(255,255,255,.14); --sep:rgba(255,255,255,.1); --clk-a:#18211c; --clk-b:#0c110e;
-  --lbl:#8c9d94; --extra:#ffd34d; --sc-bg:#0c110e; --sc-fg:#fff; --sc-sep:rgba(255,255,255,.12); }
-:root[data-theme="light"]{ --ink:#ffffff; --fg:#101913; --bd:rgba(0,0,0,.14); --sep:rgba(0,0,0,.1); --clk-a:#ffffff; --clk-b:#eef2ef;
-  --lbl:#5b6b62; --extra:#a87500; --sc-bg:#ffffff; --sc-fg:#101913; --sc-sep:rgba(0,0,0,.12); }
-html,body{margin:0;background:transparent;overflow:hidden;
-  font-family:"Inter","Segoe UI Variable Display","Bahnschrift","Segoe UI",Arial,sans-serif}
-#sb{position:fixed;display:flex;align-items:stretch;height:72px;border-radius:16px;overflow:hidden;white-space:nowrap;
-  color:var(--fg);background:var(--ink);border:1px solid var(--bd);box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.clock{background:linear-gradient(180deg,var(--clk-a),var(--clk-b));padding:0 20px;display:flex;flex-direction:column;justify-content:center;min-width:150px;
-  border-right:1px solid var(--sep)}
-.clock.q{min-width:0;padding:0 16px}
-.clock.q .l{margin-top:4px}
-.clock .t{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:.01em}
-.clock .t small{font-size:16px;color:var(--extra);margin-left:6px;font-weight:700}
-.clock .l{font-size:11px;color:var(--lbl);margin-top:5px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
-.team{display:flex;align-items:center;padding:0 22px;font-size:26px;font-weight:700;letter-spacing:.01em;position:relative}
-.team.h{background:var(--home);background:linear-gradient(180deg,color-mix(in srgb,var(--home) 100%,#fff 10%),var(--home));color:var(--home-on)}
-.team.a{background:var(--away);background:linear-gradient(180deg,color-mix(in srgb,var(--away) 100%,#fff 10%),var(--away));color:var(--away-on)}
-.sc{background:var(--sc-bg);color:var(--sc-fg);min-width:58px;display:flex;align-items:center;justify-content:center;
-  font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;border-left:1px solid var(--sc-sep)}
-.sc.first{border-left:0}
-.dd{background:#ffd34d;color:#111;padding:0 20px;display:none;flex-direction:column;justify-content:center;align-items:center;min-width:0;border-left:1px solid var(--sc-sep)}
-.dd.on{display:flex}
-.dd b{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:.01em}
-.dd small{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-top:5px;opacity:.7}
-.sc.flash{animation:flash 3s ease-out}
-@keyframes flash{0%,60%{background:#ffd34d;color:#0c110e}100%{background:var(--sc-bg);color:var(--sc-fg)}}
-
-#goal,#wx,#kb,#tob{transition:top .35s ease,bottom .35s ease;position:fixed;display:flex;align-items:stretch;height:56px;border-radius:12px;overflow:hidden;white-space:nowrap;
-  color:var(--gc-on,#fff);background:var(--gc,#19b45a);box-shadow:0 8px 22px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);
-  opacity:0;pointer-events:none}
-#goal.show,#wx.show,#kb.show,#tob.show{animation:gin .55s cubic-bezier(.2,.9,.25,1) forwards}
-#goal.hide,#wx.hide,#kb.hide,#tob.hide{animation:gout .45s ease-in forwards}
-@keyframes gin{from{opacity:0;transform:translateY(var(--dy,-24px)) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes gout{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(var(--dy,-24px))}}
-#goal .gt,#wx .gt,#kb .gt,#tob .gt{background:rgba(0,0,0,.28);padding:0 16px;display:flex;align-items:center;font-size:24px;font-weight:900;letter-spacing:.06em}
-#goal .gb,#wx .gb,#kb .gb,#tob .gb{padding:0 16px;display:flex;flex-direction:column;justify-content:center;min-width:150px}
-#goal .gn,#wx .gn,#kb .gn,#tob .gn{font-size:19px;font-weight:800;line-height:1.05}
-#goal .gs,#wx .gs,#kb .gs,#tob .gs{font-size:12px;font-weight:600;opacity:.92;margin-top:3px}
-#goal .gr,#wx .gr,#kb .gr,#tob .gr{background:rgba(0,0,0,.28);padding:0 16px;display:flex;align-items:center;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:reduce){#goal.show,#goal.hide,#wx.show,#wx.hide,#kb.show,#kb.hide{animation-duration:.01s}#tob.show,#tob.hide{animation-duration:.01s}}
-
-#wx,#kb,#tob{--gc:#2b3a33;--gc-on:#fff}
-#kb .gt,#tob .gt{background:var(--kc,#ffd34d);color:var(--kc-on,#111)}
-#cards{position:fixed;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
-#cards .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;max-width:48%}
-#cards .grp.a{justify-content:flex-end}
-#cards .cd{display:flex;align-items:center;gap:8px;height:30px;padding:0 12px 0 9px;border-radius:9px;background:var(--sc-bg);color:var(--sc-fg);
-  border:1px solid var(--bd);font-size:16px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.3);white-space:nowrap}
-#cards .cd{animation:cin .45s cubic-bezier(.2,.9,.25,1)}
-@keyframes cin{from{opacity:0;transform:translateY(-8px) scale(.94)}to{opacity:1;transform:none}}
-#cards .cd i{display:block;width:12px;height:18px;border-radius:3px;background:#ffd34d}
-#cards .cd i.r{background:#e5322d}
-#cards .cd small{font-size:13px;font-weight:700;opacity:.7;font-variant-numeric:tabular-nums}
-.tw{display:flex;flex-direction:column;justify-content:center;align-items:center}
-.to{display:none;gap:4px;margin-top:5px}
-.to.on{display:flex}
-.to i{display:block;width:22px;height:4px;border-radius:2px;background:currentColor}
-.to i.u{opacity:.25}
-/* ---------- American Football: moderne Leiste (symmetrisch, Viertel in der Mitte) ---------- */
-#sb.nfl{height:84px;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;
-  font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif;font-stretch:condensed;filter:drop-shadow(0 12px 26px rgba(0,0,0,.5))}
-#sb.nfl::after{content:"";position:absolute;left:18px;right:18px;bottom:-5px;height:5px;border-radius:0 0 4px 4px;
-  background:linear-gradient(90deg,var(--home) 0 50%,var(--away) 50% 100%)}
-#sb.nfl .team{width:370px;box-sizing:border-box;padding:0 24px;gap:16px;font-size:38px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
-  text-shadow:0 1px 2px rgba(0,0,0,.25)}
-#sb.nfl .team.h{order:1;justify-content:flex-start;border-radius:20px 0 0 20px;
-  background:linear-gradient(100deg,color-mix(in srgb,var(--home) 62%,#000) 0%,var(--home) 62%,color-mix(in srgb,var(--home) 82%,#fff) 100%)}
-#sb.nfl .team.a{order:5;justify-content:flex-end;border-radius:0 20px 20px 0;
-  background:linear-gradient(260deg,color-mix(in srgb,var(--away) 62%,#000) 0%,var(--away) 62%,color-mix(in srgb,var(--away) 82%,#fff) 100%)}
-#sb.nfl .team{overflow:hidden}
-#sb.nfl .tw{flex:1 1 auto;min-width:0}
-#sb.nfl .tw>span:first-child{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#sb.nfl .team.h .tw{align-items:flex-start}#sb.nfl .team.a .tw{align-items:flex-end}
-#sb.nfl .team .tl{margin:0;width:64px;height:64px;padding:0;border-radius:0;background:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
-#sb.nfl .to{margin-top:8px;gap:6px}
-#sb.nfl .to i{width:24px;height:5px;border-radius:3px}
-#sb.nfl .to i.u{opacity:.22}
-#sb.nfl .sc{min-width:104px;font-size:62px;font-weight:700;border:0;color:#fff;background:linear-gradient(180deg,#1d242d,#0a0d12)}
-#sb.nfl #hs{order:2}#sb.nfl #as{order:4}
-#sb.nfl .clock{order:3;min-width:130px;padding:0 18px;border:0;align-items:center;background:linear-gradient(180deg,#ffffff,#e9edf2);color:#0a0d12}
-#sb.nfl .clock .t{font-size:36px;font-weight:700;letter-spacing:.06em}
-#sb.nfl .clock .l{color:#6a7480;font-size:12px;letter-spacing:.18em;margin-top:5px;font-weight:700}
-#sb.nfl .dd{position:absolute;left:50%;transform:translateX(-50%);bottom:100%;height:42px;padding:0 24px;border:0;border-radius:12px 12px 0 0;
-  background:#ffd34d;color:#0a0d12;flex-direction:row}
-#sb.nfl.top .dd{bottom:auto;top:calc(100% + 5px);border-radius:0 0 12px 12px}
-#sb.nfl .dd b{font-size:25px;font-weight:700;letter-spacing:.08em}
-#sb.nfl .dd small{display:none}
-body.nfl #goal,body.nfl #wx,body.nfl #kb,body.nfl #tob{font-family:"Bahnschrift","Segoe UI",Arial,sans-serif;font-stretch:condensed;border:0;
-  border-radius:16px 16px 0 0;height:58px;box-shadow:0 -6px 18px rgba(0,0,0,.25);box-sizing:border-box}
-body.nfl.ptop #goal,body.nfl.ptop #wx,body.nfl.ptop #kb,body.nfl.ptop #tob{border-radius:0 0 16px 16px}
-body.nfl #goal .gt,body.nfl #wx .gt,body.nfl #kb .gt,body.nfl #tob .gt{font-size:26px;padding:0 24px;letter-spacing:.12em;font-weight:700}
-body.nfl #goal .gb,body.nfl #wx .gb,body.nfl #kb .gb,body.nfl #tob .gb{flex:1 1 auto;padding:0 22px;min-width:0}
-body.nfl #goal .gn,body.nfl #wx .gn,body.nfl #kb .gn,body.nfl #tob .gn{font-size:23px;letter-spacing:.04em;text-transform:uppercase}
-body.nfl #goal .gs,body.nfl #wx .gs,body.nfl #kb .gs,body.nfl #tob .gs{font-size:14px;margin-top:3px}
-body.nfl #goal .gr,body.nfl #wx .gr,body.nfl #kb .gr,body.nfl #tob .gr{font-size:28px;padding:0 24px}
-#sb.nfl.busy .dd{opacity:0}
-#sb.nfl .dd{transition:opacity .25s}
-.tl{display:none;height:46px;width:46px;object-fit:contain;background:rgba(255,255,255,.94);border-radius:10px;padding:3px;flex:none}
+/* Einblendungen (ab 2.58.0): dunkle Platten, Vereinsfarbe als Flaeche, schraege Kanten, Logo auf Weiss, Gelb nur fuer Zahlen und Zeiten.
+   Ohne color-mix, scale: und translate:, weil OBS 30 einen aelteren Browser (Chromium 103) mitbringt. */
+:root{--home:#c8202f;--away:#1470b8;--home-on:#fff;--away-on:#fff;--ink:#0b100d;--ink2:#1a231e;--fg:#fff;--mut:#b4c2ba;--acc:#f2b705;--out:cubic-bezier(.23,1,.32,1)}
+:root[data-theme="light"]{--ink:#fff;--ink2:#e6ebe8;--fg:#0f1712;--mut:#4a5a51;--acc:#7a5600}
+html,body{margin:0;background:transparent;overflow:hidden;font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+#sb{position:fixed;display:grid;grid-template:"c h hs as a" 64px "d d d d d" auto / auto auto auto auto auto;width:max-content;white-space:nowrap;color:var(--fg);filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.team{display:flex;align-items:stretch;box-sizing:border-box;min-width:150px;max-width:400px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.team.h{grid-area:h;background:var(--home);color:var(--home-on)}
+.team.a{grid-area:a;background:var(--away);color:var(--away-on);clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.tl{display:none;box-sizing:border-box;height:100%;width:72px;padding:6px 8px;object-fit:contain;background:#fff;flex:none}
 .tl.on{display:block}
-.team.h .tl{margin-right:14px}
-.team.a .tl{margin-left:14px}
-/* ---------- Broadcast Design (ab 2.49.0) fuer Fussball und Handball und alle Einblendungen ---------- */
-html,body{font-family:"Bahnschrift","DIN Alternate","Segoe UI",Arial,sans-serif}
-#sb:not(.nfl){border-radius:0;border:0;box-shadow:0 10px 26px rgba(0,0,0,.45);overflow:visible}
-#sb:not(.nfl)::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:#19b45a}
-#sb:not(.nfl) .team{background:var(--home);text-transform:uppercase;letter-spacing:.05em;font-size:27px}
-#sb:not(.nfl) .team.a{background:var(--away)}
-#sb:not(.nfl) .sc{background:#0a0e0c;color:#fff;font-weight:700;font-size:42px;border-left:0}
-:root[data-theme="light"] #sb:not(.nfl) .sc{background:#fff;color:#101913}
-#sb:not(.nfl) .clock .t{font-weight:700;letter-spacing:.05em}
-#sb:not(.nfl) .clock .l{color:#f2b705;font-weight:700;letter-spacing:.16em}
-#sb:not(.nfl) .tl{background:none;padding:0;border-radius:0}
-#goal,#wx,#kb,#tob{border-radius:0;border:0;border-left:6px solid #f2b705;text-transform:uppercase;letter-spacing:.04em}
-#goal .gt,#wx .gt,#kb .gt,#tob .gt{font-weight:700;letter-spacing:.1em}
-#goal .gn,#wx .gn,#kb .gn,#tob .gn{font-weight:700}
-#goal .gs,#wx .gs,#kb .gs,#tob .gs{text-transform:none;letter-spacing:0}
-body.nfl #goal,body.nfl #wx,body.nfl #kb,body.nfl #tob{border-left:0;border-radius:0}
-#sb.nfl .team.h,#sb.nfl .team.a,#sb.nfl .dd,#sb.nfl::after{border-radius:0}
-#cards .cd{border-radius:0;border:0;border-left:3px solid #19b45a;text-transform:uppercase;letter-spacing:.03em}
-#cards .cd i{border-radius:1px}
+.team.a .tl{width:84px;padding-right:18px}
+.tw{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 18px;text-align:center}
+.tw>span:first-child{max-width:100%;font-size:30px;line-height:1.04}
+.tw.two>span:first-child{white-space:normal;letter-spacing:0}
+.to{display:none}
+.to i{flex:1;width:8px;background:currentColor}
+.to i.u{opacity:.28}
+.sc{min-width:68px;padding:0 10px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:var(--ink);font-size:46px;font-weight:700}
+#hs{grid-area:hs}#as{grid-area:as;box-shadow:inset 2px 0 var(--ink2)}
+.sc.flash{animation:flash 3s var(--out)}
+@keyframes flash{0%,70%{background:#f2b705;color:#0b100d}}
+.clock{grid-area:c;display:flex;align-items:center;gap:12px;background:var(--ink);padding:0 18px}
+.clock .t{font-size:36px;font-weight:700;line-height:64px;display:flex}
+.clock .t small{font-size:30px;margin:0 0 0 14px;padding:0 12px;background:#f2b705;color:#0b100d}
+.clock .t small:empty{display:none}
+.clock .l{font-size:21px;font-weight:600;color:var(--mut)}
+.dd{grid-area:d;justify-self:start;height:42px;display:none;align-items:center;background:#f2b705;color:#0b100d;padding:0 34px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,14px 100%)}
+.dd.on{display:flex}
+.dd b{font-size:30px;font-weight:700;letter-spacing:.04em}
+/* Fussball: gestapelt. Links Logo und Uhr, in der Mitte Wappen und Namen, rechts Vereinsfarbe und Tore */
+#sb.fu{grid-template:"c h hs" 66px "c a as" 66px / 176px auto auto}
+#sb.fu .clock{position:relative;display:block;padding:0;background:#f1f3f2;color:#0b100d;text-align:center}
+#sb.fu .clock::before{content:"";display:block;height:66px;background:#19b45a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='118 112 276 288' fill='%23fff'%3E%3Crect x='118' y='112' width='86' height='288' rx='22'/%3E%3Crect x='308' y='112' width='86' height='288' rx='22'/%3E%3Crect x='150' y='218' width='212' height='76' rx='38'/%3E%3Cpath d='M234 234v44l50-22z' fill='%2319b45a'/%3E%3C/svg%3E") center/auto 42px no-repeat}
+#sb.fu .clock .t{display:block;font-size:46px;line-height:66px}
+#sb.fu .clock .t small{position:absolute;left:0;right:0;top:0;height:66px;margin:0;padding:0;font-size:40px;line-height:66px}
+#sb.fu .clock .l{display:none}
+#sb.fu .team{background:var(--ink);color:var(--fg);clip-path:none;min-width:220px;max-width:480px}
+#sb.fu .team.a{box-shadow:inset 0 2px var(--ink2)}
+#sb.fu .tl{order:-1;width:78px;padding:6px 0 6px 16px;background:none;filter:drop-shadow(0 0 1px rgba(255,255,255,.9))}
+#sb.fu .tw{align-items:flex-start;text-align:left;padding:0 22px 0 18px}
+#sb.fu .tw>span:first-child{font-size:34px}
+#sb.fu .sc{min-width:106px;padding:0 14px 0 28px;background:#f1f3f2;color:#0b100d;font-size:56px;box-shadow:inset 14px 0 var(--home)}
+#sb.fu #as{box-shadow:inset 14px 0 var(--away),inset 0 3px #0b100d}
+#sb.fu .sc.flash{animation-name:flashfu}
+@keyframes flashfu{0%,70%{background:#f2b705}}
+/* American Football: Logo, Name und Punkte auf der Vereinsfarbe, Timeouts senkrecht daneben, in der Mitte Viertel und Down */
+#sb.nfl{grid-template:"h hs x c y as a" 42px "h hs x d y as a" 46px "h hs x z y as a" 6px / 334px auto 24px 216px 24px auto 334px}
+#sb.nfl::after{content:"";grid-area:z;background:linear-gradient(90deg,var(--home) 50%,var(--away) 50%)}
+#sb.nfl .team{max-width:none;clip-path:none}
+#sb.nfl .team.lg{background-image:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.28));background-size:104px 100%;background-repeat:no-repeat}
+#sb.nfl .team.a.lg{background-position:right}
+#sb.nfl .tl{width:104px;padding:10px;background:none;filter:drop-shadow(0 0 1px rgba(255,255,255,.8))}
+#sb.nfl .tw{padding:0 14px}
+#sb.nfl .tw>span:first-child{font-size:36px}
+#sb.nfl .sc{min-width:104px;font-size:66px;color:var(--home-on);background:var(--home)}
+#sb.nfl #as{color:var(--away-on);background:var(--away);box-shadow:none}
+#sb.nfl .sc.flash{animation-name:flashnfl}
+@keyframes flashnfl{0%,70%{background:#f2b705;color:#0b100d}}
+#sb.nfl .to{display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 0;background:var(--home);color:var(--home-on)}
+#sb.nfl #hto{grid-area:x}#sb.nfl #ato{grid-area:y;background:var(--away);color:var(--away-on)}
+#sb.nfl .to:not(.on) i{visibility:hidden}
+#sb.nfl .clock{grid-area:c;justify-content:center;gap:9px;padding:0}
+#sb.nfl .clock .t{font-size:30px;line-height:1;color:var(--acc)}
+#sb.nfl .clock .t:empty{display:none}
+#sb.nfl .clock .l{font-size:25px;line-height:1;color:var(--fg)}
+#sb.nfl:not(.ddon) .clock{grid-row:1/3}
+#sb.nfl .dd{justify-self:stretch;justify-content:center;height:auto;padding:0;background:#f1f3f2;clip-path:none}
+#sb.nfl .dd b{font-size:36px;letter-spacing:0}
+/* Ereignisse: gleiche Breite wie die Leiste, das neueste aussen */
+.ev{position:fixed;display:flex;height:84px;box-sizing:border-box;white-space:nowrap;overflow:hidden;color:var(--fg);background:var(--ink);opacity:0;pointer-events:none;
+  transform:scale(var(--s,1));filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));transition:top .3s var(--out),bottom .3s var(--out)}
+.ev.show{animation:evin .5s var(--out) forwards}
+.ev.hide{animation:evout .24s var(--out) forwards}
+@keyframes evin{from{opacity:0;transform:translateY(var(--dy)) scale(var(--s,1))}to{opacity:1;transform:translateY(0) scale(var(--s,1))}}
+@keyframes evout{from{opacity:1}to{opacity:0}}
+.gt{flex:none;display:flex;align-items:center;padding:0 38px 0 24px;font-size:32px;font-weight:700;letter-spacing:.04em;background:var(--lc,var(--ink));color:var(--lo,var(--fg));clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+.gb{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 16px 0 12px}
+.gn,.gs{overflow:hidden;text-overflow:ellipsis}
+.gn{font-size:35px;font-weight:700;line-height:1.08}
+.gs{font-size:22px;font-weight:600;line-height:1.1;color:var(--mut)}
+.gr{flex:none;display:flex;align-items:center;justify-content:center;min-width:86px;padding:0 20px;font-size:32px;font-weight:700;color:var(--acc)}
+.gr:empty{display:none}
+#goal{height:96px;background:var(--gc);color:var(--gc-on)}
+#goal .gt{font-size:42px;background:var(--ink);color:var(--fg)}
+#goal .gn{font-size:40px}
+#goal .gs{color:inherit;font-size:24px}
+#goal .gr{font-size:48px;background:var(--ink);color:var(--fg);padding:0 24px 0 42px;clip-path:polygon(18px 0,100% 0,100% 100%,0 100%)}
+#goal .gr b{color:var(--acc);font-weight:700}
+.wl{display:flex;align-items:center;gap:12px;font-size:27px;font-weight:700;line-height:1.1;min-width:0}
+.wl:empty{display:none}
+.wl::before{content:"";flex:none;border:9px solid transparent;border-top:14px solid #ff5a52;border-bottom:0}
+.wl.in::before{border-top:0;border-bottom:14px solid #2fd474}
+:root[data-theme="light"] .wl::before{border-top-color:#c8202f}:root[data-theme="light"] .wl.in::before{border-bottom-color:#0f8a41}
+.wl span{overflow:hidden;text-overflow:ellipsis}
+/* Handball: oben in der Mitte, Uhr darunter. Ereignisse als Karte oben links */
+#sb.hb{grid-template:"h hs as a" 72px "c c c c" 48px / 1fr auto auto 1fr}
+#sb.hb .team{min-width:230px;max-width:370px;clip-path:none;text-transform:none;letter-spacing:0;overflow:hidden}
+#sb.hb .team.h{border-radius:10px 0 0 10px;box-shadow:inset 10px 0 rgba(0,0,0,.28)}
+#sb.hb .team.a{border-radius:0 10px 10px 0;box-shadow:inset -10px 0 rgba(0,0,0,.28)}
+#sb.hb .tl,#sb.hb .team.a .tl{width:76px;padding:7px 8px}
+#sb.hb .tw{padding:0 26px}
+#sb.hb .tw>span:first-child{font-size:34px}
+#sb.hb .sc{min-width:92px;font-size:52px}
+#sb.hb .sc.lead{color:var(--acc)}
+#sb.hb .sc.flash{animation-name:flash}
+#sb.hb .clock{justify-self:center;box-sizing:border-box;min-width:232px;justify-content:center;gap:14px;border-radius:0 0 10px 10px}
+#sb.hb .clock .l{order:-1;font-size:25px}
+#sb.hb .clock .t{font-size:33px;line-height:48px}
+#sb.hb .clock .t small{font-size:27px;margin-right:-4px}
+.hb .ev{flex-direction:column;height:auto;border-radius:10px;background:var(--ink);color:var(--fg)}
+.hb .ev .gt{height:42px;padding:0 20px;font-size:27px;clip-path:none}
+.hb #goal{height:auto;background:var(--ink);color:var(--fg)}
+.hb #goal .gt{font-size:30px;background:var(--gc);color:var(--gc-on)}
+.hb .ev .gb{flex:none;padding:0;gap:0}
+.hb .ev .gn,.hb .wl{box-sizing:border-box;height:64px;line-height:64px;padding:0 20px;font-size:34px;background:#f4f6f5;color:#0b100d}
+.hb .wl{height:52px;line-height:52px;font-size:30px}
+.hb .gn i,.hb .wl i{display:inline-block;min-width:42px;padding:0 6px;margin-right:8px;box-sizing:border-box;border-radius:6px;background:#0b100d;color:#fff;font-size:.82em;line-height:1.45;text-align:center}
+.hb .ev .gs{padding:0 18px;font-size:22px;line-height:46px;color:var(--fg)}
+.hb #goal .gs{display:flex;justify-content:space-between;gap:20px}
+.hb .ev .gs:empty,.hb #goal .gs:empty{display:none}
+.hb .gs b{color:var(--acc);font-weight:700}
+.hb .ev .gr{position:absolute;right:0;top:0;height:42px;min-width:0;font-size:27px;color:var(--lo,#fff)}
+.hb #goal .gr{display:none}
+.hb .wl::before{border-top-color:#c8202f}.hb .wl.in::before{border-bottom-color:#0f8a41}
+.gn i,.wl i{font-style:normal}
+@media (prefers-reduced-motion:reduce){.ev.show{animation:evout .2s reverse forwards}.ev{transition:none}}
 </style>
 </head>
 <body>
-<div id="goal"><div class="gt" id="gt">TOR</div><div class="gb"><div class="gn" id="gn"></div><div class="gs" id="gs"></div></div><div class="gr" id="gr"></div></div>
-<div id="wx"><div class="gt">WECHSEL</div><div class="gb"><div class="gn" id="wn"></div><div class="gs" id="ws"></div></div><div class="gr" id="wm"></div></div>
-<div id="kb"><div class="gt" id="kt">KARTE</div><div class="gb"><div class="gn" id="kn"></div><div class="gs" id="ks"></div></div><div class="gr" id="km"></div></div>
-<div id="tob"><div class="gt" id="tot">TIMEOUT</div><div class="gb"><div class="gn" id="ton"></div><div class="gs" id="tos"></div></div><div class="gr" id="tom"></div></div>
-<div id="cards"><div class="grp h" id="ch"></div><div class="grp a" id="ca"></div></div>
+<div class="ev" id="goal"><div class="gt" id="gt">TOR</div><div class="gb"><div class="gn" id="gn"></div><div class="gs" id="gs"></div></div><div class="gr" id="gr"></div></div>
+<div class="ev" id="wx"><div class="gt">WECHSEL</div><div class="gb"><div class="wl" id="wo"></div><div class="wl in" id="wi"></div></div><div class="gr" id="wm"></div></div>
+<div class="ev" id="kb"><div class="gt" id="kt">KARTE</div><div class="gb"><div class="gn" id="kn"></div><div class="gs" id="ks"></div></div><div class="gr" id="km"></div></div>
+<div class="ev" id="tob"><div class="gt" id="tot">TIMEOUT</div><div class="gb"><div class="gn" id="ton"></div><div class="gs" id="tos"></div></div><div class="gr" id="tom"></div></div>
 <div id="sb">
-  <div class="clock"><div class="t"><span id="main">00:00</span><small id="extra"></small></div><div class="l" id="label">Anpfiff folgt</div></div>
-  <div class="team h"><img class="tl" id="hl" alt=""><span class="tw"><span id="hn">Heim</span><span class="to" id="hto"></span></span></div>
-  <div class="sc first" id="hs">0</div>
+  <div class="team h"><img class="tl" id="hl" alt=""><span class="tw"><span id="hn">Heim</span></span></div>
+  <div class="to" id="hto"></div>
+  <div class="sc" id="hs">0</div>
   <div class="sc" id="as">0</div>
-  <div class="team a"><span class="tw"><span id="an">Gast</span><span class="to" id="ato"></span></span><img class="tl" id="al" alt=""></div>
-  <div class="dd" id="dd"><b id="ddb"></b><small>Down &amp; Distance</small></div>
+  <div class="team a"><span class="tw"><span id="an">Gast</span></span><img class="tl" id="al" alt=""></div>
+  <div class="clock"><div class="t"><span id="main">00:00</span><small id="extra"></small></div><div class="l" id="label">Anpfiff folgt</div></div>
+  <div class="to" id="ato"></div>
+  <div class="dd" id="dd"><b id="ddb"></b></div>
 </div>
 
 <script>
@@ -148,7 +154,8 @@ body.nfl #goal,body.nfl #wx,body.nfl #kb,body.nfl #tob{border-left:0;border-radi
   // ---------- Einstellungen über die URL ----------
   // Beispiele:  scoreboard-obs.html?pos=br&scale=1.2   |   ?home=GMI&away=SUU   |   ?demo=1 (Testansicht)
   var P = new URLSearchParams(location.search);
-  var pos = P.get('pos') || 'tl';           // tl, tr, bl, br, bc (unten mittig), tc (oben mittig)
+  // pos: tl, tr, bl, br, bc (unten mittig), tc (oben mittig). Ohne Angabe: Fussball oben links, Handball oben mittig, American Football unten mittig
+  var pos = P.get('pos') || 'tl';
   var scale = parseFloat(P.get('scale')) || 1;
   var margin = parseInt(P.get('margin'), 10); if(isNaN(margin)) margin = 40;
   var demo = P.get('demo') === '1';
@@ -158,54 +165,50 @@ body.nfl #goal,body.nfl #wx,body.nfl #kb,body.nfl #tob{border-left:0;border-radi
   if(P.get('awaycolor')) document.documentElement.style.setProperty('--away', '#' + P.get('awaycolor').replace('#',''));
 
   var sb = document.getElementById('sb');
-  var hz = pos.charAt(1) === 'l' ? 'l' : (pos.charAt(1) === 'c' ? 'c' : 'r');
-  // Waagerecht: links, rechts oder mittig (bc, tc)
-  function placeX(el){
-    if(hz === 'c'){ el.style.left = '0'; el.style.right = '0'; el.style.marginLeft = 'auto'; el.style.marginRight = 'auto'; el.style.width = 'max-content'; }
-    else el.style[hz === 'l' ? 'left' : 'right'] = margin + 'px';
+  var goalEl = document.getElementById('goal'), wxEl = document.getElementById('wx'), kbEl = document.getElementById('kb'), toEl = document.getElementById('tob'), EVS = [goalEl, wxEl, kbEl, toEl];
+  var GAP = 6, hz, onTop, side;
+  function place(p){
+    pos = p; hz = p.charAt(1); if(hz !== 'l' && hz !== 'c') hz = 'r'; onTop = p.charAt(0) === 't'; side = onTop ? 'top' : 'bottom';
+    [sb].concat(EVS).forEach(function(el){
+      var st = el.style; st.top = st.bottom = st.left = st.right = st.margin = '';
+      st.transformOrigin = side + ' ' + (hz === 'l' ? 'left' : (hz === 'c' ? 'center' : 'right'));
+      if(hz === 'c'){ st.left = st.right = '0'; st.margin = '0 auto'; } else st[hz === 'l' ? 'left' : 'right'] = margin + 'px';
+      st[side] = margin + 'px';
+      if(el === sb) st.transform = 'scale(' + scale + ')'; else { st.setProperty('--s', scale); st.setProperty('--dy', onTop ? '-30px' : '30px'); }
+    });
+    barKey = '';
   }
-  sb.style.transform = 'scale(' + scale + ')';
-  sb.style[pos.indexOf('t') === 0 ? 'top' : 'bottom'] = margin + 'px';
-  placeX(sb);
-  if(pos.indexOf('t') === 0){ sb.classList.add('top'); document.body.classList.add('ptop'); }
-  var goalEl = document.getElementById('goal'), wxEl = document.getElementById('wx'), kbEl = document.getElementById('kb'), toEl = document.getElementById('tob'), cardsEl = document.getElementById('cards'), onTop = pos.indexOf('t') === 0;
-  var origin = (onTop ? 'top' : 'bottom') + ' ' + (hz === 'l' ? 'left' : (hz === 'c' ? 'center' : 'right'));
-  [goalEl, wxEl, kbEl, toEl, cardsEl].forEach(function(el){
-    placeX(el); el.style.transform = 'scale(' + scale + ')'; el.style.transformOrigin = origin;
-  });
-  goalEl.style.setProperty('--dy', (onTop ? '-24px' : '24px')); wxEl.style.setProperty('--dy', (onTop ? '-24px' : '24px')); kbEl.style.setProperty('--dy', (onTop ? '-24px' : '24px')); toEl.style.setProperty('--dy', (onTop ? '-24px' : '24px'));
-  var cardsOn = null;
-  function placeBanners(hasCards){
-    var nf = sb.classList.contains('nfl'), key = hasCards + '|' + nf;
-    if(cardsOn === key) return; cardsOn = key;
-    var bh = (nf ? 84 + 5 + 44 : 72) * scale;     // Football: Leiste, Farbstreifen und Down & Distance
-    cardsEl.style[onTop ? 'top' : 'bottom'] = (margin + bh + 8) + 'px';
-    var off = margin + bh + 10 + (hasCards ? 38 * scale : 0);
-    baseOff = off; stack();
-  }
-  // Mehrere Einblendungen stehen untereinander (die zuerst gezeigte oben)
-  var baseOff = 0, shownSeq = {}, seqN = 0;
-  var FB_INSET = 20;
+  // Mehrere Einblendungen stehen uebereinander, die zuerst gezeigte direkt an der Leiste
+  var shownSeq = {}, seqN = 0, barKey = '', posKey = '';
   function stack(){
-    var list = [goalEl, wxEl, kbEl, toEl].filter(function(el){ return el.classList.contains('show'); })
-      .sort(function(a, b){ return (shownSeq[a.id] || 0) - (shownSeq[b.id] || 0); });
-    var nf = sb.classList.contains('nfl');
-    sb.classList.toggle('busy', nf && list.length > 0);
-    [goalEl, wxEl, kbEl, toEl].forEach(function(el){
-      // Football: Einblendung haengt als Reiter direkt an der Leiste (gleiche Breite) und kommt dahinter hervor
-      // so breit wie der gerade Teil der Leiste (ohne die runden Ecken), damit es buendig sitzt
-      el.style.width = nf ? Math.max(200, sb.offsetWidth - 2 * FB_INSET) + 'px' : (hz === 'c' ? 'max-content' : '');
-      if(hz !== 'c') el.style[hz === 'l' ? 'left' : 'right'] = (margin + (nf ? FB_INSET * scale : 0)) + 'px';
-      el.style.setProperty('--dy', nf ? (onTop ? '-58px' : '58px') : (onTop ? '-24px' : '24px'));
+    var off = margin + (sb.offsetHeight + GAP) * scale, nf = sb.classList.contains('nfl');
+    var card = sb.classList.contains('hb'), free = card && hz === 'c' && onTop && (innerWidth - sb.offsetWidth * scale) / 2 > margin + 400 * scale + GAP;   // Handball Karte oben links neben der mittigen Leiste
+    if(free) off = margin;
+    EVS.forEach(function(el){
+      el.style.width = card ? '400px' : Math.max(nf ? 0 : 680, sb.offsetWidth) + 'px';
+      if(card && hz === 'c' && onTop){ el.style.left = margin + 'px'; el.style.right = 'auto'; el.style.margin = '0'; el.style.transformOrigin = 'top left'; }
+      else if(hz !== 'c') el.style[hz === 'l' ? 'left' : 'right'] = margin + 'px';
     });
-    list.forEach(function(el, i){
-      el.style[onTop ? 'top' : 'bottom'] = (nf ? margin + ((onTop ? 89 : 84) + i * 58) * scale : baseOff + i * (56 * scale + 8)) + 'px';
-    });
+    EVS.filter(function(el){ return el.classList.contains('show'); })
+      .sort(function(a, b){ return (shownSeq[a.id] || 0) - (shownSeq[b.id] || 0); })
+      .forEach(function(el){ el.style[side] = off + 'px'; off += (el.offsetHeight + GAP) * scale; });
+    EVS.forEach(function(el){ fitLine(el.querySelector('.gn')); });
+  }
+  // Schrift verkleinern, bis der Text in die Zeile passt (danach kuerzt CSS mit ...)
+  function fitLine(el){
+    if(!el) return; el.style.fontSize = '';
+    var fs = parseFloat(getComputedStyle(el).fontSize);
+    while(el.scrollWidth > el.clientWidth && fs > 22){ fs -= 1; el.style.fontSize = fs + 'px'; }
+  }
+  place(pos);
+  function setText(id, t){ var el = document.getElementById(id); if(el.textContent !== t){ if(el.className === 'gn'){ setName(el, t); fitLine(el); } else el.textContent = t; } }
+  // Rueckennummer als eigenes Feld, beim Handball als Kasten
+  function setName(el, t){
+    var m = /^(\d{1,3})( .+)$/.exec(t); el.textContent = m ? '' : t;
+    if(m){ el.appendChild(document.createElement('i')).textContent = m[1]; el.appendChild(document.createTextNode(m[2])); }
   }
   function stackShow(el){ shownSeq[el.id] = ++seqN; stack(); }
-  function stackHide(){ setTimeout(stack, 480); stack(); }
-  placeBanners(false);
-  sb.style.transformOrigin = (pos.indexOf('t') === 0 ? 'top' : 'bottom') + ' ' + (pos.indexOf('l') === 1 ? 'left' : 'right');
+  function stackHide(){ setTimeout(stack, 240); }
 
   // ---------- Zustand vom Tagger ----------
   var KEY = 'hl-desk-state';
@@ -217,6 +220,7 @@ body.nfl #goal,body.nfl #wx,body.nfl #kb,body.nfl #tob{border-left:0;border-radi
     }catch(e){ SERVER = false; }
   }
   function NOW(){ return Date.now() + skew; }
+  var got = demo || !SERVER;   // erst nach dem ersten Spielstand auf neue Tore achten, sonst erscheint beim Laden ein altes Tor
   var S = {baseMs:0, startedAt:null, h1:null, h2:null, h1End:null, h2End:null, events:[]};
   if(demo){
     S = {baseMs:0, startedAt:NOW() - (23*60+41)*1000, h1:0, h2:null, h1End:null, h2End:null,
@@ -251,7 +255,7 @@ body.nfl #goal,body.nfl #wx,body.nfl #kb,body.nfl #tob{border-left:0;border-radi
       fetch('/state?v=' + (load.ver || 0), {cache:'no-store'}).then(function(r){ load.ver = r.headers.get('X-State-Ver') || 0;
         if(r.headers.get('X-Probe')) probeStart(); if(r.headers.get('X-State-Same')) return null; return r.text(); }).then(function(t){
         load.busy = false;
-        if(t && t.length > 2){ try{ S = JSON.parse(t); }catch(e){} }
+        if(t && t.length > 2){ try{ S = JSON.parse(t); got = true; }catch(e){} }
       }).catch(function(){ load.busy = false; });
       return;
     }
@@ -330,9 +334,10 @@ body.nfl #goal,body.nfl #wx,body.nfl #kb,body.nfl #tob{border-left:0;border-radi
     var T = S.teams || {}, st = document.documentElement.style;
     [['h','home','hn'],['a','away','an']].forEach(function(k){
       var t = T[k[0]]; if(!t) return;
-      if(!P.get(k[1])) document.getElementById(k[2]).textContent = t.short || t.name || '';
+      if(!P.get(k[1])) document.getElementById(k[2]).textContent = (t.short || t.name || (k[0] === 'h' ? 'Heim' : 'Gast')).replace(/\//g, '/\u200b');
       var lg = document.getElementById(k[0] === 'h' ? 'hl' : 'al');
       if(t.logo){ if(lg.getAttribute('src') !== t.logo) lg.src = t.logo; lg.classList.add('on'); } else { lg.removeAttribute('src'); lg.classList.remove('on'); }
+      lg.parentNode.classList.toggle('lg', !!t.logo);
       var c = hexRgb(t.color);
       if(c && !P.get(k[1] + 'color')){
         st.setProperty('--' + k[1], '#' + [c[0],c[1],c[2]].map(function(v){ return v.toString(16).padStart(2,'0'); }).join(''));
@@ -354,22 +359,44 @@ body.nfl #goal,body.nfl #wx,body.nfl #kb,body.nfl #tob{border-left:0;border-radi
   }
   function paintGoal(){
     if(!goalCur) return;
-    var e = goalCur.ev, T = S.teams || {}, key = goalCur.idx === 0 ? 'h' : 'a', t = T[key] || {};
-    var name = (key === 'h' ? document.getElementById('hn') : document.getElementById('an')).textContent;
-    var p = String(e.p1 || '').trim(), m = p.match(/^(\d{1,3})\s+(.+)$/), who = '';
-    if(m) who = m[2] + ' (' + m[1] + ')'; else if(p && !/^\d{1,3}$/.test(p)) who = p; else if(p) who = 'Nummer ' + p;
-    var bits = [];
-    if(e.type === 'eigentor') bits.push('Eigentor' + (who ? ' durch ' + who : '')); else if(who) bits.push(who);
-    var ml = minLabel(e.t); if(ml) bits.push(ml);
-    document.getElementById('gt').textContent = SP().scoreLabel[e.type] || 'TOR';
-    document.getElementById('gn').textContent = name;
-    document.getElementById('gs').textContent = bits.join(' | ');
-    document.getElementById('gr').textContent = goalCur.score;
-    var c = hexRgb(t.color);
-    var col = getComputedStyle(document.documentElement).getPropertyValue(goalCur.idx === 0 ? '--home' : '--away').trim() || '#19b45a';
-    goalEl.style.setProperty('--gc', col);
-    goalEl.style.setProperty('--gc-on', c && (0.299*c[0]+0.587*c[1]+0.114*c[2])/255 > 0.55 ? '#111' : '#fff');
+    var e = goalCur.ev, key = goalCur.idx === 0 ? 'h' : 'a', own = e.type === 'eigentor', who = player(e.p1);
+    var bits = own ? ['Eigentor' + (who ? ' durch ' + who : ''), minLabel(e.t)] : [who ? teamName(key) : '', minLabel(e.t)];
+    setText('gt', SP().scoreLabel[e.type] || 'TOR');
+    setText('gn', own || !who ? teamName(key) : who);
+    if(SP() === SPORTS.handball) goalStats(e, key); else setText('gs', bits.filter(Boolean).join(' | '));
+    var sc = goalCur.score.split(':').map(function(n, i){ return i === goalCur.idx ? '<b>' + n + '</b>' : n; }).join(':'), gr = document.getElementById('gr');
+    if(gr.getAttribute('data-k') !== sc){ gr.setAttribute('data-k', sc); gr.innerHTML = sc; }
+    teamColor(goalEl, key, '--gc', '--gc-on');
   }
+  // Handball: Tore der Mannschaft in Folge, dazu Wurfquote oder Torzahl des Schuetzen
+  var MISS = {wurf:1, pfosten:1, fehl7:1};
+  function handballStats(events, e, key){
+    var ev = events.filter(function(x){ return x.t <= e.t; }).sort(function(a, b){ return a.t - b.t || a.id - b.id; });
+    var run = 0, goals = 0, throws = 0, missed = false, lastT = -99, lastGoal = false, who = String(e.p1 || '').trim();
+    ev.forEach(function(x){
+      var goal = isScoring(x.type), own = x.side === key;
+      if(goal) run = own ? run + 1 : 0;
+      var miss = own ? MISS[x.type] : x.type === 'parade';
+      if(miss) missed = true;
+      if(!who || String((own ? x.p1 : x.p2) || '').trim() !== who || !((goal && own) || miss)) return;
+      // "Wurf" und kurz danach "Parade" oder "Tor" ist derselbe Wurf
+      if(x.t - lastT > 8 || (goal && lastGoal)) throws++;
+      if(goal) goals++;
+      lastT = x.t; lastGoal = goal;
+    });
+    var rate = who && missed ? goals + '/' + throws + ' | ' + Math.round(100 * goals / throws) + ' %' : '', count = who ? goals + '. Tor' : '';
+    return run >= 3 ? [run + ' Tore in Folge', rate || count] : [count && count + ' im Spiel', rate];
+  }
+  function goalStats(e, key){
+    var t = handballStats(S.events || [], e, key), el = document.getElementById('gs'), k = t.join('#');
+    if(el.getAttribute('data-k') === k) return; el.setAttribute('data-k', k); el.textContent = '';
+    if(t[0]) el.appendChild(document.createElement('span')).textContent = t[0];
+    if(t[1]) el.appendChild(document.createElement('b')).textContent = t[1];
+  }
+  function teamName(key){ return document.getElementById(key === 'h' ? 'hn' : 'an').textContent; }
+  function teamColor(el, key, bg, on){ var v = key === 'h' ? '--home' : '--away'; el.style.setProperty(bg, 'var(' + v + ')'); el.style.setProperty(on, 'var(' + v + '-on)'); }
+  // "10 Jan Beispiel" bleibt so, eine Nummer allein wird zu "Nummer 10"
+  function player(p){ p = String(p || '').trim(); return /^\d{1,3}$/.test(p) ? 'Nummer ' + p : p; }
   function showGoal(idx, score){
     if(goalOff || S.goalOverlay === false) return;
     var ev = lastGoal(idx); if(!ev) return;
@@ -385,21 +412,14 @@ body.nfl #goal,body.nfl #wx,body.nfl #kb,body.nfl #tob{border-left:0;border-radi
 
 
   // ---------- Einblendung Karten (wie Tor) ----------
-  function shortName(p){ return String(p || '').trim().replace(/^\d{1,3}\s+/, ''); }
-  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   var cardSeen = {}, kbCur = null, kbTimer = null;
   function kbPaint(){
     if(!kbCur) return;
-    var e = kbCur, key = e.side === 'h' ? 'h' : 'a', d = SP().disc[e.type], st = getComputedStyle(document.documentElement);
-    var col = st.getPropertyValue(key === 'h' ? '--home' : '--away').trim() || '#2b3a33', c = hexRgb(((S.teams || {})[key] || {}).color);
-    kbEl.style.setProperty('--gc', col);
-    kbEl.style.setProperty('--gc-on', c && (0.299*c[0]+0.587*c[1]+0.114*c[2])/255 > 0.55 ? '#111' : '#fff');
-    kbEl.style.setProperty('--kc', d[1]); kbEl.style.setProperty('--kc-on', d[2]);
-    document.getElementById('kt').textContent = d[0];
-    document.getElementById('kn').textContent = document.getElementById(key === 'h' ? 'hn' : 'an').textContent;
-    var bits = [d[3]], who = shortName(e.p1); if(who) bits.unshift(who);
-    document.getElementById('ks').textContent = bits.join(' | ');
-    document.getElementById('km').textContent = minLabel(e.t).replace('. Minute', "'");
+    var e = kbCur, key = e.side === 'h' ? 'h' : 'a', d = SP().disc[e.type], who = player(e.p1);
+    kbEl.style.setProperty('--lc', d[1]); kbEl.style.setProperty('--lo', d[2]);
+    setText('kt', d[0]); setText('kn', who || teamName(key));
+    setText('ks', [d[3], who ? teamName(key) : ''].filter(Boolean).join(' | '));
+    setText('km', minLabel(e.t));
   }
   function checkCards(){
     if(goalOff || S.goalOverlay === false) return;
@@ -422,16 +442,13 @@ body.nfl #goal,body.nfl #wx,body.nfl #kb,body.nfl #tob{border-left:0;border-radi
   var wxShown = {}, wxCur = null, wxTimer = null;
   function wxPaint(){
     if(!wxCur) return;
-    var e = wxCur, key = e.side === 'h' ? 'h' : 'a', st = getComputedStyle(document.documentElement);
-    var col = st.getPropertyValue(key === 'h' ? '--home' : '--away').trim() || '#2b3a33', c = hexRgb(((S.teams || {})[key] || {}).color);
-    wxEl.style.setProperty('--gc', col);
-    wxEl.style.setProperty('--gc-on', c && (0.299*c[0]+0.587*c[1]+0.114*c[2])/255 > 0.55 ? '#111' : '#fff');
-    document.getElementById('wn').textContent = document.getElementById(key === 'h' ? 'hn' : 'an').textContent;
-    var bits = [];
-    if(shortName(e.p1)) bits.push('Raus: ' + shortName(e.p1));
-    if(shortName(e.p2)) bits.push('Rein: ' + shortName(e.p2));
-    document.getElementById('ws').textContent = bits.join('  |  ');
-    document.getElementById('wm').textContent = minLabel(e.t).replace('. Minute', "'");
+    var e = wxCur;
+    teamColor(wxEl, e.side === 'h' ? 'h' : 'a', '--lc', '--lo');
+    [['wo', e.p1], ['wi', e.p2]].forEach(function(x){
+      var el = document.getElementById(x[0]), t = player(x[1]);
+      if(el.textContent !== t){ el.textContent = ''; if(t) setName(el.appendChild(document.createElement('span')), t); }
+    });
+    setText('wm', minLabel(e.t));
   }
   function checkSubs(){
     if(goalOff || S.goalOverlay === false) return;
@@ -463,18 +480,21 @@ body.nfl #goal,body.nfl #wx,body.nfl #kb,body.nfl #tob{border-left:0;border-radi
     if(hf === 0 || hf === 3) return toMax();
     return Math.max(0, toMax() - toUsed(key, (hf === 2 || hf === 4) ? 2 : 1, upToId));
   }
-  // Lange Teamnamen in der Football Leiste verkleinern, damit nichts abgeschnitten wird
+  // Lange Teamnamen: erst kleiner, dann zweizeilig. Beide Namen behalten die gleiche Groesse.
   var fitKey = '';
   function fitNames(){
-    var on = nflOn(), k = on + '|' + document.getElementById('hn').textContent + '|' + document.getElementById('an').textContent;
-    var reset = k !== fitKey; fitKey = k;
-    ['hn','an'].forEach(function(id){
-      var el = document.getElementById(id);
-      if(!on){ if(reset) el.style.fontSize = ''; return; }
-      var fs = reset ? 38 : (parseFloat(el.style.fontSize) || 38);
-      el.style.fontSize = fs + 'px';
-      while(el.scrollWidth > el.parentNode.clientWidth - 2 && fs > 20){ fs -= 1; el.style.fontSize = fs + 'px'; }
+    var els = ['hn','an'].map(function(id){ return document.getElementById(id); });
+    var k = [sb.className, document.getElementById('hl').className, document.getElementById('al').className].concat(els.map(function(e){ return e.textContent; })).join('|');
+    if(k === fitKey) return; fitKey = k;
+    var sizes = els.map(function(el){
+      var tw = el.parentNode, nf = nflOn(), fs = nf ? 36 : /\b(fu|hb)\b/.test(sb.className) ? 34 : 30, room = nf ? 86 : 60, pad = parseFloat(getComputedStyle(tw).paddingLeft) * 2; tw.classList.remove('two'); el.style.fontSize = '';
+      function over(){ return el.scrollWidth > el.clientWidth + 1 || el.offsetWidth > tw.clientWidth - pad + 1 || el.offsetHeight > room; }
+      el.style.display = 'block';
+      while(over() && fs > (nf ? 33 : 25)) el.style.fontSize = --fs + 'px';
+      if(over()){ tw.classList.add('two'); while(over() && fs > 17) el.style.fontSize = --fs + 'px'; }
+      return fs;
     });
+    if(Math.min(sizes[0], sizes[1]) >= 25) els.forEach(function(el){ el.style.fontSize = Math.min(sizes[0], sizes[1]) + 'px'; });
   }
   function paintTimeouts(hf){
     var on = nflOn() && S.toBar !== false && (hf === 1 || hf === 2 || hf === 3);
@@ -494,13 +514,10 @@ body.nfl #goal,body.nfl #wx,body.nfl #kb,body.nfl #tob{border-left:0;border-radi
       if(isFlag ? S.goalOverlay === false : S.toOverlay === false) return;
       toShown[e.id] = true;
       if(NOW() - (e.wall || 0) > 90000) return;      // alte Auszeiten und Flags nicht erneut zeigen
-      var key = e.side, hf = halfAt(e.t), left = toLeft(key, (hf === 1 || hf === 2) ? hf : 1, e.id), st = getComputedStyle(document.documentElement);
-      var col = st.getPropertyValue(key === 'h' ? '--home' : '--away').trim() || '#2b3a33', c = hexRgb(((S.teams || {})[key] || {}).color);
-      toEl.style.setProperty('--gc', col);
-      toEl.style.setProperty('--gc-on', c && (0.299*c[0]+0.587*c[1]+0.114*c[2])/255 > 0.55 ? '#111' : '#fff');
-      document.getElementById('ton').textContent = document.getElementById(key === 'h' ? 'hn' : 'an').textContent;
-      document.getElementById('tot').textContent = isFlag ? 'FLAG' : 'TIMEOUT';
-      document.getElementById('tos').textContent = isFlag ? 'Strafe' + (shortName(e.p1) ? ': ' + shortName(e.p1) : '') : left > 0 ? 'Noch ' + left + (left === 1 ? ' Auszeit' : ' Auszeiten') + ' in der ' + (hf === 2 ? '2.' : '1.') + ' Halbzeit' : 'Keine Auszeit mehr in der ' + (hf === 2 ? '2.' : '1.') + ' Halbzeit';
+      var key = e.side, hf = halfAt(e.t), left = toLeft(key, (hf === 1 || hf === 2) ? hf : 1, e.id), who = isFlag ? player(e.p1) : '';
+      if(isFlag){ toEl.style.setProperty('--lc', '#f2b705'); toEl.style.setProperty('--lo', '#0b100d'); } else teamColor(toEl, key, '--lc', '--lo');
+      setText('tot', isFlag ? 'FLAG' : 'TIMEOUT'); setText('ton', who || teamName(key));
+      setText('tos', isFlag ? 'Strafe' + (who ? ' | ' + teamName(key) : '') : (left > 0 ? 'Noch ' + left + (left === 1 ? ' Auszeit' : ' Auszeiten') : 'Keine Auszeit mehr') + ' in der ' + (hf === 2 ? '2.' : '1.') + ' Halbzeit');
       var q = SP().kind === 'quarters' && (hf === 1 || hf === 2) ? (hf === 1 ? ((S.q2 != null && e.t >= S.q2) ? 2 : 1) : ((S.q4 != null && e.t >= S.q4) ? 4 : 3)) : 0;
       document.getElementById('tom').textContent = q ? 'Q' + q : '';
       toEl.classList.remove('hide'); void toEl.offsetWidth; toEl.classList.add('show'); if(!toEl.dataset.on){ stackShow(toEl); } toEl.dataset.on = '1';
@@ -515,24 +532,22 @@ body.nfl #goal,body.nfl #wx,body.nfl #kb,body.nfl #tob{border-left:0;border-radi
   function update(){
     if(P.get('sport')) S.sport = P.get('sport');
     var W = SP(), t = nowSec(), hf = halfAt(t), el = 0, label = W.pre, extra = '', txt = '';
-    if(hf === 1){ el = t - S.h1; label = '1. Halbzeit'; }
+    if(hf === 1){ el = t - S.h1; label = '1. HZ'; }
     else if(hf === 3){ el = S.h1End - S.h1; label = 'Halbzeit'; }
-    else if(hf === 2){ el = HALFSEC() + (t - S.h2); label = '2. Halbzeit'; }
+    else if(hf === 2){ el = HALFSEC() + (t - S.h2); label = '2. HZ'; }
     else if(hf === 4){ el = HALFSEC() + (S.h2End - S.h2); label = 'Endstand'; }
-    document.getElementById('sb').classList.toggle('nfl', nflOn()); document.body.classList.toggle('nfl', nflOn());
-    placeBanners(!!cardsOn && String(cardsOn).indexOf('true') === 0);
+    document.getElementById('sb').classList.toggle('nfl', nflOn()); sb.classList.toggle('fu', W === SPORTS.fussball); sb.classList.toggle('hb', W === SPORTS.handball); document.body.classList.toggle('hb', W === SPORTS.handball);
+    var np = P.get('pos') || (W === SPORTS.handball ? 'tc' : W.kind === 'quarters' ? 'bc' : 'tl'), pk = np + '|' + W.name; if(pk !== posKey){ posKey = pk; place(np); }
     paintTimeouts(hf);
-    if(nflOn() && (goalEl.dataset.on || toEl.dataset.on || wxEl.dataset.on || kbEl.dataset.on)){ var wNow = Math.max(200, sb.offsetWidth - 2 * FB_INSET) + 'px'; if(toEl.style.width !== wNow) stack(); }
     try{ fitNames(); }catch(e){}
-    document.querySelector('.clock').style.display = '';
-    document.querySelector('.clock').classList.toggle('q', W.kind === 'quarters');
     if(W.kind === 'quarters'){
       // Football: im Stream nur das Viertel, keine Zeit
       var qOf = function(tt, h){ return h === 1 ? ((S.q2 != null && tt >= S.q2) ? 2 : 1) : ((S.q4 != null && tt >= S.q4) ? 4 : 3); };
-      if(hf === 0) txt = '-';
+      if(nflOn() && (hf === 0 || hf >= 3)) txt = '';
+      else if(hf === 0) txt = '-';
       else if(hf === 3){ txt = 'HZ'; }
       else if(hf === 4){ txt = 'END'; }
-      else { txt = nflOn() ? ['1ST','2ND','3RD','4TH'][qOf(t, hf) - 1] : 'Q' + qOf(t, hf); label = 'Quarter'; }
+      else { txt = nflOn() ? ['1st','2nd','3rd','4th'][qOf(t, hf) - 1] : 'Q' + qOf(t, hf); label = 'Quarter'; }
     } else {
       var cap = (hf === 1 || hf === 3) ? HALFSEC() : 2 * HALFSEC();
       if(hf !== 0 && el > cap){ extra = '+' + mmss(el - cap).replace(/^0/, ''); el = cap; }
@@ -542,10 +557,13 @@ body.nfl #goal,body.nfl #wx,body.nfl #kb,body.nfl #tob{border-left:0;border-radi
     document.documentElement.setAttribute('data-theme', (P.get('theme') || S.boardTheme) === 'light' ? 'light' : 'dark');
     elMain.textContent = txt; elExtra.textContent = extra; elLabel.textContent = label;
     var dd = document.getElementById('dd'), D = S.dd, showDd = W.kind === 'quarters' && S.ddEnabled !== false && D && D.on && Number(D.down) >= 1 && Number(D.down) <= 4 && (hf === 1 || hf === 2);
-    if(showDd){ var tx = (nflOn() ? ['1ST','2ND','3RD','4TH'] : ['1st','2nd','3rd','4th'])[Number(D.down) - 1] + ' & ' + (String(D.dist || '').trim() || '?'); if(document.getElementById('ddb').textContent !== tx) document.getElementById('ddb').textContent = tx; }
-    dd.classList.toggle('on', !!showDd);
+    if(showDd){ var tx = ['1st','2nd','3rd','4th'][Number(D.down) - 1] + ' & ' + (String(D.dist || '').trim() || '?'); if(document.getElementById('ddb').textContent !== tx) document.getElementById('ddb').textContent = tx; }
+    dd.classList.toggle('on', !!showDd); sb.classList.toggle('ddon', !!showDd);
+    var bk = sb.offsetWidth + '|' + sb.offsetHeight; if(bk !== barKey){ barKey = bk; stack(); }
 
+    if(!got) return;
     var sc = score();
+    elHs.classList.toggle('lead', sc[0] > sc[1]); elAs.classList.toggle('lead', sc[1] > sc[0]);
     if(sc[0] !== last[0]){ elHs.textContent = sc[0]; if(last[0] !== null && sc[0] > last[0]){ flash(elHs); showGoal(0, sc[0] + ':' + sc[1]); } last[0] = sc[0]; }
     if(sc[1] !== last[1]){ elAs.textContent = sc[1]; if(last[1] !== null && sc[1] > last[1]){ flash(elAs); showGoal(1, sc[0] + ':' + sc[1]); } last[1] = sc[1]; }
     try{ checkCards(); }catch(e){ console.error(e); }

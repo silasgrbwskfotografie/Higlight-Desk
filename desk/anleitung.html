@@ -148,6 +148,7 @@ figure.shot figcaption{color:var(--muted);font-size:.82rem;margin-top:5px}
   {g:'Tagger', t:'Sportarten: Fußball, Handball, American Football', k:'sportart fussball handball football touchdown spielzug quarter',
    b:['Einstellungen, Reiter Spiel: Sportart und Spielzeit wählen. Bitte vor dem Spiel einstellen, nicht während der Aufnahme.',
       'Fußball: Karten Gelb, Gelb-Rot, Rot. Handball: Tor, 7m-Tor, Strafen (Gelb, 2 Minuten, Rot, Blau), Auszeit.',
+      'Handball Wurfquote im Stream: Dafür auch Fehlwürfe mit Spieler taggen (Wurf, Pfosten/Latte, 7m verworfen oder Parade mit Schütze). Ohne Fehlwürfe zeigt die Torkarte nur die Zahl der Tore.',
       'American Football: Viertel statt Halbzeiten, Punkte wie im Spiel (Touchdown 6, Field Goal 3, Extrapunkt 1, 2-Punkte 2, Safety 2). Die Zeit läuft pro Viertel nach oben. Im Stream zeigt das Scoreboard nur das Viertel.',
       'Spielzug clippen (Football): Run, Pass oder Defensiv antippen, Team wählen, dann läuft eine Stoppuhr. Mit "Spielzug vorbei" wird der Clip gespeichert (15 Sekunden vor dem Start bis 2 Sekunden nach dem Ende). Abbrechen verwirft ihn.']},
   {g:'Tagger', t:'Vorbereitung: Spiel einrichten', k:'vorbereitung spiel einrichten fussball.de liga ort anstoss spielinfo',
@@ -408,8 +409,13 @@ figure.shot figcaption{color:var(--muted);font-size:.82rem;margin-top:5px}
        'Übergang: Überblenden, Wischen (Teamfarben), Schieben, Zoom, Blitz oder Harter Schnitt, Dauer bis 4 Sekunden. Bei langen Übergängen werden Intro, Outro und Zwischentitel automatisch länger.',
        'Intro: Teams, Logos und Spielstand. Outro: Fotografie Logo mit Instagram, Webseite und E-Mail.']});
 
-  after('Scoreboard und Einblendungen in OBS', {g:'Stream', t:'Scoreboard Adresse und Zusätze', k:'scoreboard adresse parameter pos scale home away theme demo goal',
-    b:['<table class="tbl"><tr><td>?demo=1</td><td>Testet ohne Spiel. Nach 3 Sekunden fällt ein Beispieltor.</td></tr><tr><td>?pos=br</td><td>Position des Scoreboards (zum Beispiel br für unten rechts).</td></tr><tr><td>?scale=1.2</td><td>Größe des Scoreboards.</td></tr><tr><td>?home=GMI&amp;away=SUU</td><td>Kurznamen von Hand setzen.</td></tr><tr><td>&amp;theme=light</td><td>Weißes Design (dark für dunkel).</td></tr><tr><td>&amp;goal=0</td><td>Tor-Einblendung nur in dieser Szene ausschalten.</td></tr></table>',
+  after('Scoreboard und Einblendungen in OBS', {g:'Stream', t:'Aufstellung im Stream', k:'aufstellung startelf lineup kader spieler einblenden mannschaft nummern',
+    b:['Vorher den Kader eintragen, auf der Seite Mannschaften oder in den Einstellungen unter Kader. Mit einer Mannschaft aus den Mannschaftsprofilen kommt der Kader von selbst.',
+       'Im Tagger auf "Aufstellung" klicken und antippen, wer spielt. Die Auswahl wird sofort gespeichert und bleibt auch nach einem Neustart.',
+       'Anzeigedauer wählen und "Beide nacheinander" oder nur eine Mannschaft anklicken. Die Einblendung kommt sofort in den Stream, egal welche Szene läuft, und blendet von selbst wieder aus. "Ausblenden" nimmt sie früher weg.',
+       'Am besten in der Szene "Vor dem Spiel" kurz vor dem Anpfiff zeigen. Die Einblendung verdeckt fast das ganze Bild. Startet ein Replay, hat das Replay Vorrang.']});
+  after('Aufstellung im Stream', {g:'Stream', t:'Scoreboard Adresse und Zusätze', k:'scoreboard adresse parameter pos scale home away theme demo goal',
+    b:['<table class="tbl"><tr><td>?demo=1</td><td>Testet ohne Spiel. Nach 3 Sekunden fällt ein Beispieltor.</td></tr><tr><td>?pos=br</td><td>Position des Scoreboards (zum Beispiel br für unten rechts). Ohne Angabe: American Football unten mittig, Handball oben mittig, Fußball oben links.</td></tr><tr><td>?scale=1.2</td><td>Größe des Scoreboards.</td></tr><tr><td>?home=GMI&amp;away=SUU</td><td>Kurznamen von Hand setzen.</td></tr><tr><td>&amp;theme=light</td><td>Weißes Design (dark für dunkel).</td></tr><tr><td>&amp;goal=0</td><td>Tor-Einblendung nur in dieser Szene ausschalten.</td></tr></table>',
        'Die Zusätze hängst du in OBS an die Adresse der Browserquelle an, zum Beispiel /scoreboard?pos=br&scale=1.2&home=GMI&away=SUU.']});
 
   var groups = [], cur = '';
