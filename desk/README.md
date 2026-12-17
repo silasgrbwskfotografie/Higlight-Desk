@@ -34,6 +34,11 @@ Installation nach `C:\Program Files`, Clips nach `Videos\Highlight Desk`, Spiela
 - In OBS: Einstellungen, Darstellung, Thema "Yami", Stil "Highlight Desk". OBS einmal neu starten.
 - Von Hand: `Yami_HighlightDesk.ovt` in den Ordner oben kopieren.
 
+### 2.56.0: Spiel abschließen
+- Knopf im Tagger: Aufnahme stoppen, Sicherung, Ordner `DATUM Heim gegen Gast` im Aufnahme Ordner, auf Wunsch Viewer Paket (`/api/finish`, `finish_run`).
+- Dateien kommen als Hardlink in den Ordner (kein doppelter Platz), auf ein anderes Laufwerk als Kopie.
+- Test: `python desk/tests/test_finish.py` (braucht ffmpeg).
+
 ### 2.55.0: Setup, QR-Code, angemeldet bleiben
 - Setup und ZIP bauen: `python desk/installer/build.py` (NSIS nötig, ffmpeg über `FFMPEG_DIR` oder `cam/src/third_party/ffmpeg`). Ergebnis in `dist/`.
 - `installer/setup.nsi` zeigt die Seiten, die Arbeit machen `install.ps1 -Setup` und `setup_config.py` (config.json, OBS, Zertifikat).
@@ -106,6 +111,7 @@ Installation nach `C:\Program Files`, Clips nach `Videos\Highlight Desk`, Spiela
 - Football Leiste, Timeouts, Szene "Spiel Football" und OBS Theme in echtem OBS testen.
 - Broadcast Design (2.49.0) in echtem OBS und auf dem Tablet ansehen.
 - Setup (2.55.0) auf einem echten PC mit Administratorrechten testen.
+- "Spiel abschließen" (2.56.0) mit echtem OBS und ganzer Spielaufnahme testen.
 - Knöpfe "OBS starten" und "Aufnahme starten" (2.53.0) mit echtem OBS testen.
 - Kamera Anbindung (2.52.0) mit der echten R7 testen: welche Einstellungen gehen im Videomodus, Akku und Temperatur Werte.
 

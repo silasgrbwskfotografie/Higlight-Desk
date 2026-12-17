@@ -3088,7 +3088,9 @@ class ObsClient:
             if action == "start":
                 self.apply_record_dir()
                 self.apply_record_name()
-            self.request("StartRecord" if action == "start" else "StopRecord")
+            _, r = self.request("StartRecord" if action == "start" else "StopRecord")
+            if action == "stop":
+                self.last_record = os.path.normpath(r["outputPath"]) if r.get("outputPath") else ""
             time.sleep(0.4)
             self.refresh_status()
             return True
@@ -3986,11 +3988,11 @@ def viewer_job_run(jid, src, dst, quality, use_gpu):
             pass
 
 
-def viewer_job_start(rec, quality, use_gpu):
+def viewer_job_start(rec, quality, use_gpu, src=""):
     ff = find_ffmpeg()
     if not ff:
         return None, "ffmpeg fehlt. Bitte ffmpeg.exe in den Programmordner legen (das Setup kann es installieren)."
-    src = os.path.join(record_dir_path(), os.path.basename(rec or ""))
+    src = src or os.path.join(record_dir_path(), os.path.basename(rec or ""))
     if not os.path.isfile(src):
         return None, "Aufnahme nicht gefunden."
     with VJOB_LOCK:
@@ -4002,6 +4004,204 @@ def viewer_job_start(rec, quality, use_gpu):
     dst = os.path.join(viewer_tmp_dir(), jid + ".mp4")
     threading.Thread(target=viewer_job_run, args=(jid, src, dst, quality, use_gpu), daemon=True).start()
     return jid, ""
+
+
+def viewer_pack(out, stem, body_b, vid_path, vid_ext, wer):
+    """Schreibt das Komplettpaket: Viewer Dateien, Nutzungshinweis und darin die ZIP mit dem Spiel."""
+    import zipfile
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_STORED, allowZip64=True) as zf:
+        vd = viewer_dir()
+        for fn, _sz in viewer_files():
+            zf.write(os.path.join(vd, fn), fn)
+        nt = viewer_notice(json.loads(body_b.decode("utf-8")), wer)
+        if nt:
+            zf.writestr("NUTZUNGSHINWEIS.txt", nt)
+        zi = zipfile.ZipInfo(stem + " Viewer-Paket.zip", time.localtime()[:6])
+        zi.compress_type = zipfile.ZIP_STORED
+        with zf.open(zi, "w", force_zip64=True) as inner_fp:
+            with zipfile.ZipFile(inner_fp, "w", zipfile.ZIP_STORED, allowZip64=True) as iz:
+                iz.writestr(stem + "/" + stem + ".hdspiel", body_b)
+                iz.write(vid_path, stem + "/" + stem + vid_ext)
+
+
+# ----------------------------------------------------------------------------
+# Spiel abschliessen: Aufnahme stoppen, Stand sichern, alles in einen Ordner, auf Wunsch Viewer Paket
+# ----------------------------------------------------------------------------
+FINISH = {"state": "idle", "step": "", "pct": 0, "msg": "", "folder": "", "notes": []}
+FINISH_LOCK = threading.Lock()
+
+
+def finish_recs(recording_ms):
+    """Aufnahmen der letzten 18 Stunden. sel = gehoert vermutlich zu diesem Spiel. Die laufende Datei fehlt, sie kommt von selbst dazu."""
+    try:
+        tm = json.loads(STATE_TEXT or "{}").get("teams") or {}
+    except ValueError:
+        tm = {}
+    pair = "%s gegen %s" % tuple(safe_name((tm.get(k) or {}).get("name")) for k in ("h", "a"))
+    now, out = time.time(), []
+    for r in list_recordings():
+        if now - r["mtime"] > 18 * 3600:
+            continue
+        if recording_ms is not None:
+            try:
+                if os.path.getctime(os.path.join(record_dir_path(), r["name"])) >= now - recording_ms / 1000.0 - 5:
+                    continue
+            except OSError:
+                continue
+        out.append(dict(r, sel=len(pair) > 9 and pair in r["name"]))
+    if recording_ms is None and out and not any(r["sel"] for r in out) and now - out[0]["mtime"] < 6 * 3600:
+        out[0]["sel"] = True
+    return out
+
+
+def finish_replays(st):
+    """Replay Clips dieses Spiels: zu einer Markierung gehoerend oder seit der ersten Markierung neu im Ordner."""
+    ev = [e for e in st.get("events") or [] if isinstance(e, dict)]
+    uids = {"e%s-%s" % (e.get("id"), e.get("wall") or "") for e in ev}
+    walls = [e["wall"] for e in ev if isinstance(e.get("wall"), (int, float))]
+    out = []
+    for uid, v in list((OBS.replay_map() if OBS is not None else {}).items()):
+        p = v.get("path", "")
+        try:
+            if uid in uids or (walls and uid.startswith("f") and os.path.getmtime(p) * 1000 >= min(walls)):
+                if os.path.isfile(p):
+                    out.append(p)
+        except OSError:
+            pass
+    return out
+
+
+def finish_info():
+    snap = OBS.status if OBS is not None and OBS.connected else {}
+    rec = bool(snap.get("recording"))
+    ff = find_ffmpeg()
+    try:
+        st = json.loads(STATE_TEXT or "{}")
+    except ValueError:
+        st = {}
+    return {"ok": True, "job": FINISH, "obs": bool(OBS is not None and OBS.connected), "recording": rec, "streaming": bool(snap.get("streaming")),
+            "recs": finish_recs(snap.get("durationMs") or 0 if rec else None), "replays": len(finish_replays(st)), "events": len(st.get("events") or []),
+            "ended": st.get("h2End") is not None, "ffmpeg": bool(ff), "folder": record_dir_path()}
+
+
+def finish_put(src, dst):
+    """Datei in den Spielordner. Auf demselben Laufwerk als zweiter Eintrag derselben Datei (sofort da, kein doppelter Platz), sonst Kopie."""
+    if os.path.exists(dst) and os.path.samefile(src, dst):
+        return
+    tmp = dst + ".tmp"
+    if os.path.exists(tmp):
+        os.remove(tmp)
+    try:
+        os.link(src, tmp)
+    except OSError:
+        shutil.copy2(src, tmp)
+    os.replace(tmp, dst)
+
+
+def finish_run(recs, quality, wer):
+    def step(t):
+        FINISH.update(step=t, pct=0)
+    tmp = jid = None
+    try:
+        step("Spielstand wird gesichert")
+        with STATE_LOCK:
+            text = STATE_TEXT or "{}"
+            make_backup(text, "spielende")
+        paths = [os.path.join(record_dir_path(), r["name"]) for r in finish_recs(None) if r["name"] in recs]
+        if OBS is not None and OBS.connected and OBS.status.get("recording"):
+            step("Aufnahme wird gestoppt")
+            OBS.last_record = ""
+            OBS.record("stop")
+            for _ in range(60):
+                if not OBS.status.get("recording"):
+                    break
+                time.sleep(1)
+                OBS.refresh_status()
+            else:
+                raise RuntimeError("OBS hat die Aufnahme nicht beendet. Bitte in OBS stoppen und nochmal versuchen.")
+            lr = OBS.last_record
+            if lr and os.path.isfile(lr):
+                size = -1
+                while size != os.path.getsize(lr):  # OBS schreibt die Datei noch fertig
+                    size = os.path.getsize(lr)
+                    time.sleep(2)
+                if os.path.normcase(lr) not in [os.path.normcase(p) for p in paths]:
+                    paths.append(lr)
+            else:
+                FINISH["notes"].append("Die gerade gestoppte Aufnahme wurde nicht gefunden. Bitte von Hand in den Ordner legen.")
+        main_rec = max(paths, key=os.path.getsize) if paths else ""
+        data, stem = viewer_game(os.path.basename(main_rec))
+        if not data.get("datum"):
+            data["datum"] = time.strftime("%Y-%m-%d")
+            stem = safe_name(data["titel"] + " " + data["datum"])
+        if main_rec:
+            data["video"] = stem + (os.path.splitext(main_rec)[1].lower() if quality in ("", "orig") else ".mp4")
+        body = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
+        folder = os.path.join(record_dir_path(), safe_name(data["datum"] + " " + data["titel"]))
+        os.makedirs(folder, exist_ok=True)
+        FINISH["folder"] = folder
+        with open(os.path.join(folder, "Spielstand.json"), "w", encoding="utf-8") as f:
+            f.write(text)
+        with open(os.path.join(folder, stem + ".hdspiel"), "wb") as f:
+            f.write(body)
+        for i, p in enumerate(paths):
+            step("Aufnahme %d von %d kommt in den Ordner" % (i + 1, len(paths)))
+            finish_put(p, os.path.join(folder, os.path.basename(p)))
+        clips = finish_replays(json.loads(text))
+        if clips:
+            step("%d Replays kommen in den Ordner" % len(clips))
+            os.makedirs(os.path.join(folder, "Replays"), exist_ok=True)
+            for p in clips:
+                finish_put(p, os.path.join(folder, "Replays", os.path.basename(p)))
+        if not paths:
+            FINISH["notes"].append("Keine Aufnahme dabei." + (" Deshalb gibt es auch kein Viewer Paket." if quality else ""))
+        elif quality:
+            vid = main_rec
+            if quality != "orig":
+                step("Video für das Viewer Paket wird umgerechnet")
+                jid, err = viewer_job_start("", quality, True, src=main_rec)
+                if not jid:
+                    raise RuntimeError(err)
+                jb = VJOBS[jid]
+                while jb["state"] == "run":
+                    if FINISH.get("cancel"):
+                        jb["cancel"] = True
+                    FINISH["pct"] = jb.get("pct", 0)
+                    time.sleep(0.5)
+                if jb["state"] != "done":
+                    raise RuntimeError(jb.get("msg") or "Umrechnen fehlgeschlagen.")
+                vid = jb["file"]
+            step("Viewer Paket wird gepackt")
+            out = os.path.join(folder, stem + " Viewer und Spiel.zip")
+            tmp = out + ".tmp"
+            with open(tmp, "wb") as f:
+                viewer_pack(f, stem, body, vid, os.path.splitext(vid)[1].lower(), wer)
+            os.replace(tmp, out)
+            if not any(n.lower().endswith(".exe") for n, _ in viewer_files()):
+                FINISH["notes"].append("Im Paket fehlt das Viewer Programm. Hinzufügen unter Einstellungen, System, Spiel für den Viewer.")
+        FINISH.update(state="done", step="", pct=100)
+    except Exception as e:  # noqa: BLE001
+        FINISH.update(state="error", msg="%s" % e)
+        print("Spiel abschliessen: %s" % e)
+    finally:
+        for x in (tmp, VJOBS.pop(jid, {}).get("file") if jid else None):
+            try:
+                if x and os.path.isfile(x):
+                    os.remove(x)
+            except OSError:
+                pass
+
+
+def finish_start(d):
+    quality = d.get("quality") if d.get("quality") in ("mittel", "klein", "orig") else ""
+    wer = d.get("for") if d.get("for") in ("h", "a", "none") else "h"
+    with FINISH_LOCK:
+        if FINISH["state"] == "run":
+            return False, "Läuft schon."
+        FINISH.clear()
+        FINISH.update(state="run", step="", pct=0, msg="", folder="", notes=[])
+    threading.Thread(target=finish_run, args=({str(x) for x in d.get("recs") or []}, quality, wer), daemon=True).start()
+    return True, ""
 
 
 # ----------------------------------------------------------------------------
@@ -4764,6 +4964,8 @@ def update_install():
     snap = OBS.snapshot() if OBS is not None else {}
     if snap.get("recording") or snap.get("streaming"):
         return False, "OBS nimmt auf oder streamt gerade. Update erst nach dem Spiel."
+    if FINISH["state"] == "run":
+        return False, "Das Spiel wird gerade abgeschlossen. Bitte danach aktualisieren."
     with UPD_LOCK:
         if UPD["busy"]:
             return False, "Update laeuft schon."
@@ -5425,9 +5627,10 @@ def alive_watch():
                 busy = bool(OBS.status.get("recording") or OBS.status.get("streaming"))
             except Exception:  # noqa: BLE001
                 busy = False
+        busy = busy or FINISH["state"] == "run"
         if busy:
             if not warned:
-                print("Alle Fenster sind zu, aber OBS nimmt auf oder streamt. Highlight Desk bleibt an.")
+                print("Alle Fenster sind zu, aber OBS nimmt auf, streamt oder ein Spiel wird abgeschlossen. Highlight Desk bleibt an.")
                 warned = True
             continue
         graceful_shutdown("alle Fenster geschlossen")
@@ -6001,7 +6204,6 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 vid_path, vid_ext = jb["file"], ".mp4"
                 body_b = json.dumps(dict(json.loads(txt), video=stem + ".mp4"), ensure_ascii=False, indent=2).encode("utf-8")
-            import zipfile
             self.send_response(200)
             self.send_header("Content-Type", "application/zip")
             self.send_header("Content-Disposition", "attachment; filename*=UTF-8''" + urllib.parse.quote(stem + " Viewer und Spiel.zip"))
@@ -6010,19 +6212,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.close_connection = True
             try:
-                with zipfile.ZipFile(self.wfile, "w", zipfile.ZIP_STORED, allowZip64=True) as zf:
-                    vd = viewer_dir()
-                    for fn, _sz in viewer_files():
-                        zf.write(os.path.join(vd, fn), fn)
-                    nt = viewer_notice(json.loads(body_b.decode("utf-8")), (q.get("for") or ["h"])[0])
-                    if nt:
-                        zf.writestr("NUTZUNGSHINWEIS.txt", nt)
-                    zi = zipfile.ZipInfo(stem + " Viewer-Paket.zip", time.localtime()[:6])
-                    zi.compress_type = zipfile.ZIP_STORED
-                    with zf.open(zi, "w", force_zip64=True) as inner_fp:
-                        with zipfile.ZipFile(inner_fp, "w", zipfile.ZIP_STORED, allowZip64=True) as iz:
-                            iz.writestr(stem + "/" + stem + ".hdspiel", body_b)
-                            iz.write(vid_path, stem + "/" + stem + vid_ext)
+                viewer_pack(self.wfile, stem, body_b, vid_path, vid_ext, (q.get("for") or ["h"])[0])
             except (OSError, ConnectionError):
                 pass
             if jid:
@@ -6032,6 +6222,8 @@ class Handler(BaseHTTPRequestHandler):
                     pass
                 VJOBS.pop(jid, None)
             return
+        elif path == "/api/finish":
+            self._send(200, json.dumps(finish_info()))
         elif path == "/api/viewer/job":
             q = urllib.parse.parse_qs(self.path.split("?", 1)[1]) if "?" in self.path else {}
             jb = VJOBS.get((q.get("id") or [""])[0])
@@ -6449,6 +6641,18 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     self._send(200, json.dumps({"ok": False, "error": "Nur unter Windows."}))
             except OSError as e:
+                self._send(200, json.dumps({"ok": False, "error": str(e)}))
+        elif path == "/api/finish":
+            ok, err = finish_start(self._json_body(body))
+            self._send(200, json.dumps({"ok": ok, "error": err}))
+        elif path == "/api/finish/cancel":
+            FINISH["cancel"] = True
+            self._send(200, json.dumps({"ok": True}))
+        elif path == "/api/finish/open":
+            try:
+                os.startfile(FINISH["folder"])  # noqa: S606
+                self._send(200, json.dumps({"ok": True}))
+            except (OSError, AttributeError) as e:
                 self._send(200, json.dumps({"ok": False, "error": str(e)}))
         elif path == "/api/viewer/prepare":
             d = self._json_body(body)
@@ -6926,7 +7130,7 @@ def lan_ip_wait(sec=12):
     return ip
 
 
-VERSION = "2.55.0"
+VERSION = "2.56.0"
 
 
 def setup_hidden_log():

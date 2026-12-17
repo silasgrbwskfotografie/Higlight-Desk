@@ -4,6 +4,16 @@ Neueste Version oben. Grosse Spruenge (2.0.0 usw.) nur bei neuen Funktionen, die
 Alles andere zaehlt an den hinteren Zahlen hoch (1.0.1, 1.0.2 ...).
 
 
+Version 2.56.0  (17.12.2026)
+----------------------------
+- Neu: Knopf "Spiel abschließen" im Tagger neben Abpfiff. Er stoppt die OBS Aufnahme, sichert den Spielstand und legt alles in einen Ordner mit Datum und Mannschaften, zum Beispiel "2026-12-14 Emden Tigers gegen Gast" im Aufnahme Ordner. Darin liegen Aufnahme, Replays, Spielstand und die Spieldatei für den Viewer.
+- Auf Wunsch entsteht dabei gleich das Viewer Paket (1080p, 720p oder Original) mit Nutzungshinweis. Das Umrechnen nutzt automatisch die Grafikkarte, wenn es geht, und lässt sich abbrechen. Das Fenster darf geschlossen werden.
+- Die Originale bleiben, wo sie sind, damit Highlight Editor und Replays weiter funktionieren. Auf demselben Laufwerk braucht der Ordner keinen zusätzlichen Platz, nur das Viewer Paket kommt dazu. Zum Platz schaffen müssen deshalb Original und Datei im Spielordner gelöscht werden.
+- Schlägt Aufnahmen vor, die zum Spiel passen (Mannschaften im Dateinamen, letzte 18 Stunden). Mehrere Teile lassen sich anhaken.
+- Der Livestream wird nicht beendet. Solange das Spiel abgeschlossen wird, gibt es kein Update und kein automatisches Beenden.
+- Geprüft mit nachgebautem OBS und echten kleinen Videos (tests/test_finish.py): Aufnahme stoppen, Ordner, nur Replays dieses Spiels, Viewer Paket vollständig, zweiter Durchlauf ohne doppelte Dateien, Kopie auf ein anderes Laufwerk, Meldung wenn OBS nicht stoppt. Fenster im Browser angesehen, Fortschritt mit nachgestellten Antworten.
+- Nicht geprüft: mit echtem OBS, mit einer ganzen Spielaufnahme und das erzeugte Paket im Viewer geöffnet.
+
 Version 2.55.0  (17.12.2026)
 ----------------------------
 - Neu: Eigenes Setup (NSIS, wie bei Cam und Viewer). Fragt beim ersten Mal nach Programmordner, Clip und Aufnahme Ordner, OBS Passwort, Port, Replaypuffer, Handy Zugriff, Zertifikat und ffmpeg Version. Prüft selbst, welche ffmpeg Version mit der Grafikkarte läuft. Fehlt Python oder OBS, kann es beides aus dem Internet installieren. Erkennt eine vorhandene Installation und behält Spielstände, Mannschaften, Replays und config.json.

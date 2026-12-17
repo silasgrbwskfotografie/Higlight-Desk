@@ -47,6 +47,10 @@ jobs:
         run: python desk/installer/build.py
       - name: Anmeldung und Update testen
         run: python desk/tests/test_update.py desk
+      - name: Spiel abschließen testen
+        env:
+          FFMPEG_DIR: cam/src/third_party/ffmpeg
+        run: python desk/tests/test_finish.py
       - name: Setup auf dem GitHub Rechner testen (installieren, starten, aktualisieren, deinstallieren)
         shell: powershell
         run: desk\tests\test_setup.ps1

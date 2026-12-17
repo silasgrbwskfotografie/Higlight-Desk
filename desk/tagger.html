@@ -79,6 +79,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 /* Buttons */
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#finDlg{width:min(560px,calc(100vw - 24px));max-height:90vh;overflow:auto;background:var(--surface,#131a16);color:var(--text);border:1px solid var(--line,#26322b);border-top:3px solid var(--goal,#19b45a);padding:18px}
+#finDlg::backdrop{background:rgba(0,0,0,.65)}
+#finDlg h2{margin:0 0 6px}#finRecs label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:.85rem;overflow-wrap:anywhere}
 .btn{background:var(--surface2);border:1px solid var(--line2);border-radius:999px;padding:10px 16px;font-weight:600;font-size:.9rem;min-height:44px;color:var(--text)}
 .btn:hover{background:var(--hover);border-color:var(--hover-line)}
 .btn:active{transform:scale(.97)}
@@ -385,7 +388,23 @@ table.zt{width:100%;border-collapse:collapse;font-size:.9rem;min-width:440px}
     <button class="btn" id="h2">Anpfiff 2. Halbzeit</button>
     <button class="btn" id="q4" hidden>Start Q4</button>
     <button class="btn" id="h2e">Abpfiff</button>
+    <button class="btn" id="fin" hidden>Spiel abschließen</button>
   </div>
+  <dialog id="finDlg" aria-labelledby="finT">
+    <h2 id="finT">Spiel abschließen</h2>
+    <div id="finAsk">
+      <p class="hint" id="finWarn" style="color:#ffb74d" hidden></p>
+      <p class="hint" id="finWhat"></p>
+      <div class="lbl">Aufnahmen</div>
+      <div id="finRecs"></div>
+      <label class="lbl" for="finQ">Viewer Paket für den Kunden</label>
+      <select id="finQ" style="width:100%"><option value="">Kein Paket</option><option value="mittel">Ausgewogen: 1080p (empfohlen)</option><option value="klein">Klein: 720p</option><option value="orig">Original: Datei unverändert (sehr groß)</option></select>
+      <div id="finForW" hidden><label class="lbl" for="finFor">Nutzungshinweis im Paket</label>
+      <select id="finFor" style="width:100%"><option value="h">Für das Trainerteam der Heimmannschaft</option><option value="a">Für das Trainerteam der Gastmannschaft</option><option value="none">Ohne Nutzungshinweis</option></select></div>
+    </div>
+    <div id="finRun" role="status" hidden><p id="finStep"></p><progress id="finBar" max="100" style="width:100%;accent-color:var(--goal,#19b45a)"></progress><div id="finNotes"></div></div>
+    <div class="row"><button type="button" class="btn primary" id="finGo">Abschließen</button><button type="button" class="btn primary" id="finOpen" hidden>Ordner öffnen</button><button type="button" class="btn" id="finCancel" hidden>Abbrechen</button><button type="button" class="btn" id="finClose">Schließen</button></div>
+  </dialog>
   <div class="row" id="liveRow" hidden>
     <button class="btn live" id="live">Livestream starten</button>
   </div>
@@ -1366,6 +1385,7 @@ table.zt{width:100%;border-collapse:collapse;font-size:.9rem;min-width:440px}
   function render(){
     document.getElementById('score').textContent = scoreNow().replace(':', ' : ');
     document.getElementById('count').textContent = S.events.length ? '(' + S.events.length + ' Markierungen)' : '';
+    var finB = document.getElementById('fin'); finB.hidden = !SERVER; finB.classList.toggle('primary', S.h2End !== null && S.h2End !== undefined);
     var recBtn = document.getElementById('rec');
     fillSport();
     document.getElementById('askOn').checked = S.askPlayer !== false;
@@ -1505,6 +1525,55 @@ table.zt{width:100%;border-collapse:collapse;font-size:.9rem;min-width:440px}
   document.getElementById('h1e').addEventListener('click', function(){ setMarker('h1End', SP().halfEnd, 'h1'); });
   document.getElementById('h2').addEventListener('click', function(){ setMarker('h2', SP().start + ' 2. Halbzeit'); });
   document.getElementById('h2e').addEventListener('click', function(){ setMarker('h2End', SP().fin, 'h2'); });
+
+  // ---------- Spiel abschliessen ----------
+  (function(){
+    var $f = function(i){ return document.getElementById(i); }, dlg = $f('finDlg'), timer = null;
+    function note(box, t){ var p = document.createElement('p'); p.className = 'hint'; p.textContent = t; box.appendChild(p); }
+    function paint(j){
+      var J = j.job, run = J.state === 'run', show = J.state !== 'idle';
+      $f('finAsk').hidden = show; $f('finRun').hidden = !show; $f('finGo').hidden = show; $f('finCancel').hidden = !(run && J.pct > 0); $f('finOpen').hidden = run || !J.folder;
+      if(show){
+        $f('finStep').textContent = run ? (J.step || 'Wird gestartet') + (J.pct ? ': ' + J.pct + ' Prozent' : ' ...') : J.state === 'done' ? 'Fertig. Alles liegt im Ordner:' : 'Nicht fertig geworden: ' + J.msg;
+        $f('finBar').hidden = !run; if(J.pct) $f('finBar').value = J.pct; else $f('finBar').removeAttribute('value');
+        var n = $f('finNotes'); n.textContent = ''; if(!run && J.folder) note(n, J.folder); (J.notes || []).forEach(function(t){ note(n, t); });
+        if(run) note(n, 'Du kannst das Fenster schließen und weiterarbeiten. Highlight Desk läuft weiter, bis alles fertig ist.');
+      }
+      if(run && !timer) timer = setInterval(function(){ get(paint); }, 1000);
+      if(!run && timer){ clearInterval(timer); timer = null; if(!dlg.open) toast(J.state === 'done' ? 'Spiel abgeschlossen' : 'Abschluss nicht fertig geworden'); }
+    }
+    function get(fn){ fetch('/api/finish', {cache:'no-store'}).then(function(r){ return r.json(); }).then(fn).catch(function(){}); }
+    function ask(j){
+      var w = [], box = $f('finRecs');
+      if(!j.ended) w.push(SP().fin + ' ist noch nicht gesetzt.');
+      if(!j.obs) w.push('OBS ist nicht verbunden. Eine laufende Aufnahme wird nicht gestoppt.');
+      if(j.streaming) w.push('Der Livestream läuft noch und wird nicht beendet. Das Viewer Paket am besten erst danach erstellen.');
+      $f('finWarn').textContent = w.join(' '); $f('finWarn').hidden = !w.length;
+      $f('finWhat').textContent = (j.recording ? 'Stoppt die Aufnahme, sichert' : 'Sichert') + ' den Spielstand und legt Aufnahme, ' + j.replays + ' Replays und Spieldatei in einen eigenen Ordner unter ' + j.folder + '. Die Originale bleiben, wo sie sind.';
+      box.textContent = '';
+      if(j.recording) note(box, 'Die laufende Aufnahme wird gestoppt und kommt mit in den Ordner.');
+      j.recs.forEach(function(r){
+        var l = document.createElement('label'), c = document.createElement('input'), gb = r.size / 1073741824;
+        c.type = 'checkbox'; c.checked = r.sel; c.value = r.name; l.appendChild(c);
+        l.appendChild(document.createTextNode(r.name + ' (' + (gb >= 1 ? gb.toFixed(1) + ' GB' : Math.round(r.size / 1048576) + ' MB') + ')')); box.appendChild(l);
+      });
+      if(!j.recording && !j.recs.length) note(box, 'Keine Aufnahme von heute gefunden.');
+      if(j.recs.length + (j.recording ? 1 : 0) > 1) note(box, 'In das Viewer Paket kommt die größte Datei.');
+      Array.prototype.forEach.call($f('finQ').options, function(o){ if(o.value === 'mittel' || o.value === 'klein') o.disabled = !j.ffmpeg; });
+      paint({job:{state:'idle'}});
+    }
+    $f('fin').addEventListener('click', function(){ get(function(j){ if(j.job.state === 'run') paint(j); else ask(j); if(!dlg.open) dlg.showModal(); }); });
+    $f('finQ').addEventListener('change', function(){ $f('finForW').hidden = !this.value; });
+    $f('finGo').addEventListener('click', function(){
+      var recs = Array.prototype.map.call(dlg.querySelectorAll('#finRecs input:checked'), function(c){ return c.value; });
+      this.disabled = true;
+      postJson('/api/finish', {recs:recs, quality:$f('finQ').value, for:$f('finFor').value}).then(function(j){ if(!j.ok) toast(j.error || 'Fehler'); get(paint); })
+        .catch(function(){ toast('Verbindung unterbrochen'); }).then(function(){ $f('finGo').disabled = false; });
+    });
+    $f('finCancel').addEventListener('click', function(){ postJson('/api/finish/cancel', {}); });
+    $f('finOpen').addEventListener('click', function(){ postJson('/api/finish/open', {}).then(function(j){ if(!j.ok) toast('Ordner lässt sich nicht öffnen'); }); });
+    $f('finClose').addEventListener('click', function(){ dlg.close(); });
+  })();
 
   // Spielzeit korrigieren: verschiebt den Anpfiff der laufenden Halbzeit
   function shiftMatch(sec){
