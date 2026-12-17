@@ -39,7 +39,7 @@ jobs:
             d=cam/src/third_party/ffmpeg/$([ $v = 7.1.1 ] && echo 7.1.1 || echo latest)
             mkdir -p "$d"
             curl -fsSL --retry 3 -o ff.zip "https://github.com/GyanD/codexffmpeg/releases/download/$v/ffmpeg-$v-essentials_build.zip"
-            unzip -q -j -o ff.zip '*/bin/ffmpeg.exe' -d "$d"
+            7z e -y -bso0 -o"$d" ff.zip '*/bin/ffmpeg.exe'; test -f "$d/ffmpeg.exe"
           done
           rm ff.zip
           echo 9.0.2 > cam/src/third_party/ffmpeg/latest/version.txt
