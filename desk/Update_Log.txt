@@ -14,7 +14,8 @@ Version 2.55.0  (17.12.2026)
 - Geändert: Updates laden nur noch das Highlight Desk (etwa 16 MB statt 46 MB) und prüfen die Datei auf Übertragungsfehler. Als Update gilt jetzt ein GitHub Release desk-vX.Y.Z mit ZIP. GitHub baut und testet Setup und ZIP selbst.
 - Behoben: Bei neueren OBS Versionen wurde die Länge des Replaypuffers nicht gefunden, weil OBS das Profil jetzt in user.ini speichert.
 - Geprüft: Setup als Testfassung ohne Administratorrechte in einen Testordner: Erstinstallation, Update über das laufende Programm, Deinstallation mit Daten behalten. OBS Einträge mit nachgebauten OBS Dateien. Anmeldung nach Neustart, Update und beschädigter Download mit nachgebautem GitHub. 116 QR-Codes mit einem Scanner Programm gelesen. Seite Technik im Browser.
-- Nicht geprüft: Setup mit Administratorrechten (Firewall, Verknüpfungen, Eintrag unter Apps, Zertifikat), die Setup Seite für OBS, automatische Installation von Python und OBS, echtes OBS, QR-Code mit echtem Handy.
+- Geprüft auf einem GitHub Rechner mit Administratorrechten (Setup ohne Fenster): Installation nach C:\Program Files, Verknüpfung, Firewall Regel, Eintrag unter Apps, Programmstart, Update, Deinstallation.
+- Nicht geprüft: ob der Browser dem Zertifikat vertraut, die Setup Seite für OBS, automatische Installation von Python und OBS, echtes OBS, QR-Code mit echtem Handy.
 
 Version 2.54.0  (10.12.2026)
 ----------------------------
