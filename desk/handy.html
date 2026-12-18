@@ -166,7 +166,6 @@ button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line2);b
     busy = true; var o = queue[0], t0 = Date.now();
     var body = Object.assign({}, o, {ago:(o.ago || 0) + (Date.now() - o.qt)});
     fetch('/api/tag', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}).then(function(r){
-      if(r.status === 401){ location.replace('/login?next=/handy'); throw 0; }
       return r.json();
     }).then(function(j){
       busy = false;
@@ -204,7 +203,6 @@ button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line2);b
   function pollState(){
     fetch('/state', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(s){ ST = s || {}; paintState(); }).catch(function(){});
     fetch('/api/tag/status', {cache:'no-store'}).then(function(r){
-      if(r.status === 401){ location.replace('/login?next=/handy'); throw 0; }
       return r.json();
     }).then(function(j){
       alive = !!j.alive; var c = $('conn');

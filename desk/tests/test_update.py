@@ -107,17 +107,16 @@ def main():
     sys.path.insert(0, APP)
     sys.dont_write_bytecode = True
     import start as hd
-    pw = os.urandom(9).hex()
-    with open(os.path.join(APP, "daten", "users.json"), "w") as f:
-        json.dump([hd.make_user("Test", pw, "admin")], f)
-    old, users = hd.VERSION, read("daten/users.json")
+    with open(os.path.join(APP, "daten", "vereine.json"), "w") as f:
+        json.dump({"teams": []}, f)
+    old, users = hd.VERSION, read("daten/vereine.json")
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", GH), Mock)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     p = start()
     try:
         wait(old)
         ck = ""
-        assert call("/api/auth")[0]["role"] == "admin", "ohne Anmeldung kein Admin"
+        assert call("/api/auth")[0]["version"] == old
         print("ok  ohne Anmeldung")
 
         r, _ = call("/api/update/check", {}, ck)
@@ -133,7 +132,7 @@ def main():
         assert r["ok"], r
         p.wait(60)
         wait("9.10.0")
-        assert read("daten/users.json") == users and "BOESE" not in read("config.json") and not os.path.exists(os.path.join(TMP, "boese.txt"))
+        assert read("daten/vereine.json") == users and "BOESE" not in read("config.json") and not os.path.exists(os.path.join(TMP, "boese.txt"))
         assert read("technik.html").endswith("<!-- neu -->") and os.path.isfile(os.path.join(APP, "daten", "backup", "programm-" + old, "start.py"))
         print("ok  Update installiert, neu gestartet, Daten unveraendert")
         call("/api/shutdown", {}, ck)

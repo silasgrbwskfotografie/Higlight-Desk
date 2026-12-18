@@ -78,7 +78,7 @@ html.embed #authbar,html.embed #ph1,html.embed #pintro{display:none !important}h
 <rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/>
 <rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/>
 <path d="M228 238 L228 274 L270 256 Z" fill="#fff"/>
-</g></svg>Highlight Desk</span><span class="live" id="live"><i></i>AUF SENDUNG</span><span id="authname"></span><div class="navw"><button type="button" id="navbtn" aria-haspopup="true" aria-expanded="false">Menü <span aria-hidden="true">&#9662;</span></button><div id="navmenu" hidden><div class="mgrp"><span class="mg">Live</span><a href="/">Tagger</a><a href="/handy">Handy-Tagger</a><a href="/kommentator">Kommentator</a><a href="/sponsoren">Sponsoren</a></div><div class="mgrp"><span class="mg">Clips</span><a href="/replays">Replay-Editor</a><a href="/highlights">Highlight-Editor</a></div><div class="mgrp"><span class="mg">Stream und Social</span><a href="/stream">Stream</a></div><div class="mgrp"><span class="mg">Spiel und Team</span><a href="/trainer">Analyse</a><a href="/vereine">Mannschaften</a></div><div class="mgrp"><span class="mg">System</span><a href="/technik">Technik</a><a href="/sicherung">Sicherung</a><a href="/anleitung">Anleitung</a></div><div class="mgrp acc"><a href="/settings" id="authset">Einstellungen</a><a id="authusers" href="/users" hidden>Benutzer</a><a href="#" id="authout">Abmelden</a><a href="#" id="authquit" data-quit>Programm beenden</a></div></div></div></div>
+</g></svg>Highlight Desk</span><span class="live" id="live"><i></i>AUF SENDUNG</span><div class="navw"><button type="button" id="navbtn" aria-haspopup="true" aria-expanded="false">Menü <span aria-hidden="true">&#9662;</span></button><div id="navmenu" hidden><div class="mgrp"><span class="mg">Live</span><a href="/">Tagger</a><a href="/handy">Handy-Tagger</a><a href="/kommentator">Kommentator</a><a href="/sponsoren">Sponsoren</a></div><div class="mgrp"><span class="mg">Clips</span><a href="/replays">Replay-Editor</a><a href="/highlights">Highlight-Editor</a></div><div class="mgrp"><span class="mg">Stream und Social</span><a href="/stream">Stream</a></div><div class="mgrp"><span class="mg">Spiel und Team</span><a href="/trainer">Analyse</a><a href="/vereine">Mannschaften</a></div><div class="mgrp"><span class="mg">System</span><a href="/technik">Technik</a><a href="/sicherung">Sicherung</a><a href="/anleitung">Anleitung</a></div><div class="mgrp acc"><a href="/settings" id="authset">Einstellungen</a><a href="#" id="authquit" data-quit>Programm beenden</a></div></div></div></div>
 
 <div class="wrap">
 <h1 id="ph1">Vorbereitung</h1>
@@ -367,9 +367,8 @@ html.embed #authbar,html.embed #ph1,html.embed #pintro{display:none !important}h
     });
   }
   fetch('/api/auth', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(a){
-    $('authbar').hidden = false; $('authname').textContent = a.user || ''; if(a.role === 'admin') $('authusers').hidden = false;
+    $('authbar').hidden = false;
   }).catch(function(){ $('authbar').hidden = false; });
-  $('authout').addEventListener('click', function(ev){ ev.preventDefault(); fetch('/api/logout', {method:'POST'}).then(function(){ location.replace('/login'); }); });
   setInterval(check, 8000);
   load();
 })();

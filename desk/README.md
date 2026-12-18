@@ -53,7 +53,7 @@ Installation nach `C:\Program Files`, Clips nach `Videos\Highlight Desk`, Spiela
 - `installer/setup.nsi` zeigt die Seiten, die Arbeit machen `install.ps1 -Setup` und `setup_config.py` (config.json, OBS, Zertifikat).
 - Test an einer Kopie: `python desk/tests/test_update.py desk`. `tests/test_setup.ps1` läuft nur auf dem GitHub Rechner.
 - `.github/workflows/desk-release.yml` baut und testet bei jedem Push auf `main` und legt bei einem Tag `desk-vX.Y.Z` das Release an.
-- Seit 2.59.0 ohne Anmeldung: `_session()` in start.py gibt immer einen Admin zurück, `/login` und `/users` leiten zum Tagger. Der alte Anmeldecode und `daten/users.json` sind noch da, werden aber nicht genutzt.
+- Seit 2.59.0 ohne Anmeldung, seit 2.59.2 ist der Anmeldecode ganz entfernt (keine Benutzer, keine Sitzungen, keine Rollen). `daten/users.json` und `daten/sessions.json` alter Installationen bleiben liegen und werden ignoriert. `/login` und `/users` leiten zum Tagger.
 
 ### 2.54.0: Updates über GitHub
 - Prüft beim Start und alle 6 Stunden die Releases `desk-vX.Y.Z` im öffentlichen Repo (2.54.0 selbst: die Tags), zeigt oben "Jetzt aktualisieren".

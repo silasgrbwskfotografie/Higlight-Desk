@@ -122,7 +122,7 @@ label.ck input{width:18px;height:18px;accent-color:var(--goal)}
 <rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/>
 <rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/>
 <path d="M228 238 L228 274 L270 256 Z" fill="#fff"/>
-</g></svg>Highlight Desk</span><span class="live" id="live"><i></i>AUF SENDUNG</span><span id="authname"></span><div class="navw"><button type="button" id="navbtn" aria-haspopup="true" aria-expanded="false">Menü <span aria-hidden="true">&#9662;</span></button><div id="navmenu" hidden><div class="mgrp"><span class="mg">Live</span><a href="/">Tagger</a><a href="/handy">Handy-Tagger</a><a href="/kommentator">Kommentator</a><a href="/sponsoren" class="cur">Sponsoren</a></div><div class="mgrp"><span class="mg">Clips</span><a href="/replays">Replay-Editor</a><a href="/highlights">Highlight-Editor</a></div><div class="mgrp"><span class="mg">Stream und Social</span><a href="/stream">Stream</a></div><div class="mgrp"><span class="mg">Spiel und Team</span><a href="/trainer">Analyse</a><a href="/vereine" class="cur">Mannschaften</a></div><div class="mgrp"><span class="mg">System</span><a href="/sicherung">Sicherung</a><a href="/anleitung">Anleitung</a></div><div class="mgrp acc"><a href="/settings" id="authset">Einstellungen</a><a id="authusers" href="/users" hidden>Benutzer</a><a href="#" id="authout">Abmelden</a><a href="#" id="authquit" data-quit>Programm beenden</a></div></div></div></div>
+</g></svg>Highlight Desk</span><span class="live" id="live"><i></i>AUF SENDUNG</span><div class="navw"><button type="button" id="navbtn" aria-haspopup="true" aria-expanded="false">Menü <span aria-hidden="true">&#9662;</span></button><div id="navmenu" hidden><div class="mgrp"><span class="mg">Live</span><a href="/">Tagger</a><a href="/handy">Handy-Tagger</a><a href="/kommentator">Kommentator</a><a href="/sponsoren" class="cur">Sponsoren</a></div><div class="mgrp"><span class="mg">Clips</span><a href="/replays">Replay-Editor</a><a href="/highlights">Highlight-Editor</a></div><div class="mgrp"><span class="mg">Stream und Social</span><a href="/stream">Stream</a></div><div class="mgrp"><span class="mg">Spiel und Team</span><a href="/trainer">Analyse</a><a href="/vereine" class="cur">Mannschaften</a></div><div class="mgrp"><span class="mg">System</span><a href="/sicherung">Sicherung</a><a href="/anleitung">Anleitung</a></div><div class="mgrp acc"><a href="/settings" id="authset">Einstellungen</a><a href="#" id="authquit" data-quit>Programm beenden</a></div></div></div></div>
 <div class="wrap">
 <h1>Technik Monitor <a class="hq" href="/anleitung#t=Technik%20Monitor" target="_blank" rel="noopener" title="Hilfe dazu in der Anleitung">?</a></h1>
 <p class="sub">Live Werte von OBS und dem Sender PC. Bei Problemen warnt Highlight Desk, bevor der Stream abbricht (Meldung oben auf allen Seiten, Ton auf Wunsch).</p>
@@ -305,8 +305,7 @@ label.ck input{width:18px;height:18px;accent-color:var(--goal)}
     });
   }
   function load(){
-    fetch('/api/tech', {cache:'no-store'}).then(function(r){
-      if(r.status === 401){ location.replace('/login?next=/technik'); throw 0; } return r.json(); }).then(function(d){
+    fetch('/api/tech', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
       var c = d.cur || {}, lv = c.lv || {};
       $('wl').innerHTML = d.warns.length ? d.warns.map(function(w){ return '<div class="wr ' + w.level + '">' + (w.level === 'crit' ? '⚠ ' : '') + w.text + '</div>'; }).join('') : '<div class="wr ok">Alles in Ordnung.</div>';
       var up = c.kbpsAvg == null ? '–' : f1(c.kbpsAvg / 1000);
@@ -329,9 +328,8 @@ label.ck input{width:18px;height:18px;accent-color:var(--goal)}
     fetch('/api/tech/settings', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({targetKbps:+$('tKbps').value || 0, warn:$('tWarn').checked, sound:$('tSound').checked})}).then(function(r){ return r.json(); }).then(function(){ toast('Gespeichert'); });
   });
   fetch('/api/auth', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(a){
-    $('authbar').hidden = false; $('authname').textContent = a.user || ''; if(a.role === 'admin' && $('authusers')) $('authusers').hidden = false;
+    $('authbar').hidden = false;
   }).catch(function(){ $('authbar').hidden = false; });
-  var lo = $('authout'); if(lo) lo.addEventListener('click', function(ev){ ev.preventDefault(); fetch('/api/logout', {method:'POST'}).then(function(){ location.replace('/login'); }); });
   var SDP = [];
   var sdTok = '';
   function sdUrl(p){ return location.origin + '/sd/' + sdTok + '/' + p; }

@@ -35,11 +35,11 @@ html,body{margin:0;background:transparent;overflow:hidden;font-family:"Bahnschri
 .dd.on{display:flex}
 .dd b{font-size:30px;font-weight:700;letter-spacing:.04em}
 /* Fussball: gestapelt. Links Logo und Uhr, in der Mitte Wappen und Namen, rechts Vereinsfarbe und Tore */
-#sb.fu{grid-template:"c h hs" 46px "c a as" 46px / 104px auto auto}
-#sb.fu .clock{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:0;background:#f1f3f2;color:#0b100d}
-#sb.fu .clock .t{flex-direction:column;align-items:center;font-size:31px;line-height:1}
-#sb.fu .clock .t small{margin:5px 0 0;padding:2px 8px;font-size:21px}
-#sb.fu .clock .l{display:none}
+#sb.fu{grid-template:"c h hs" 46px "c a as" 46px / 92px auto auto}
+#sb.fu .clock{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:0;background:var(--ink);color:var(--fg);box-shadow:inset -2px 0 var(--ink2)}
+#sb.fu .clock .t{flex-direction:column;align-items:center;font-size:26px;line-height:1}
+#sb.fu .clock .t small{margin:5px 0 0;padding:1px 6px;font-size:18px}
+#sb.fu .clock .l{max-width:88px;white-space:normal;text-align:center;font-size:16px;line-height:1.05;letter-spacing:.02em;text-transform:uppercase}
 #sb.fu .team{background:var(--ink);color:var(--fg);clip-path:none;min-width:170px;max-width:360px}
 #sb.fu .team.a{box-shadow:inset 0 2px var(--ink2)}
 #sb.fu .tl{order:-1;width:52px;padding:5px 0 5px 12px;background:none;filter:drop-shadow(0 0 1px rgba(255,255,255,.9))}

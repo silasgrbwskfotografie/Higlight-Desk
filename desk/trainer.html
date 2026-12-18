@@ -589,7 +589,7 @@ body{min-height:0}
   });
   document.addEventListener('fullscreenchange', function(){ $('bFull').textContent = document.fullscreenElement ? 'Vollbild beenden' : 'Vollbild'; });
   // ---------- Start ----------
-  fetch('/api/auth', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(a){ if(a.user && a.role !== 'trainer') $('backlnk').hidden = false; }).catch(function(){});
+  $('backlnk').hidden = false;
   load(); setInterval(load, 8000); paint(); paintLoop(); requestAnimationFrame(tick);
 })();
 </script>

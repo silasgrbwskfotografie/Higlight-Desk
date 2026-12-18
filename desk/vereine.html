@@ -100,7 +100,7 @@ textarea.bulk{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monos
 <rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/>
 <rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/>
 <path d="M228 238 L228 274 L270 256 Z" fill="#fff"/>
-</g></svg>Highlight Desk</span><span class="live" id="live"><i></i>AUF SENDUNG</span><span id="authname"></span><div class="navw"><button type="button" id="navbtn" aria-haspopup="true" aria-expanded="false">Menü <span aria-hidden="true">&#9662;</span></button><div id="navmenu" hidden><div class="mgrp"><span class="mg">Live</span><a href="/">Tagger</a><a href="/handy">Handy-Tagger</a><a href="/kommentator">Kommentator</a><a href="/sponsoren">Sponsoren</a></div><div class="mgrp"><span class="mg">Clips</span><a href="/replays">Replay-Editor</a><a href="/highlights">Highlight-Editor</a></div><div class="mgrp"><span class="mg">Stream und Social</span><a href="/stream">Stream</a></div><div class="mgrp"><span class="mg">Spiel und Team</span><a href="/trainer">Analyse</a><a href="/vereine" class="cur">Mannschaften</a></div><div class="mgrp"><span class="mg">System</span><a href="/technik">Technik</a><a href="/sicherung">Sicherung</a><a href="/anleitung">Anleitung</a></div><div class="mgrp acc"><a href="/settings" id="authset">Einstellungen</a><a id="authusers" href="/users" hidden>Benutzer</a><a href="#" id="authout">Abmelden</a><a href="#" id="authquit" data-quit>Programm beenden</a></div></div></div></div>
+</g></svg>Highlight Desk</span><span class="live" id="live"><i></i>AUF SENDUNG</span><div class="navw"><button type="button" id="navbtn" aria-haspopup="true" aria-expanded="false">Menü <span aria-hidden="true">&#9662;</span></button><div id="navmenu" hidden><div class="mgrp"><span class="mg">Live</span><a href="/">Tagger</a><a href="/handy">Handy-Tagger</a><a href="/kommentator">Kommentator</a><a href="/sponsoren">Sponsoren</a></div><div class="mgrp"><span class="mg">Clips</span><a href="/replays">Replay-Editor</a><a href="/highlights">Highlight-Editor</a></div><div class="mgrp"><span class="mg">Stream und Social</span><a href="/stream">Stream</a></div><div class="mgrp"><span class="mg">Spiel und Team</span><a href="/trainer">Analyse</a><a href="/vereine" class="cur">Mannschaften</a></div><div class="mgrp"><span class="mg">System</span><a href="/technik">Technik</a><a href="/sicherung">Sicherung</a><a href="/anleitung">Anleitung</a></div><div class="mgrp acc"><a href="/settings" id="authset">Einstellungen</a><a href="#" id="authquit" data-quit>Programm beenden</a></div></div></div></div>
 
 <datalist id="poslist"><option value="QB"><option value="RB"><option value="FB"><option value="WR"><option value="TE"><option value="OL"><option value="DL"><option value="LB"><option value="CB"><option value="S"><option value="K"><option value="P"><option value="TW"><option value="ABW"><option value="MF"><option value="ST"></datalist>
 <div class="wrap">
@@ -414,9 +414,8 @@ textarea.bulk{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monos
   });
 
   fetch('/api/auth', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(a){
-    $('authbar').hidden = false; $('authname').textContent = a.user || ''; if(a.role === 'admin') $('authusers').hidden = false;
+    $('authbar').hidden = false;
   }).catch(function(){ $('authbar').hidden = false; });
-  $('authout').addEventListener('click', function(ev){ ev.preventDefault(); fetch('/api/logout', {method:'POST'}).then(function(){ location.replace('/login'); }); });
   window.addEventListener('beforeunload', function(){ if($('saved').classList.contains('dirty')) persist(); });
   load();
 })();

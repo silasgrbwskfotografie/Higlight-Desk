@@ -105,7 +105,7 @@ label.ck input{width:18px;height:18px;accent-color:var(--goal)}
 <rect x="308" y="112" width="86" height="288" rx="22" fill="#1470b8"/>
 <rect x="150" y="218" width="212" height="76" rx="38" fill="#19b45a"/>
 <path d="M228 238 L228 274 L270 256 Z" fill="#fff"/>
-</g></svg>Highlight Desk</span><span class="live" id="live"><i></i>AUF SENDUNG</span><span id="authname"></span><div class="navw"><button type="button" id="navbtn" aria-haspopup="true" aria-expanded="false">Menü <span aria-hidden="true">&#9662;</span></button><div id="navmenu" hidden><div class="mgrp"><span class="mg">Live</span><a href="/">Tagger</a><a href="/handy">Handy-Tagger</a><a href="/kommentator">Kommentator</a><a href="/sponsoren" class="cur">Sponsoren</a></div><div class="mgrp"><span class="mg">Clips</span><a href="/replays">Replay-Editor</a><a href="/highlights">Highlight-Editor</a></div><div class="mgrp"><span class="mg">Stream und Social</span><a href="/stream">Stream</a></div><div class="mgrp"><span class="mg">Spiel und Team</span><a href="/trainer">Analyse</a><a href="/vereine">Mannschaften</a></div><div class="mgrp"><span class="mg">System</span><a href="/technik">Technik</a><a href="/sicherung">Sicherung</a><a href="/anleitung">Anleitung</a></div><div class="mgrp acc"><a href="/settings" id="authset">Einstellungen</a><a id="authusers" href="/users" hidden>Benutzer</a><a href="#" id="authout">Abmelden</a><a href="#" id="authquit" data-quit>Programm beenden</a></div></div></div></div>
+</g></svg>Highlight Desk</span><span class="live" id="live"><i></i>AUF SENDUNG</span><div class="navw"><button type="button" id="navbtn" aria-haspopup="true" aria-expanded="false">Menü <span aria-hidden="true">&#9662;</span></button><div id="navmenu" hidden><div class="mgrp"><span class="mg">Live</span><a href="/">Tagger</a><a href="/handy">Handy-Tagger</a><a href="/kommentator">Kommentator</a><a href="/sponsoren" class="cur">Sponsoren</a></div><div class="mgrp"><span class="mg">Clips</span><a href="/replays">Replay-Editor</a><a href="/highlights">Highlight-Editor</a></div><div class="mgrp"><span class="mg">Stream und Social</span><a href="/stream">Stream</a></div><div class="mgrp"><span class="mg">Spiel und Team</span><a href="/trainer">Analyse</a><a href="/vereine">Mannschaften</a></div><div class="mgrp"><span class="mg">System</span><a href="/technik">Technik</a><a href="/sicherung">Sicherung</a><a href="/anleitung">Anleitung</a></div><div class="mgrp acc"><a href="/settings" id="authset">Einstellungen</a><a href="#" id="authquit" data-quit>Programm beenden</a></div></div></div></div>
 <div class="wrap">
 <h1>Sponsoren <a class="hq" href="/anleitung#t=Sponsoren%20einblenden" target="_blank" rel="noopener" title="Hilfe dazu in der Anleitung">?</a></h1>
 <p class="sub">Hier legst du Sponsoren an. Sie werden im Stream eingeblendet, zum Beispiel zwischen den Spielzügen oder in der Halbzeit. Feste Sponsoren laufen als kleiner Streifen mit.</p>
@@ -188,15 +188,13 @@ label.ck input{width:18px;height:18px;accent-color:var(--goal)}
   var KIND = {lower:'Streifen unten', corner:'Eckbanner', full:'Vollbild'}, USE = {any:'Überall', play:'Zwischen Spielzügen', half:'Halbzeit', manual:'Nur von Hand'};
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function toast(t){ var e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ e.classList.remove('on'); }, 2600); }
-  function post(u, b){ return fetch(u, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(b || {})}).then(function(r){
-    if(r.status === 401){ location.replace('/login?next=/sponsoren'); throw 0; } return r.json(); }); }
+  function post(u, b){ return fetch(u, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(b || {})}).then(function(r){ return r.json(); }); }
   function thumb(s){
     var url = s.logo ? '/sponsor-logo/' + s.id + '?v=' + (s.logoV || 0) : '';
     return '<div class="th ' + esc(s.bg || 'white') + '">' + (url ? '<img alt="" src="' + url + '">' : '<b>' + esc(s.name) + '</b>') + '</div>';
   }
   function load(){
-    return fetch('/api/sponsoren', {cache:'no-store'}).then(function(r){
-      if(r.status === 401){ location.replace('/login?next=/sponsoren'); throw 0; } return r.json(); }).then(function(d){ D = d; paint(); }).catch(function(){});
+    return fetch('/api/sponsoren', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ D = d; paint(); }).catch(function(){});
   }
   function paint(){
     var st = D.settings || {};
@@ -385,9 +383,8 @@ label.ck input{width:18px;height:18px;accent-color:var(--goal)}
   $('sSave').addEventListener('click', function(){ saveSet().then(function(){ toast('Einstellungen gespeichert'); }); });
   $('sAuto').addEventListener('change', function(){ saveSet().then(function(){ toast(D.settings.auto ? 'Automatik an' : 'Automatik aus'); }); });
   fetch('/api/auth', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(a){
-    $('authbar').hidden = false; $('authname').textContent = a.user || ''; if(a.role === 'admin' && $('authusers')) $('authusers').hidden = false;
+    $('authbar').hidden = false;
   }).catch(function(){ $('authbar').hidden = false; });
-  var lo = $('authout'); if(lo) lo.addEventListener('click', function(ev){ ev.preventDefault(); fetch('/api/logout', {method:'POST'}).then(function(){ location.replace('/login'); }); });
   load(); setInterval(function(){ if(document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; fetch('/api/sponsoren', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){ D.stats = d.stats; D.obs = d.obs; D.running = d.running; D.scenes = d.scenes; if(!sc) paint(); else scPaintList(); }).catch(function(){}); }, 8000);
 })();
 </script>

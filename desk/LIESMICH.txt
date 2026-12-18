@@ -281,7 +281,7 @@ NAME: Das Ereignis Schuss heisst jetzt ueberall Schuss aufs Tor (Tagger, Protoko
 
 ANALYSE FUER TRAINER: Neue Seite /trainer (Link Analyse in der Kopfleiste). Clips nach Team, Ereignis und Spieler filtern, mit Zeitlupe (0,25x, 0,5x), Bild fuer Bild, Schleife A bis B, Zoom, Zeichnen (Stift, Linie, Pfeil, Kreis), Bild speichern, Merkliste und Notizen (auf dem Geraet). Neue Rolle Trainer unter Benutzer: sieht nur diese Seite. Tablet im selben WLAN: Adresse des Rechners im Browser oeffnen (siehe Konsole beim Start).
 
-TRAINER OHNE LOGIN: Die Seite /trainer ist ohne Anmeldung erreichbar (Tablet im WLAN, Adresse des Rechners plus /trainer). Alles andere bleibt geschuetzt. Abschalten: in config.json "trainer_open": false, dann ist ein Login mit Rolle Trainer noetig. Der Kopfbereich mit Teams entfaellt.
+TRAINER SEITE: Die Seite /trainer ist ohne Anmeldung erreichbar (Tablet im WLAN, Adresse des Rechners plus /trainer).
 
 TRAINER LAYOUT: Die Analyse Seite fuellt genau den Bildschirm (kein Scrollen). Video passt sich der Groesse an, Bedienung liegt darunter, Zeichenwerkzeuge und Notiz als Einblendung im Bild. Nur die Clipliste scrollt.
 

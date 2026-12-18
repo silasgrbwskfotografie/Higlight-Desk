@@ -3314,7 +3314,6 @@ OBS = None
 # ----------------------------------------------------------------------------
 # HTTP-Server
 # ----------------------------------------------------------------------------
-TRAINER_GET = {"/trainer", "/login", "/api/auth", "/state", "/api/replay/list", "/api/clip", "/api/replays", "/favicon.ico", "/logo/h", "/logo/a", "/time"}
 # Module, die sich einzeln abschalten lassen: (Schluessel, Name, Art, config Schluessel)
 MODULES = [
     ("replays", "Replay-Editor", "page", "/replays"),
@@ -5500,10 +5499,8 @@ def sd_command(parts):
     return True, "ok"
 
 
-PAGES = {"/": "tagger.html", "/tagger": "tagger.html", "/scoreboard": "scoreboard.html", "/info": "info.html", "/login": "login.html", "/users": "users.html", "/fx": "fx.html", "/replays": "replays.html", "/highlights": "highlights.html", "/export": "export.html", "/trainer": "trainer.html", "/anleitung": "anleitung.html", "/handy": "handy.html", "/sicherung": "sicherung.html", "/vereine": "vereine.html", "/kommentator": "kommentator.html", "/sponsoren": "sponsoren.html", "/technik": "technik.html", "/sponsor": "sponsor.html", "/kommentar": "kommentator.html", "/vorbereitung": "vorbereitung.html", "/stream": "stream.html", "/analyse": "analyse.html", "/settings": "tagger.html"}
+PAGES = {"/": "tagger.html", "/tagger": "tagger.html", "/scoreboard": "scoreboard.html", "/info": "info.html", "/fx": "fx.html", "/replays": "replays.html", "/highlights": "highlights.html", "/export": "export.html", "/trainer": "trainer.html", "/anleitung": "anleitung.html", "/handy": "handy.html", "/sicherung": "sicherung.html", "/vereine": "vereine.html", "/kommentator": "kommentator.html", "/sponsoren": "sponsoren.html", "/technik": "technik.html", "/sponsor": "sponsor.html", "/kommentar": "kommentator.html", "/vorbereitung": "vorbereitung.html", "/stream": "stream.html", "/analyse": "analyse.html", "/settings": "tagger.html"}
 # Ohne Anmeldung erreichbar: Login und die Overlays fuer OBS (die laden nur Anzeige und Stand)
-TRAINER_OPEN = True
-TRAINER_PUBLIC = {"/trainer", "/trainer.webmanifest", "/trainer-icon.png", "/api/replay/list", "/api/clip", "/api/replays"}
 TLS_CTX = None
 ZERT_HTML = """<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Handy sicher verbinden | Highlight Desk</title>
 <style>body{margin:0;background:#0b0f0d;color:#eef2ef;font:16px/1.5 system-ui,sans-serif}.w{max-width:620px;margin:0 auto;padding:18px 16px 40px}h1{font-size:1.4rem}h2{font-size:1.05rem;margin:22px 0 6px;color:#3ddc84}.c{background:#151b18;border:1px solid #2a352e;border-radius:14px;padding:14px 16px;margin:12px 0}a.b{display:block;text-align:center;background:#1fb85a;color:#04120a;font-weight:800;text-decoration:none;border-radius:12px;padding:16px;margin:14px 0}ol{padding-left:20px;margin:6px 0}li{margin:4px 0}small{color:#9aa8a0}code{background:#0b0f0d;padding:2px 6px;border-radius:6px}</style></head><body><div class="w">
@@ -5515,94 +5512,6 @@ ZERT_HTML = """<!doctype html><html lang="de"><head><meta charset="utf-8"><meta 
 <p><small>Diese Seite erreichst du immer unter <code>http://__HOST__/zertifikat</code>. Ohne Zertifikat funktioniert alles trotzdem, der Browser warnt nur und du kannst mit "Erweitert" und "Weiter" fortfahren.</small></p>
 </div></body></html>"""
 
-
-PUBLIC_GET = {"/api/alive", "/ca.crt", "/zertifikat", "/trainer.webmanifest", "/trainer-icon.png", "/analyse", "/api/analyse", "/api/analyse/frame", "/api/aclip", "/login", "/api/auth", "/scoreboard", "/info", "/fx", "/api/fx", "/api/lineup", "/sponsor", "/api/sponsor", "/time", "/state", "/logo/h", "/logo/a", "/favicon.ico"}
-
-
-# ---------------------------------------------------------------- Benutzer und Anmeldung
-USERS_PATH = os.path.join(DATA_DIR, "users.json")
-USERS_LOCK = threading.Lock()
-USERS = {}      # kleingeschriebener Name -> {name, salt, hash, role}
-SESSIONS = {}   # SHA-256 des Tokens -> {user, exp, saved}; nie das Token selbst, es landet in sessions.json
-SESSIONS_PATH = os.path.join(DATA_DIR, "sessions.json")
-SESS_LOCK = threading.Lock()
-FAILS = {}      # (ip, name) -> [Zeitstempel]
-COOKIE = "hd_session"
-SESSION_SECS = 7 * 24 * 3600
-NAME_RE = re.compile(r"^[A-Za-z0-9ÄÖÜäöüß_. -]{2,32}$")
-
-
-def hash_pw(pw, salt):
-    return hashlib.pbkdf2_hmac("sha256", pw.encode("utf-8"), salt, 200000).hex()
-
-
-def load_users():
-    USERS.clear()
-    try:
-        with open(USERS_PATH, "r", encoding="utf-8") as f:
-            for u in json.load(f):
-                USERS[u["name"].lower()] = {"name": u["name"], "salt": u["salt"], "hash": u["hash"], "role": u.get("role", "operator")}
-    except (OSError, ValueError, KeyError):
-        pass
-
-
-def save_users():
-    os.makedirs(DATA_DIR, exist_ok=True)
-    tmp = USERS_PATH + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(list(USERS.values()), f, indent=1, ensure_ascii=False)
-    os.replace(tmp, USERS_PATH)
-
-
-def make_user(name, pw, role):
-    salt = secrets.token_bytes(16)
-    return {"name": name, "salt": salt.hex(), "hash": hash_pw(pw, salt), "role": role}
-
-
-def check_pw(u, pw):
-    import hmac
-    return hmac.compare_digest(hash_pw(pw, bytes.fromhex(u["salt"])), u["hash"])
-
-
-def admin_count():
-    return sum(1 for u in USERS.values() if u["role"] == "admin")
-
-
-def sess_key(tok):
-    return hashlib.sha256(tok.encode("utf-8")).hexdigest()
-
-
-def save_sessions():
-    """Anmeldungen merken, damit man nach Neustart oder Update angemeldet bleibt. Nur mit SESS_LOCK aufrufen."""
-    now = time.time()
-    for v in SESSIONS.values():
-        v["saved"] = now
-    try:
-        os.makedirs(DATA_DIR, exist_ok=True)
-        with open(SESSIONS_PATH + ".tmp", "w", encoding="utf-8") as f:
-            json.dump({k: {"user": v["user"], "exp": v["exp"]} for k, v in SESSIONS.items() if v["exp"] > now}, f)
-        os.replace(SESSIONS_PATH + ".tmp", SESSIONS_PATH)
-    except OSError as e:
-        print("Anmeldungen konnten nicht gespeichert werden:", e)
-
-
-def load_sessions():
-    try:
-        with open(SESSIONS_PATH, encoding="utf-8") as f:
-            d = json.load(f)
-        now = time.time()
-        with SESS_LOCK:
-            SESSIONS.update({str(k): {"user": str(v["user"]), "exp": min(float(v["exp"]), now + SESSION_SECS), "saved": now}
-                             for k, v in d.items() if float(v["exp"]) > now})
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        pass
-
-
-def drop_sessions(name):
-    with SESS_LOCK:
-        for t in [t for t, v in SESSIONS.items() if v["user"] == name.lower()]:
-            del SESSIONS[t]
-        save_sessions()
 
 
 class QuietServer(ThreadingHTTPServer):
@@ -5772,30 +5681,12 @@ class Handler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(body)
 
-    def _session(self):
-        # Seit 2.59.0 ohne Anmeldung: jedes Geraet im Netz ist Admin. Der alte Ablauf bleibt darunter stehen.
-        return {"name": "Highlight Desk", "role": "admin", "token": ""}
-        raw = self.headers.get("Cookie") or ""
-        tok = ""
-        for part in raw.split(";"):
-            k, _, v = part.strip().partition("=")
-            if k == COOKIE:
-                tok = v
-        if not tok:
-            return None
-        tok = sess_key(tok)
-        with SESS_LOCK:
-            se = SESSIONS.get(tok)
-            if not se or se["exp"] < time.time():
-                SESSIONS.pop(tok, None)
-                return None
-            se["exp"] = time.time() + SESSION_SECS
-            if se["exp"] - SESSION_SECS - se.get("saved", 0) > 86400:
-                save_sessions()
-            u = USERS.get(se["user"])
-        if not u:
-            return None
-        return {"name": u["name"], "role": u["role"], "token": tok}
+    def _json_body(self, body):
+        try:
+            d = json.loads(body or "{}")
+            return d if isinstance(d, dict) else {}
+        except ValueError:
+            return {}
 
     def _ip(self):
         return self.client_address[0]
@@ -5808,138 +5699,6 @@ class Handler(BaseHTTPRequestHandler):
             return ip == self.connection.getsockname()[0] or ip == "::ffff:" + self.connection.getsockname()[0]
         except (OSError, AttributeError):
             return False
-
-    def _login_ok(self, u):
-        tok = secrets.token_urlsafe(32)
-        with SESS_LOCK:
-            SESSIONS[sess_key(tok)] = {"user": u["name"].lower(), "exp": time.time() + SESSION_SECS}
-            save_sessions()
-        sec = "; Secure" if isinstance(self.request, ssl.SSLSocket) else ""
-        return {"Set-Cookie": "%s=%s; Path=/; HttpOnly; SameSite=Lax; Max-Age=%d%s" % (COOKIE, tok, SESSION_SECS, sec)}
-
-    def _json_body(self, body):
-        try:
-            d = json.loads(body or "{}")
-            return d if isinstance(d, dict) else {}
-        except ValueError:
-            return {}
-
-    def _auth_post(self, path, body, me):
-        """Anmeldung, Benutzerverwaltung. Gibt True zurueck, wenn die Anfrage behandelt wurde."""
-        d = self._json_body(body)
-        if path == "/api/setup":
-            with USERS_LOCK:
-                if USERS:
-                    self._send(403, json.dumps({"ok": False, "error": "Es gibt schon Benutzer."}))
-                elif not self._is_local():
-                    self._send(403, json.dumps({"ok": False, "error": "Die Ersteinrichtung geht nur am Laptop (localhost)."}))
-                else:
-                    name, pw = str(d.get("user", "")).strip(), str(d.get("password", ""))
-                    if not NAME_RE.match(name) or len(pw) < 8:
-                        self._send(400, json.dumps({"ok": False, "error": "Name 2 bis 32 Zeichen, Passwort mindestens 8 Zeichen."}))
-                    else:
-                        u = make_user(name, pw, "admin")
-                        USERS[name.lower()] = u
-                        save_users()
-                        self._send(200, json.dumps({"ok": True}), headers=self._login_ok(u))
-            return True
-        if path == "/api/login":
-            name, pw = str(d.get("user", "")).strip(), str(d.get("password", ""))
-            key = (self._ip(), name.lower())
-            now = time.time()
-            recent = [t for t in FAILS.get(key, []) if now - t < 300]
-            FAILS[key] = recent
-            if len(recent) >= 5:
-                self._send(429, json.dumps({"ok": False, "error": "Zu viele Versuche. Bitte 5 Minuten warten."}))
-                return True
-            u = USERS.get(name.lower())
-            good = check_pw(u, pw) if u else (hash_pw(pw, b"x" * 16) and False)
-            if not good:
-                recent.append(now)
-                time.sleep(0.6)
-                self._send(401, json.dumps({"ok": False, "error": "Benutzer oder Passwort falsch."}))
-            else:
-                FAILS.pop(key, None)
-                self._send(200, json.dumps({"ok": True, "user": u["name"], "role": u["role"]}), headers=self._login_ok(u))
-            return True
-        if path == "/api/logout":
-            if me:
-                with SESS_LOCK:
-                    SESSIONS.pop(me["token"], None)
-                    save_sessions()
-            self._send(200, json.dumps({"ok": True}), headers={"Set-Cookie": "%s=; Path=/; HttpOnly; Max-Age=0" % COOKIE})
-            return True
-        if path == "/api/password":
-            u = USERS.get(me["name"].lower())
-            new = str(d.get("new", ""))
-            if not check_pw(u, str(d.get("old", ""))):
-                self._send(400, json.dumps({"ok": False, "error": "Das alte Passwort stimmt nicht."}))
-            elif len(new) < 8:
-                self._send(400, json.dumps({"ok": False, "error": "Das neue Passwort braucht mindestens 8 Zeichen."}))
-            else:
-                with USERS_LOCK:
-                    USERS[u["name"].lower()] = make_user(u["name"], new, u["role"])
-                    save_users()
-                drop_sessions(u["name"])
-                self._send(200, json.dumps({"ok": True}), headers=self._login_ok(USERS[u["name"].lower()]))
-            return True
-        if path.startswith("/api/users"):
-            if me["role"] != "admin":
-                self._send(403, json.dumps({"ok": False, "error": "Nur fuer Admins."}))
-                return True
-            name = str(d.get("name", "")).strip()
-            key = name.lower()
-            err = ""
-            with USERS_LOCK:
-                if path == "/api/users":
-                    pw, role = str(d.get("password", "")), d.get("role") if d.get("role") in ("admin", "operator", "trainer") else "operator"
-                    if not NAME_RE.match(name):
-                        err = "Name: 2 bis 32 Zeichen (Buchstaben, Zahlen, Leerzeichen, . _ -)."
-                    elif key in USERS:
-                        err = "Den Benutzer gibt es schon."
-                    elif len(pw) < 8:
-                        err = "Das Passwort braucht mindestens 8 Zeichen."
-                    else:
-                        USERS[key] = make_user(name, pw, role)
-                elif path == "/api/users/update":
-                    u = USERS.get(key)
-                    if not u:
-                        err = "Benutzer nicht gefunden."
-                    else:
-                        role = d.get("role")
-                        pw = str(d.get("password", ""))
-                        if role in ("admin", "operator", "trainer") and role != u["role"]:
-                            if u["role"] == "admin" and admin_count() <= 1:
-                                err = "Es muss mindestens ein Admin bleiben."
-                            else:
-                                u["role"] = role
-                        if not err and pw:
-                            if len(pw) < 8:
-                                err = "Das Passwort braucht mindestens 8 Zeichen."
-                            else:
-                                USERS[key] = make_user(u["name"], pw, u["role"])
-                                drop_sessions(u["name"])
-                elif path == "/api/users/delete":
-                    u = USERS.get(key)
-                    if not u:
-                        err = "Benutzer nicht gefunden."
-                    elif key == me["name"].lower():
-                        err = "Du kannst dich nicht selbst loeschen."
-                    elif u["role"] == "admin" and admin_count() <= 1:
-                        err = "Es muss mindestens ein Admin bleiben."
-                    else:
-                        del USERS[key]
-                        drop_sessions(name)
-                else:
-                    err = "Unbekannt."
-                if not err:
-                    save_users()
-            if err:
-                self._send(400, json.dumps({"ok": False, "error": err}))
-            else:
-                self._send(200, json.dumps({"ok": True}))
-            return True
-        return False
 
     def _obs_payload(self):
         if OBS is None:
@@ -6009,20 +5768,7 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/login", "/users"):
             self._send(302, b"", "text/plain", headers={"Location": "/"})
             return
-        me = self._session()
-        if path not in PUBLIC_GET and not path.startswith("/sponsor-logo/") and not (TRAINER_OPEN and path in TRAINER_PUBLIC) and not me:
-            if path in PAGES or path == "/users":
-                self._send(302, b"", "text/plain", headers={"Location": "/login?next=" + path})
-            else:
-                self._send(401, json.dumps({"ok": False, "error": "Nicht angemeldet"}))
-            return
-        if me and me["role"] == "trainer" and path not in TRAINER_GET:
-            if path in PAGES or path == "/users":
-                self._send(302, b"", "text/plain", headers={"Location": "/trainer"})
-            else:
-                self._send(403, json.dumps({"ok": False, "error": "Fuer Trainer nicht freigegeben."}))
-            return
-        if path in ("/", "/tagger") and me and me["role"] in ("admin", "operator") and PREP_PENDING[0] and not CFG.get("demo"):
+        if path in ("/", "/tagger") and PREP_PENDING[0] and not CFG.get("demo"):
             ua = (self.headers.get("User-Agent") or "").lower()
             if not any(k in ua for k in ("mobi", "android", "iphone", "ipad")):
                 PREP_PENDING[0] = False
@@ -6045,14 +5791,7 @@ class Handler(BaseHTTPRequestHandler):
             except OSError:
                 self._send(404, "Kein Zertifikat vorhanden", "text/plain; charset=utf-8")
         elif path == "/api/auth":
-            self._send(200, json.dumps({"user": me["name"] if me else None, "role": me["role"] if me else None,
-                                        "setup": (not USERS) and self._is_local(), "nousers": not USERS, "version": VERSION}))
-        elif path == "/api/users":
-            if me["role"] != "admin":
-                self._send(403, json.dumps({"ok": False, "error": "Nur fuer Admins."}))
-            else:
-                with USERS_LOCK:
-                    self._send(200, json.dumps([{"name": u["name"], "role": u["role"]} for u in USERS.values()]))
+            self._send(200, json.dumps({"version": VERSION}))
         elif path == "/trainer.webmanifest":
             self._send(200, json.dumps({"name": "Highlight Desk Analyse", "short_name": "Analyse", "start_url": "/trainer", "scope": "/",
                                         "display": "fullscreen", "orientation": "any", "background_color": "#0a0e0c", "theme_color": "#0a0e0c",
@@ -6119,7 +5858,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, json.dumps({"alive": time.time() - TAGGER_SEEN[0] < 6, "pending": pend, "now": now_ms()}))
         elif path == "/api/transfer/export":
             q = parse_qs(urlparse(self.path).query)
-            ws = (q.get("settings") or ["0"])[0] == "1" and bool(me and me["role"] == "admin")
+            ws = (q.get("settings") or ["0"])[0] == "1"
             self._send(200, transfer_build(ws), "application/octet-stream", headers={"Content-Disposition": 'attachment; filename="Highlight-Desk-Export-%s.hdexport"' % time.strftime("%Y-%m-%d")})
         elif path == "/api/backups":
             self._send(200, json.dumps({"items": list_backups()}))
@@ -6134,18 +5873,13 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self._send(400, "", "text/plain")
         elif path == "/api/sd":
-            if not (me and me["role"] == "admin"):
-                self._send(403, json.dumps({"ok": False, "error": "Nur fuer Admins."}))
-            else:
-                pgs = sd_pages()
-                allk = [k for p in pgs for k in p["keys"] if k["kind"] != "back"]
-                n_ic = sum(1 for k in allk if os.path.isfile(os.path.join(BASE, "streamdeck", sd_icon(k) + ".png")))
-                self._send(200, json.dumps({"token": sd_token(), "icons": n_ic, "keys": len(allk), "pages": pgs}), headers={"Cache-Control": "no-store"})
+            pgs = sd_pages()
+            allk = [k for p in pgs for k in p["keys"] if k["kind"] != "back"]
+            n_ic = sum(1 for k in allk if os.path.isfile(os.path.join(BASE, "streamdeck", sd_icon(k) + ".png")))
+            self._send(200, json.dumps({"token": sd_token(), "icons": n_ic, "keys": len(allk), "pages": pgs}), headers={"Cache-Control": "no-store"})
         elif path == "/api/sd/profile":
             tk = sd_token()
-            if not (me and me["role"] == "admin"):
-                self._send(403, json.dumps({"ok": False, "error": "Nur fuer Admins."}))
-            elif not tk:
+            if not tk:
                 self._send(400, json.dumps({"ok": False, "error": "Bitte zuerst einen Zugang erzeugen."}))
             else:
                 host = (self.headers.get("Host") or "").strip()
@@ -6156,15 +5890,10 @@ class Handler(BaseHTTPRequestHandler):
                     base = "http://localhost:%s" % CFG.get("port", 8765)
                 self._send(200, sd_profile(base, tk), "application/octet-stream", headers={"Content-Disposition": 'attachment; filename="Highlight-Desk-Football.streamDeckProfile"', "Cache-Control": "no-store"})
         elif path == "/api/hub":
-            if not (me and me["role"] == "admin"):
-                self._send(403, json.dumps({"ok": False, "error": "Nur fuer Admins."}))
-            else:
-                self._send(200, json.dumps(hub_public()))
+            self._send(200, json.dumps(hub_public()))
         elif path == "/api/hub/games":
             d = hub_settings()
-            if not me:
-                self._send(403, json.dumps({"ok": False, "error": "Nicht angemeldet."}))
-            elif not (d["url"] and d["token"]):
+            if not (d["url"] and d["token"]):
                 self._send(200, json.dumps({"ok": False, "error": "Adresse und Token fehlen noch."}))
             else:
                 code, r = _hub_call(d, "GET", "/live/games")
@@ -6373,27 +6102,18 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_clip(fp)
         elif path == "/api/modules":
             ms = modules_state()
-            self._send(200, json.dumps({"modules": ms, "admin": bool(me and me["role"] == "admin"),
+            self._send(200, json.dumps({"modules": ms, "admin": True,
                                         "items": [{"key": k, "name": n, "kind": kd} for k, n, kd, _r in MODULES]}))
         elif path == "/api/obs/ws":
-            if not me or me["role"] != "admin":
-                self._send(403, json.dumps({"ok": False, "error": "Nur fuer Admins."}))
-            else:
-                oc = CFG.get("obs") or {}
-                self._send(200, json.dumps({"ok": True, "password": str(oc.get("password", "")), "port": int(oc.get("port", 4455) or 4455),
-                                            "connected": bool(OBS is not None and OBS.connected), "enabled": bool(oc.get("enabled", True))}))
+            oc = CFG.get("obs") or {}
+            self._send(200, json.dumps({"ok": True, "password": str(oc.get("password", "")), "port": int(oc.get("port", 4455) or 4455),
+                                        "connected": bool(OBS is not None and OBS.connected), "enabled": bool(oc.get("enabled", True))}))
         elif path == "/api/folders/list":
-            if not me or me["role"] != "admin":
-                self._send(403, json.dumps({"ok": False, "error": "Nur fuer Admins."}))
-            else:
-                qs = parse_qs(urlparse(self.path).query)
-                self._send(200, json.dumps(folders_list((qs.get("path") or [""])[0])))
+            qs = parse_qs(urlparse(self.path).query)
+            self._send(200, json.dumps(folders_list((qs.get("path") or [""])[0])))
         elif path == "/api/folders":
-            if not me or me["role"] != "admin":
-                self._send(403, json.dumps({"ok": False, "error": "Nur fuer Admins."}))
-            else:
-                st_ = folders_state(); st_["ok"] = True
-                self._send(200, json.dumps(st_))
+            st_ = folders_state(); st_["ok"] = True
+            self._send(200, json.dumps(st_))
         elif path == "/api/trim/ok":
             self._send(200, json.dumps(dict(ffmpeg_info(), ffmpeg=bool(find_ffmpeg()))))
         elif path == "/api/trim":
@@ -6536,19 +6256,9 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         length = int(self.headers.get("Content-Length") or 0)
         if path == "/api/fix":
-            me0 = self._session()
-            if not me0 or me0["role"] == "trainer":
-                self.close_connection = True
-                self._send(401, json.dumps({"ok": False}))
-                return
             self._fix_video(length)
             return
         if path == "/api/viewer/upload":
-            me0 = self._session()
-            if not me0 or me0["role"] == "trainer":
-                self.close_connection = True
-                self._send(401, json.dumps({"ok": False}))
-                return
             q0 = urllib.parse.parse_qs(self.path.split("?", 1)[1]) if "?" in self.path else {}
             nm = os.path.basename((q0.get("name") or [""])[0]).strip().strip(".")
             nm = re.sub(r'[\\/:*?"<>|]', "_", nm)
@@ -6577,13 +6287,6 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(500, json.dumps({"ok": False, "error": str(e)}))
             return
         body = self.rfile.read(length).decode("utf-8") if length else ""
-        me = self._session()
-        if me and me["role"] == "trainer" and path not in ("/api/logout", "/api/password"):
-            self._send(403, json.dumps({"ok": False, "error": "Fuer Trainer nicht freigegeben."}))
-            return
-        if path in ("/api/login", "/api/setup"):
-            self._auth_post(path, body, me)
-            return
         if path == "/api/alive":
             q = parse_qs(urlparse(self.path).query)
             ua = (self.headers.get("User-Agent") or "").lower()
@@ -6591,16 +6294,7 @@ class Handler(BaseHTTPRequestHandler):
                 alive_ping((q.get("id") or [""])[0][:40], bool(q.get("bye")))
             self._send(200, b"{}")
             return
-        if not me:
-            self._send(401, json.dumps({"ok": False, "error": "Nicht angemeldet"}))
-            return
-        if path in ("/api/logout", "/api/password") or path.startswith("/api/users"):
-            self._auth_post(path, body, me)
-            return
         if path == "/api/obs/ws":
-            if me["role"] != "admin":
-                self._send(403, json.dumps({"ok": False, "error": "Nur fuer Admins."}))
-                return
             d = self._json_body(body)
             pw = str(d.get("password", "")).strip()
             try:
@@ -6617,26 +6311,17 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, json.dumps({"ok": ok, "error": err, "obsFileWritten": wrote}))
             return
         if path == "/api/folders/mkdir":
-            if me["role"] != "admin":
-                self._send(403, json.dumps({"ok": False, "error": "Nur fuer Admins."}))
-                return
             d = self._json_body(body)
             okm, errm = folders_mkdir(d.get("path"), d.get("name"))
             self._send(200, json.dumps({"ok": okm, "error": errm}))
             return
         if path == "/api/folders":
-            if me["role"] != "admin":
-                self._send(403, json.dumps({"ok": False, "error": "Nur fuer Admins."}))
-                return
             d = self._json_body(body)
             ok, err, moved = folders_save(d.get("replay"), d.get("record"), bool(d.get("move")))
             st_ = folders_state(); st_.update({"ok": ok, "error": err, "moved": moved})
             self._send(200, json.dumps(st_))
             return
         if path == "/api/modules":
-            if me["role"] != "admin":
-                self._send(403, json.dumps({"ok": False, "error": "Nur fuer Admins."}))
-                return
             try:
                 d = json.loads(body or b"{}")
             except ValueError:
@@ -6766,9 +6451,6 @@ class Handler(BaseHTTPRequestHandler):
                 err = str(e)
             self._send(200, json.dumps({"ok": ok, "error": err}))
         elif path == "/api/shutdown":
-            if me["role"] != "admin" and not self._is_local():
-                self._send(403, json.dumps({"ok": False, "error": "Nur fuer Admins oder direkt am Laptop."}))
-                return
             d = self._json_body(body)
             nm, rec_stopped = graceful_shutdown("angefordert", bool(d.get("stopRecording")))
             self._send(200, json.dumps({"ok": True, "backup": nm, "recordingStopped": rec_stopped}))
@@ -6777,31 +6459,19 @@ class Handler(BaseHTTPRequestHandler):
             ok, err, data = fussballde_fetch(d.get("url"), d.get("html") or "")
             self._send(200, json.dumps({"ok": ok, "error": err, "data": data}))
         elif path == "/api/sd/new":
-            if not (me and me["role"] == "admin"):
-                self._send(403, json.dumps({"ok": False, "error": "Nur fuer Admins."}))
-            else:
-                t = secrets.token_hex(12)
-                sd_token_set(t)
-                self._send(200, json.dumps({"ok": True, "token": t}))
+            t = secrets.token_hex(12)
+            sd_token_set(t)
+            self._send(200, json.dumps({"ok": True, "token": t}))
         elif path == "/api/sd/off":
-            if not (me and me["role"] == "admin"):
-                self._send(403, json.dumps({"ok": False, "error": "Nur fuer Admins."}))
-            else:
-                sd_token_set("")
-                self._send(200, json.dumps({"ok": True, "token": ""}))
+            sd_token_set("")
+            self._send(200, json.dumps({"ok": True, "token": ""}))
         elif path == "/api/hub/select":
-            if not me:
-                self._send(403, json.dumps({"ok": False, "error": "Nicht angemeldet."}))
-            else:
-                x = self._json_body(body)
-                dd_, err_ = hub_settings_save({"game_id": x.get("game_id"), "us_side": x.get("us_side")})
-                self._send(200, json.dumps({"ok": dd_ is not None, "error": err_}))
+            x = self._json_body(body)
+            dd_, err_ = hub_settings_save({"game_id": x.get("game_id"), "us_side": x.get("us_side")})
+            self._send(200, json.dumps({"ok": dd_ is not None, "error": err_}))
         elif path == "/api/hub/save":
-            if not (me and me["role"] == "admin"):
-                self._send(403, json.dumps({"ok": False, "error": "Nur fuer Admins."}))
-            else:
-                dd_, err_ = hub_settings_save(self._json_body(body))
-                self._send(200, json.dumps({"ok": dd_ is not None, "error": err_, "hub": hub_public()}))
+            dd_, err_ = hub_settings_save(self._json_body(body))
+            self._send(200, json.dumps({"ok": dd_ is not None, "error": err_, "hub": hub_public()}))
         elif path == "/api/cam/settings":
             d_, err_ = cam_settings_save(self._json_body(body))
             self._send(200, json.dumps({"ok": d_ is not None, "error": err_}))
@@ -6823,7 +6493,7 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/transfer/import":
             d0 = self._json_body(body)
             self._send(200, json.dumps(transfer_import(d0.get("data") or "", "replace" if d0.get("mode") == "replace" else "merge",
-                                                       bool(d0.get("settings")) and me["role"] == "admin")))
+                                                       bool(d0.get("settings")))))
         elif path == "/api/sponsoren/save":
             self._send(200, json.dumps({"ok": True, "sponsor": sponsor_save(self._json_body(body))}))
         elif path == "/api/sponsoren/delete":
@@ -6874,12 +6544,8 @@ class Handler(BaseHTTPRequestHandler):
             cur, ok = kom_apply(self._json_body(body))
             self._send(200, json.dumps({"ok": ok, "data": cur}))
         elif path == "/api/update/install":
-            me_ = self._session()
-            if not me_ or me_["role"] != "admin":
-                self._send(403, json.dumps({"ok": False, "error": "Nur Admins dürfen aktualisieren."}))
-            else:
-                ok_, err_ = update_install()
-                self._send(200, json.dumps({"ok": ok_, "error": err_, "restart": ok_}))
+            ok_, err_ = update_install()
+            self._send(200, json.dumps({"ok": ok_, "error": err_, "restart": ok_}))
         elif path == "/api/update/check":
             update_check()
             with UPD_LOCK:
@@ -7197,7 +6863,7 @@ def lan_ip_wait(sec=12):
     return ip
 
 
-VERSION = "2.59.0"
+VERSION = "2.59.2"
 
 
 def setup_hidden_log():
@@ -7377,7 +7043,7 @@ def obs_autostart(oc):
 
 
 def main():
-    global OBS, TRAINER_OPEN
+    global OBS
     setup_hidden_log()
     cfg = load_config()
     if cfg.get("demo"):  # Demo: immer nur http://localhost, nie die eigene Domain oder Webseite
@@ -7388,10 +7054,7 @@ def main():
         if cfg.get("open_browser", True):
             (open_app_window if cfg.get("app_window", False) else webbrowser.open)(desk_url(cfg, cfg["port"]))
         return
-    TRAINER_OPEN = bool(cfg.get("trainer_open", True))
     load_state()
-    load_users()
-    load_sessions()
     CRASH["pending"] = os.path.exists(RUN_FLAG) and _ev_count(STATE_TEXT) > 0
     CRASH["events"] = _ev_count(STATE_TEXT)
     try:
@@ -7436,8 +7099,6 @@ def main():
         else:
             print(" Tagger (Handy):   %s://%s:%d/" % ("https" if TLS_CTX is not None else "http", ip, port))
     print(" Scoreboard (OBS): http://localhost:%d/scoreboard" % port)
-    if not USERS:
-        print(" Ersteinrichtung: Tagger am Laptop oeffnen und den Admin anlegen.")
     print(" Zum Beenden dieses Fenster schliessen oder Strg+C druecken.")
     print("-" * 60)
 

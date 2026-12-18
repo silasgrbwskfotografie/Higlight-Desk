@@ -4,6 +4,20 @@ Neueste Version oben. Grosse Spruenge (2.0.0 usw.) nur bei neuen Funktionen, die
 Alles andere zaehlt an den hinteren Zahlen hoch (1.0.1, 1.0.2 ...).
 
 
+Version 2.59.2  (18.12.2026)
+----------------------------
+- Aufgeräumt: Der alte Anmeldecode ist ganz entfernt. Es gibt keine Benutzer, Passwörter, Sitzungen und Rollen mehr, auch keine Anmelde und Benutzerseite. Das Programm ist dadurch um rund 400 Zeilen kleiner.
+- Die Dateien daten/users.json und daten/sessions.json älterer Installationen bleiben liegen und werden nicht mehr gelesen. Sie dürfen gelöscht werden.
+- In config.json wird "trainer_open" nicht mehr gebraucht, die Trainer Seite ist immer offen.
+- Geprüft: tests/test_update.py (Update ohne Anmeldung, Daten bleiben unverändert) und tests/test_finish.py, alle 17 Bedienseiten im Browser ohne Skriptfehler und ohne Reste von Abmelden oder Benutzer.
+- Nicht geprüft: in echtem OBS und mit Handy oder Tablet.
+
+Version 2.59.1  (18.12.2026)
+----------------------------
+- Fußball Scoreboard: Die Uhr ist kein weißer Block mehr, sondern sitzt dunkel in der Tafel. Darunter steht klein, was gerade läuft (1. HZ, Halbzeit, Endstand, Anpfiff folgt). Die Nachspielzeit bleibt gelb.
+- Geprüft im Browser: vor dem Spiel, 1. Halbzeit mit Nachspielzeit, Halbzeit, Endstand, helles Thema. Nichts läuft aus der Spalte.
+- Nicht geprüft: in echtem OBS.
+
 Version 2.59.0  (18.12.2026)
 ----------------------------
 - Geändert: Highlight Desk braucht keine Anmeldung mehr. Es öffnet sich direkt im Tagger, auf dem PC und auf jedem Gerät im WLAN. Alle haben volle Rechte.

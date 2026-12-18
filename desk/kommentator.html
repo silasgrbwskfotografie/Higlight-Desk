@@ -269,7 +269,7 @@ body.nocam #plist{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
       .catch(function(){ Object.keys(items).forEach(function(k){ if(!(k in dirty)) dirty[k] = items[k]; }); $('saved').textContent = 'Kein Server, versuche es gleich noch einmal'; sendTimer = setTimeout(flush, 4000); });
   }
   function loadNotes(){
-    fetch('/api/kommentator', {cache:'no-store'}).then(function(r){ if(r.status === 401){ location.replace('/login?next=/kommentator'); throw 0; } return r.json(); }).then(function(d){
+    fetch('/api/kommentator', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
       if(Object.keys(dirty).length) return;
       KD = d || {}; fillPads(); paintList();
     }).catch(function(){});
@@ -507,7 +507,6 @@ body.nocam #plist{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
   var lastVer = '', lastV = 0;
   function pollState(){
     fetch('/state', {cache:'no-store'}).then(function(r){
-      if(r.status === 401){ location.replace('/login?next=/kommentator'); throw 0; }
       var v = Number(r.headers.get('X-State-Ver')); if(v && v < lastV) throw 0; if(v) lastV = v;
       return r.text();
     }).then(function(t){

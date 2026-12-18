@@ -12,7 +12,7 @@ In Texten für Kunden und Social Media **keine Gedankenstriche (–)** verwenden
 
 | Ordner | Inhalt | Version | Quellcode |
 |---|---|---|---|
-| `desk/` | Highlight Desk Hauptprogramm: `start.py` (Python Server, nur Standardbibliothek) und alle HTML Seiten, OBS Theme in `obs-theme/`. Setup und ZIP bauen: `python desk/installer/build.py`. | 2.59.0 | Ja |
+| `desk/` | Highlight Desk Hauptprogramm: `start.py` (Python Server, nur Standardbibliothek) und alle HTML Seiten, OBS Theme in `obs-theme/`. Setup und ZIP bauen: `python desk/installer/build.py`. | 2.59.2 | Ja |
 | `desk/hd-tls.exe` | Erzeugt das lokale HTTPS Zertifikat (Go), muss neben start.py liegen. | | Nein, nur exe |
 | `cam/src/` | Highlight-Desk Cam Sender und Empfänger (Go, walk GUI, ffmpeg, eigene virtuelle Kamera `hdvcam`, NSIS Installer). Bauen: `cam/src/build.sh`. Doku in `cam/docs/`, Hilfsskripte in `cam/Hilfsskripte/`. ffmpeg (`third_party/ffmpeg/latest` und `7.1.1`) ist nicht im Repo. Raspberry Pi Empfänger: Code `cam/src/cmd/raspi`, Skripte und Anleitung `cam/raspi/` (Bauen: `cam/raspi/build.sh`). | 1.3.2 | Ja |
 | `viewer/src/` | Highlight Desk Viewer (Electron, Portable exe + Installer über NSIS, öffnet Viewer-Paket ZIP und `.hdspiel`, Nutzungshinweis). Doku in `viewer/docs/` (u. a. `hdspiel-Format.md`, `Entwicklung.md`). | 3.1.0 | Ja |
