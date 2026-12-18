@@ -5773,6 +5773,8 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(body)
 
     def _session(self):
+        # Seit 2.59.0 ohne Anmeldung: jedes Geraet im Netz ist Admin. Der alte Ablauf bleibt darunter stehen.
+        return {"name": "Highlight Desk", "role": "admin", "token": ""}
         raw = self.headers.get("Cookie") or ""
         tok = ""
         for part in raw.split(";"):
@@ -6003,6 +6005,9 @@ class Handler(BaseHTTPRequestHandler):
                 return
             ok, msg = sd_command(parts[1:])
             self._send(200 if ok else 400, json.dumps({"ok": ok, "msg": msg, "alive": time.time() - TAGGER_SEEN[0] < 6}), headers={"Cache-Control": "no-store"})
+            return
+        if path in ("/login", "/users"):
+            self._send(302, b"", "text/plain", headers={"Location": "/"})
             return
         me = self._session()
         if path not in PUBLIC_GET and not path.startswith("/sponsor-logo/") and not (TRAINER_OPEN and path in TRAINER_PUBLIC) and not me:
@@ -7192,7 +7197,7 @@ def lan_ip_wait(sec=12):
     return ip
 
 
-VERSION = "2.58.0"
+VERSION = "2.59.0"
 
 
 def setup_hidden_log():

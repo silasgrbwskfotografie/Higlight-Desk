@@ -4,6 +4,18 @@ Neueste Version oben. Grosse Spruenge (2.0.0 usw.) nur bei neuen Funktionen, die
 Alles andere zaehlt an den hinteren Zahlen hoch (1.0.1, 1.0.2 ...).
 
 
+Version 2.59.0  (18.12.2026)
+----------------------------
+- Geändert: Highlight Desk braucht keine Anmeldung mehr. Es öffnet sich direkt im Tagger, auf dem PC und auf jedem Gerät im WLAN. Alle haben volle Rechte.
+- Die Seiten Anmelden und Benutzer führen jetzt zum Tagger. Name, Abmelden und Benutzer sind aus dem Menü verschwunden.
+- Wichtig: Jeder im selben Netz kann jetzt Spielstand, Einblendungen, Einstellungen und Updates bedienen. Das WLAN also nur mit Passwort und nur für eigene Geräte betreiben.
+- Die Datei daten/users.json bleibt liegen, wird aber nicht mehr genutzt.
+- Fußball Scoreboard kleiner (etwa zwei Drittel) und ohne Highlight Desk Logo. Die Uhr steht links über beide Zeilen, die Nachspielzeit gelb darunter. Tor, Karte und Wechsel sind beim Fußball passend mit verkleinert.
+- Ereignisse stehen jetzt höchstens zu dritt untereinander: das zuerst gezeigte direkt unter der Anzeigetafel in voller Größe, das zweite etwas kleiner, das dritte noch kleiner. Ein viertes wartet, bis Platz frei wird. Gilt für alle Sportarten.
+- Zwei Karten können zugleich stehen, zum Beispiel Gelb und kurz danach Rot. Bisher hat die neue Karte die alte ersetzt.
+- Geprüft: Scoreboard im Prüfstand mit normalen, extremen und leeren Daten (66 Ansichten, nichts überlappt oder läuft aus dem Bild, bei vier Ereignissen drei sichtbar), alle Bedienseiten ohne Anmeldung im Browser geöffnet, Menü angesehen, tests/test_update.py (Update ohne Anmeldung) und tests/test_finish.py.
+- Nicht geprüft: in echtem OBS und mit Handy oder Tablet.
+
 Version 2.58.0  (17.12.2026)
 ----------------------------
 - Alle Einblendungen im Stream neu gestaltet, jetzt in einer gemeinsamen Form: dunkle Platten, Vereinsfarbe als Fläche, schräge Kanten, größere Schrift. Gelb steht für Zahlen und Zeiten.

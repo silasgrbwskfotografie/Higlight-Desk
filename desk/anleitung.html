@@ -121,11 +121,8 @@ figure.shot figcaption{color:var(--muted);font-size:.82rem;margin-top:5px}
       '5. Der Reihe nach: Anpfiff 1. Halbzeit, Halbzeitpfiff, Anpfiff 2. Halbzeit, Abpfiff. Dazwischen Tore, Karten und alle anderen Situationen antippen.',
       '6. Nach dem Spiel: Highlights und Reel erstellen. Zum Schluss im Menü "Programm beenden" (der Stand wird vorher gesichert).']},
   {g:'Start', t:'Anmelden, Benutzer und Rollen', k:'login anmeldung benutzer rollen admin bediener trainer passwort',
-   b:['Alles außer den OBS Overlays (/scoreboard und /info) und der Trainer Analyse braucht eine Anmeldung. Sie bleibt 7 Tage gültig.',
-      'Rollen: Admin (alles, auch Benutzer und Einstellungen), Bediener (Tagger und Editoren), Trainer (sieht nur die Analyse Seite).',
-      'Menü, Benutzer (nur Admin): Leute anlegen, Rolle ändern, Passwort zurücksetzen, löschen. Es bleibt immer mindestens ein Admin. Jeder kann sein eigenes Passwort ändern.',
-      'Nach 5 falschen Anmeldungen gibt es 5 Minuten Pause.',
-      'Admin Passwort vergessen: Datei daten/users.json löschen, Programm neu starten und den Admin neu anlegen.']},
+   b:['Seit Version 2.59.0 gibt es keine Anmeldung mehr. Highlight Desk öffnet sich direkt im Tagger, auf dem PC und auf jedem Gerät im WLAN.',
+      'Jedes Gerät im selben Netz kann alles bedienen: Spielstand, Einblendungen, Einstellungen und Updates. Das WLAN deshalb nur mit Passwort und nur für eigene Geräte nutzen.']},
   {g:'Start', t:'Adresse, Domain, Handy und Tablet', k:'adresse domain https zertifikat handy tablet wlan ip port 443',
    b:['Highlight Desk öffnet sich im Standard Browser. Die Adresse ist die IP des PCs oder, wenn eingerichtet, https://highlight-desk.silasgrbwskfotografie.de (ohne Portnummer).',
       'Handy und Tablet müssen im selben WLAN sein. Die Windows Firewall fragt beim ersten Start eventuell nach: Zugriff für private Netzwerke erlauben.',
@@ -309,7 +306,7 @@ figure.shot figcaption{color:var(--muted);font-size:.82rem;margin-top:5px}
     'Handy-Tagger': [['handy','Der Handy-Tagger: große Tasten für Heim und Gast.']],
     'Trainer-Analyse (Tablet)': [['trainer','Die Trainer-Analyse mit Filter links, Video in der Mitte und Werkzeugen darunter.']],
     'Sicherung und Ausfallschutz': [['sicherung','Die Sicherungsseite mit allen Ständen zum Wiederherstellen.']],
-    'Anmelden, Benutzer und Rollen': [['benutzer','Menü, Benutzer (nur Admin): Leute anlegen, Rolle ändern, Passwort zurücksetzen.']]
+    'Anmelden, Benutzer und Rollen': [['anmeldung','Keine Anmeldung mehr, jedes Gerät im WLAN darf alles.']]
   };
   S.forEach(function(x){ if(IMG[x.t]) x.img = IMG[x.t]; });
   function after(title, obj){ for(var i = 0; i < S.length; i++){ if(S[i].t === title){ S.splice(i + 1, 0, obj); return; } } S.push(obj); }

@@ -143,22 +143,10 @@ Spielzug-Clip (American Football): Direkt unter dem Livestream-Button steht "Spi
 
 ANMELDUNG UND BENUTZER
 ----------------------
-Der Tagger ist durch eine Anmeldung geschuetzt. Beim ersten Start oeffnest du
-http://localhost:8765/ am Laptop (nicht am Handy). Dort legst du den ersten Admin
-an (Name und Passwort mit mindestens 8 Zeichen).
-Danach meldest du dich auf jedem Geraet mit Benutzer und Passwort an. Die
-Anmeldung bleibt 7 Tage gueltig. Oben beim Tagger stehen dein Name, "Benutzer"
-(nur Admins) und "Abmelden".
-Unter "Benutzer" legt der Admin weitere Leute an, aendert Rollen (Bediener oder
-Admin), setzt Passwoerter zurueck und loescht Benutzer. Es bleibt immer
-mindestens ein Admin. Jeder kann sein eigenes Passwort aendern.
-Nach 5 falschen Anmeldungen gibt es 5 Minuten Pause.
-Ohne Anmeldung erreichbar sind nur die Overlays fuer OBS (/scoreboard und /info),
-damit OBS sie laden kann. Alles andere (Tagger, Steuerung von OBS) braucht die
-Anmeldung. Die Benutzer liegen in daten/users.json (Passwoerter nur als Hash).
-Passwort des Admins vergessen: Datei daten/users.json loeschen und neu starten,
-dann den Admin neu anlegen.
-Im OBS-Dock musst du dich einmal anmelden, danach merkt es sich das.
+Seit Version 2.59.0 gibt es keine Anmeldung mehr. Highlight Desk oeffnet sich
+direkt im Tagger, am PC und auf jedem Geraet im WLAN. Jedes Geraet im selben
+Netz darf alles bedienen (Spielstand, Einblendungen, Einstellungen, Updates).
+Das WLAN deshalb nur mit Passwort und nur fuer eigene Geraete betreiben.
 
 
 PROGRAMM STARTEN UND VERKNUEPFUNG

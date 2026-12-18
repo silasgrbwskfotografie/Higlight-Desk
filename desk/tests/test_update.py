@@ -1,4 +1,4 @@
-"""Test an einer Kopie mit nachgebautem GitHub: angemeldet bleiben, Update finden, kaputten Download ablehnen, installieren.
+"""Test an einer Kopie mit nachgebautem GitHub: ohne Anmeldung, Update finden, kaputten Download ablehnen, installieren.
 Aufruf: python desk/tests/test_update.py ORDNER   (ORDNER = installiertes oder entpacktes Highlight Desk, wird nicht veraendert)"""
 import hashlib
 import http.server
@@ -116,17 +116,9 @@ def main():
     p = start()
     try:
         wait(old)
-        _, ck = call("/api/login", {"user": "Test", "password": pw})
-        _, ck2 = call("/api/login", {"user": "Test", "password": pw})
-        assert ck and ck.split("=")[1] not in read("daten/sessions.json"), "Token steht im Klartext in sessions.json"
-        call("/api/logout", {}, ck2)
-        p.kill()
-        p.wait()
-        p = start()
-        wait(old)
-        assert call("/api/auth", cookie=ck)[0]["user"] == "Test", "nach Neustart abgemeldet"
-        assert call("/api/auth", cookie=ck2)[0]["user"] is None, "abgemeldete Sitzung lebt wieder"
-        print("ok  angemeldet bleiben")
+        ck = ""
+        assert call("/api/auth")[0]["role"] == "admin", "ohne Anmeldung kein Admin"
+        print("ok  ohne Anmeldung")
 
         r, _ = call("/api/update/check", {}, ck)
         assert r["latest"] == "9.10.0", r
@@ -141,7 +133,6 @@ def main():
         assert r["ok"], r
         p.wait(60)
         wait("9.10.0")
-        assert call("/api/auth", cookie=ck)[0]["user"] == "Test", "nach Update abgemeldet"
         assert read("daten/users.json") == users and "BOESE" not in read("config.json") and not os.path.exists(os.path.join(TMP, "boese.txt"))
         assert read("technik.html").endswith("<!-- neu -->") and os.path.isfile(os.path.join(APP, "daten", "backup", "programm-" + old, "start.py"))
         print("ok  Update installiert, neu gestartet, Daten unveraendert")

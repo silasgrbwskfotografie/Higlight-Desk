@@ -36,7 +36,7 @@ Installation nach `C:\Program Files`, Clips nach `Videos\Highlight Desk`, Spiela
 
 ### 2.58.0: Einblendungen neu gestaltet
 - Gleiche Gestaltung in `scoreboard.html`, `info.html`, `fx.html` und `sponsor.html`, die Farben stehen jeweils oben im CSS. Ohne `color-mix`, `scale:` und `translate:`, weil OBS 30 vermutlich einen älteren Browser mitbringt.
-- Scoreboard: Fußball gestapelt (Klasse `fu`), oben links. Handball (Klasse `hb`) oben mittig, Ereignisse als Karte oben links mit Serie und Wurfquote (`handballStats()`). American Football (Klasse `nfl`) unten mittig.
+- Scoreboard: Fußball gestapelt (Klasse `fu`), oben links, Einblendungen dort mit `ek()` auf 72 % verkleinert. Höchstens drei Ereignisse untereinander (100, 88, 78 %), siehe `stack()`; Karten haben zwei Plätze (`#kb`, `#kb2`). Handball (Klasse `hb`) oben mittig, Ereignisse als Karte oben links mit Serie und Wurfquote (`handballStats()`). American Football (Klasse `nfl`) unten mittig.
 - Prüfstand: `python desk/tests/einblendungen.py`, dann http://localhost:8798. Zeigt alle Einblendungen mit normalen, extremen und leeren Daten. Nach jeder Änderung an einer Einblendung dort ansehen.
 
 ### 2.57.0: Aufstellung im Stream
@@ -53,7 +53,7 @@ Installation nach `C:\Program Files`, Clips nach `Videos\Highlight Desk`, Spiela
 - `installer/setup.nsi` zeigt die Seiten, die Arbeit machen `install.ps1 -Setup` und `setup_config.py` (config.json, OBS, Zertifikat).
 - Test an einer Kopie: `python desk/tests/test_update.py desk`. `tests/test_setup.ps1` läuft nur auf dem GitHub Rechner.
 - `.github/workflows/desk-release.yml` baut und testet bei jedem Push auf `main` und legt bei einem Tag `desk-vX.Y.Z` das Release an.
-- Anmeldungen stehen als SHA-256 in `daten/sessions.json`.
+- Seit 2.59.0 ohne Anmeldung: `_session()` in start.py gibt immer einen Admin zurück, `/login` und `/users` leiten zum Tagger. Der alte Anmeldecode und `daten/users.json` sind noch da, werden aber nicht genutzt.
 
 ### 2.54.0: Updates über GitHub
 - Prüft beim Start und alle 6 Stunden die Releases `desk-vX.Y.Z` im öffentlichen Repo (2.54.0 selbst: die Tags), zeigt oben "Jetzt aktualisieren".

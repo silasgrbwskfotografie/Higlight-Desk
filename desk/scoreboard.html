@@ -35,19 +35,18 @@ html,body{margin:0;background:transparent;overflow:hidden;font-family:"Bahnschri
 .dd.on{display:flex}
 .dd b{font-size:30px;font-weight:700;letter-spacing:.04em}
 /* Fussball: gestapelt. Links Logo und Uhr, in der Mitte Wappen und Namen, rechts Vereinsfarbe und Tore */
-#sb.fu{grid-template:"c h hs" 66px "c a as" 66px / 176px auto auto}
-#sb.fu .clock{position:relative;display:block;padding:0;background:#f1f3f2;color:#0b100d;text-align:center}
-#sb.fu .clock::before{content:"";display:block;height:66px;background:#19b45a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='118 112 276 288' fill='%23fff'%3E%3Crect x='118' y='112' width='86' height='288' rx='22'/%3E%3Crect x='308' y='112' width='86' height='288' rx='22'/%3E%3Crect x='150' y='218' width='212' height='76' rx='38'/%3E%3Cpath d='M234 234v44l50-22z' fill='%2319b45a'/%3E%3C/svg%3E") center/auto 42px no-repeat}
-#sb.fu .clock .t{display:block;font-size:46px;line-height:66px}
-#sb.fu .clock .t small{position:absolute;left:0;right:0;top:0;height:66px;margin:0;padding:0;font-size:40px;line-height:66px}
+#sb.fu{grid-template:"c h hs" 46px "c a as" 46px / 104px auto auto}
+#sb.fu .clock{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:0;background:#f1f3f2;color:#0b100d}
+#sb.fu .clock .t{flex-direction:column;align-items:center;font-size:31px;line-height:1}
+#sb.fu .clock .t small{margin:5px 0 0;padding:2px 8px;font-size:21px}
 #sb.fu .clock .l{display:none}
-#sb.fu .team{background:var(--ink);color:var(--fg);clip-path:none;min-width:220px;max-width:480px}
+#sb.fu .team{background:var(--ink);color:var(--fg);clip-path:none;min-width:170px;max-width:360px}
 #sb.fu .team.a{box-shadow:inset 0 2px var(--ink2)}
-#sb.fu .tl{order:-1;width:78px;padding:6px 0 6px 16px;background:none;filter:drop-shadow(0 0 1px rgba(255,255,255,.9))}
-#sb.fu .tw{align-items:flex-start;text-align:left;padding:0 22px 0 18px}
-#sb.fu .tw>span:first-child{font-size:34px}
-#sb.fu .sc{min-width:106px;padding:0 14px 0 28px;background:#f1f3f2;color:#0b100d;font-size:56px;box-shadow:inset 14px 0 var(--home)}
-#sb.fu #as{box-shadow:inset 14px 0 var(--away),inset 0 3px #0b100d}
+#sb.fu .tl{order:-1;width:52px;padding:5px 0 5px 12px;background:none;filter:drop-shadow(0 0 1px rgba(255,255,255,.9))}
+#sb.fu .tw{align-items:flex-start;text-align:left;padding:0 16px 0 12px}
+#sb.fu .tw>span:first-child{font-size:24px}
+#sb.fu .sc{min-width:68px;padding:0 10px 0 20px;background:#f1f3f2;color:#0b100d;font-size:38px;box-shadow:inset 10px 0 var(--home)}
+#sb.fu #as{box-shadow:inset 10px 0 var(--away),inset 0 2px #0b100d}
 #sb.fu .sc.flash{animation-name:flashfu}
 @keyframes flashfu{0%,70%{background:#f2b705}}
 /* American Football: Logo, Name und Punkte auf der Vereinsfarbe, Timeouts senkrecht daneben, in der Mitte Viertel und Down */
@@ -137,6 +136,7 @@ html,body{margin:0;background:transparent;overflow:hidden;font-family:"Bahnschri
 <div class="ev" id="goal"><div class="gt" id="gt">TOR</div><div class="gb"><div class="gn" id="gn"></div><div class="gs" id="gs"></div></div><div class="gr" id="gr"></div></div>
 <div class="ev" id="wx"><div class="gt">WECHSEL</div><div class="gb"><div class="wl" id="wo"></div><div class="wl in" id="wi"></div></div><div class="gr" id="wm"></div></div>
 <div class="ev" id="kb"><div class="gt" id="kt">KARTE</div><div class="gb"><div class="gn" id="kn"></div><div class="gs" id="ks"></div></div><div class="gr" id="km"></div></div>
+<div class="ev" id="kb2"><div class="gt" id="kt2">KARTE</div><div class="gb"><div class="gn" id="kn2"></div><div class="gs" id="ks2"></div></div><div class="gr" id="km2"></div></div>
 <div class="ev" id="tob"><div class="gt" id="tot">TIMEOUT</div><div class="gb"><div class="gn" id="ton"></div><div class="gs" id="tos"></div></div><div class="gr" id="tom"></div></div>
 <div id="sb">
   <div class="team h"><img class="tl" id="hl" alt=""><span class="tw"><span id="hn">Heim</span></span></div>
@@ -165,8 +165,9 @@ html,body{margin:0;background:transparent;overflow:hidden;font-family:"Bahnschri
   if(P.get('awaycolor')) document.documentElement.style.setProperty('--away', '#' + P.get('awaycolor').replace('#',''));
 
   var sb = document.getElementById('sb');
-  var goalEl = document.getElementById('goal'), wxEl = document.getElementById('wx'), kbEl = document.getElementById('kb'), toEl = document.getElementById('tob'), EVS = [goalEl, wxEl, kbEl, toEl];
+  var goalEl = document.getElementById('goal'), wxEl = document.getElementById('wx'), kbEl = document.getElementById('kb'), toEl = document.getElementById('tob'), EVS = [goalEl, wxEl, kbEl, document.getElementById('kb2'), toEl];
   var GAP = 6, hz, onTop, side;
+  function ek(){ return sb.classList.contains('fu') ? .72 : 1; }   // Fussball: Einblendungen so klein wie die Tafel
   function place(p){
     pos = p; hz = p.charAt(1); if(hz !== 'l' && hz !== 'c') hz = 'r'; onTop = p.charAt(0) === 't'; side = onTop ? 'top' : 'bottom';
     [sb].concat(EVS).forEach(function(el){
@@ -174,7 +175,7 @@ html,body{margin:0;background:transparent;overflow:hidden;font-family:"Bahnschri
       st.transformOrigin = side + ' ' + (hz === 'l' ? 'left' : (hz === 'c' ? 'center' : 'right'));
       if(hz === 'c'){ st.left = st.right = '0'; st.margin = '0 auto'; } else st[hz === 'l' ? 'left' : 'right'] = margin + 'px';
       st[side] = margin + 'px';
-      if(el === sb) st.transform = 'scale(' + scale + ')'; else { st.setProperty('--s', scale); st.setProperty('--dy', onTop ? '-30px' : '30px'); }
+      if(el === sb) st.transform = 'scale(' + scale + ')'; else { st.setProperty('--s', scale * ek()); st.setProperty('--dy', onTop ? '-30px' : '30px'); }
     });
     barKey = '';
   }
@@ -185,13 +186,19 @@ html,body{margin:0;background:transparent;overflow:hidden;font-family:"Bahnschri
     var card = sb.classList.contains('hb'), free = card && hz === 'c' && onTop && (innerWidth - sb.offsetWidth * scale) / 2 > margin + 400 * scale + GAP;   // Handball Karte oben links neben der mittigen Leiste
     if(free) off = margin;
     EVS.forEach(function(el){
-      el.style.width = card ? '400px' : Math.max(nf ? 0 : 680, sb.offsetWidth) + 'px';
+      el.style.width = card ? '400px' : (ek() < 1 ? Math.max(600, sb.offsetWidth / ek()) : Math.max(nf ? 0 : 680, sb.offsetWidth)) + 'px';
       if(card && hz === 'c' && onTop){ el.style.left = margin + 'px'; el.style.right = 'auto'; el.style.margin = '0'; el.style.transformOrigin = 'top left'; }
       else if(hz !== 'c') el.style[hz === 'l' ? 'left' : 'right'] = margin + 'px';
     });
+    // hoechstens drei untereinander: das zuerst gezeigte direkt an der Leiste in voller Groesse, jedes weitere etwas kleiner
+    EVS.forEach(function(el){ el.style.visibility = ''; });
     EVS.filter(function(el){ return el.classList.contains('show'); })
       .sort(function(a, b){ return (shownSeq[a.id] || 0) - (shownSeq[b.id] || 0); })
-      .forEach(function(el){ el.style[side] = off + 'px'; off += (el.offsetHeight + GAP) * scale; });
+      .forEach(function(el, i){
+        var f = [1, .88, .78][i] || 0; el.style.setProperty('--s', scale * ek() * (f || 1));
+        if(!f){ el.style.visibility = 'hidden'; return; }
+        el.style[side] = off + 'px'; off += (el.offsetHeight * ek() * f + GAP) * scale;
+      });
     EVS.forEach(function(el){ fitLine(el.querySelector('.gn')); });
   }
   // Schrift verkleinern, bis der Text in die Zeile passt (danach kuerzt CSS mit ...)
@@ -412,29 +419,32 @@ html,body{margin:0;background:transparent;overflow:hidden;font-family:"Bahnschri
 
 
   // ---------- Einblendung Karten (wie Tor) ----------
-  var cardSeen = {}, kbCur = null, kbTimer = null;
-  function kbPaint(){
-    if(!kbCur) return;
-    var e = kbCur, key = e.side === 'h' ? 'h' : 'a', d = SP().disc[e.type], who = player(e.p1);
-    kbEl.style.setProperty('--lc', d[1]); kbEl.style.setProperty('--lo', d[2]);
-    setText('kt', d[0]); setText('kn', who || teamName(key));
-    setText('ks', [d[3], who ? teamName(key) : ''].filter(Boolean).join(' | '));
-    setText('km', minLabel(e.t));
+  // Zwei Plaetze, damit zum Beispiel Gelb und kurz danach Rot zugleich stehen
+  var cardSeen = {}, KB = [{el:kbEl, s:'', cur:null, timer:null}, {el:document.getElementById('kb2'), s:'2', cur:null, timer:null}];
+  function kbPaint(k){
+    if(!k.cur) return;
+    var e = k.cur, key = e.side === 'h' ? 'h' : 'a', d = SP().disc[e.type], who = player(e.p1);
+    k.el.style.setProperty('--lc', d[1]); k.el.style.setProperty('--lo', d[2]);
+    setText('kt' + k.s, d[0]); setText('kn' + k.s, who || teamName(key));
+    setText('ks' + k.s, [d[3], who ? teamName(key) : ''].filter(Boolean).join(' | '));
+    setText('km' + k.s, minLabel(e.t));
   }
   function checkCards(){
     if(goalOff || S.goalOverlay === false) return;
-    if(kbCur){ var ne = null; (S.events || []).forEach(function(x){ if(x.id === kbCur.id) ne = x; }); if(ne){ kbCur = ne; kbPaint(); } }
+    KB.forEach(function(k){ if(k.cur){ var ne = null; (S.events || []).forEach(function(x){ if(x.id === k.cur.id) ne = x; }); if(ne){ k.cur = ne; kbPaint(k); } } });
     var now = NOW();
     (S.events || []).forEach(function(e){
       if(!SP().disc[e.type] || cardSeen[e.id] !== undefined || (e.side !== 'h' && e.side !== 'a')) return;
       if(now - (e.wall || 0) > 90000){ cardSeen[e.id] = -1; return; }      // alte Karten nicht erneut zeigen
       if(!e.p1 && now - (e.wall || 0) < 12000) return;                        // kurz auf die Spielerwahl warten
       cardSeen[e.id] = now;
-      kbCur = e; kbPaint();
-      kbEl.classList.remove('hide'); void kbEl.offsetWidth; kbEl.classList.add('show'); if(!kbEl.dataset.on){ stackShow(kbEl); } kbEl.dataset.on = '1';
-      clearTimeout(kbTimer);
+      // freier Platz, sonst der zuerst gezeigte
+      var k = KB.filter(function(x){ return !x.cur; })[0] || KB.slice().sort(function(a, b){ return (shownSeq[a.el.id] || 0) - (shownSeq[b.el.id] || 0); })[0], el = k.el;
+      k.cur = e; kbPaint(k);
+      el.classList.remove('hide'); void el.offsetWidth; el.classList.add('show'); if(!el.dataset.on){ stackShow(el); } el.dataset.on = '1';
+      clearTimeout(k.timer);
       var secs = (goalSecs > 0 ? goalSecs : (S.goalSeconds > 0 ? S.goalSeconds : 8));
-      kbTimer = setTimeout(function(){ kbEl.classList.remove('show'); kbEl.classList.add('hide'); kbCur = null; kbEl.dataset.on = ''; stackHide(); }, secs * 1000);
+      k.timer = setTimeout(function(){ el.classList.remove('show'); el.classList.add('hide'); k.cur = null; el.dataset.on = ''; stackHide(); }, secs * 1000);
     });
   }
 
@@ -487,10 +497,10 @@ html,body{margin:0;background:transparent;overflow:hidden;font-family:"Bahnschri
     var k = [sb.className, document.getElementById('hl').className, document.getElementById('al').className].concat(els.map(function(e){ return e.textContent; })).join('|');
     if(k === fitKey) return; fitKey = k;
     var sizes = els.map(function(el){
-      var tw = el.parentNode, nf = nflOn(), fs = nf ? 36 : /\b(fu|hb)\b/.test(sb.className) ? 34 : 30, room = nf ? 86 : 60, pad = parseFloat(getComputedStyle(tw).paddingLeft) * 2; tw.classList.remove('two'); el.style.fontSize = '';
+      var tw = el.parentNode, nf = nflOn(), fs = nf ? 36 : sb.classList.contains('fu') ? 24 : sb.classList.contains('hb') ? 34 : 30, room = nf ? 86 : 60, pad = parseFloat(getComputedStyle(tw).paddingLeft) * 2; tw.classList.remove('two'); el.style.fontSize = '';
       function over(){ return el.scrollWidth > el.clientWidth + 1 || el.offsetWidth > tw.clientWidth - pad + 1 || el.offsetHeight > room; }
       el.style.display = 'block';
-      while(over() && fs > (nf ? 33 : 25)) el.style.fontSize = --fs + 'px';
+      while(over() && fs > (nf ? 33 : sb.classList.contains('fu') ? 20 : 25)) el.style.fontSize = --fs + 'px';
       if(over()){ tw.classList.add('two'); while(over() && fs > 17) el.style.fontSize = --fs + 'px'; }
       return fs;
     });

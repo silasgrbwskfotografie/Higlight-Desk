@@ -93,6 +93,8 @@ def state(q, age):
                 add(q.get("typ") or goal, s, at, p, wall=t)
             elif one == "karte":
                 add(q.get("typ") or card, s, at, p or "4", wall=t)
+            elif one == "rot":
+                add({"football": card}.get(sp, "rot"), s, at + 1, P(1) if d != "leer" else "7", wall=t)
             elif one == "wechsel":
                 add("wechsel", s, at, p or "4", "" if d == "leer" else P(2), wall=t)
             elif one in ("timeout", "flag"):
@@ -140,7 +142,8 @@ def fx(q, age):
 
 SHOTS = [
     ("Scoreboard Fußball", "/scoreboard?pos=tl"), ("Tor", "/scoreboard?pos=tl&ev=tor"),
-    ("Karte", "/scoreboard?pos=tl&ev=karte"), ("Wechsel", "/scoreboard?pos=tl&ev=wechsel"),
+    ("Karte", "/scoreboard?pos=tl&ev=karte"), ("Tor, Gelb und Rot gestaffelt", "/scoreboard?pos=tl&ev=tor,karte,rot"), ("Vier zugleich, drei sichtbar", "/scoreboard?pos=tl&ev=tor,karte,rot,wechsel"),
+    ("Football, drei gestaffelt", "/scoreboard?pos=bc&margin=36&sport=football&ev=tor,timeout-a,flag"), ("Wechsel", "/scoreboard?pos=tl&ev=wechsel"),
     ("Scoreboard Handball", "/scoreboard?sport=handball"), ("Handball Tor mit Serie und Quote", "/scoreboard?sport=handball&serie=1&ev=tor"),
     ("Handball, drei zugleich", "/scoreboard?sport=handball&ev=tor-a,karte,wechsel"), ("Handball, Auszeit, Leiste oben links", "/scoreboard?pos=tl&sport=handball&ev=timeout,karte-a"),
     ("Football ohne Positionsangabe", "/scoreboard?sport=football&ev=karte-a"),
